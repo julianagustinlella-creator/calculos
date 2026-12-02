@@ -351,6 +351,29 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <div class="note" id="mechNote"></div>
   </div>
 
+  <div class="card fig" id="st-fem" style="margin-top:18px">
+    <h2>Elementos finitos de la placa (CBFEM) <span class="tg">
+      <label>Mapa <select id="femField" class="btn" style="padding:3px 6px"><option value="p">Presión en el hormigón</option><option value="epl">Deformación plástica</option><option value="mr">Momento / φMp</option><option value="w">Desplazamiento w</option></select></label>
+      <label>Malla <select id="femMesh" class="btn" style="padding:3px 6px"><option value="20">gruesa</option><option value="28" selected>normal</option><option value="40">fina</option></select></label>
+      <label>Cuenta para el veredicto <select id="femVer" class="btn" style="padding:3px 6px"><option value="0">No (control)</option><option value="1">Sí</option></select></label>
+    </span></h2>
+    <div class="note" id="femStat">—</div>
+    <div class="grid2" style="margin-top:8px"><div><canvas id="femMap" style="width:100%;aspect-ratio:560/540;display:block;border-radius:10px"></canvas></div><div><canvas id="fem3d" style="width:100%;aspect-ratio:560/540;display:block;border-radius:10px;cursor:grab;touch-action:none"></canvas><div class="note" style="text-align:center;margin-top:2px">Arrastrá para girar · rueda del mouse para acercar</div></div></div>
+    <canvas id="femSec" style="width:100%;aspect-ratio:1100/370;display:block;margin-top:12px;border-radius:10px"></canvas>
+    <div id="femTab"></div>
+    <div style="margin:12px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="femTminBtn">Buscar el espesor mínimo con FEM</button><span id="femTmin" class="note"></span></div>
+    <details style="margin-top:10px"><summary><b>Cómo es el modelo de elementos finitos</b></summary>
+      <div class="note" style="line-height:1.6">
+      <p><b>Qué se modela.</b> La placa base con su espesor real, apoyada sobre el hormigón, tomada por los anclajes y soldada a la columna. La carga P<sub>u</sub> y M<sub>u</sub> entra por la columna, igual que en el método de elementos finitos por componentes (CBFEM) de IDEA StatiCa.</p>
+      <p><b>Placa.</b> Elementos de placa de Mindlin de 4 nodos con corte interpolado (MITC4, Bathe y Dvorkin 1985), con tres incógnitas por nodo: el descenso w y los dos giros. La malla sigue las líneas de los anclajes, de las paredes de la columna y de los rigidizadores. El acero es elasto-plástico con f<sub>y,d</sub> = φ·F<sub>y</sub> (φ = 0,90, AISC 360 F11): cada punto de integración tiene la ley momento–curvatura de una sección rectangular (M<sub>y</sub> = f<sub>y</sub>·t²/6 → M<sub>p</sub> = f<sub>y</sub>·t²/4) con la curvatura equivalente de von Mises. La deformación plástica en la cara de la placa se limita al <b>5 %</b> (EN 1993-1-5 Anexo C, el mismo criterio de CBFEM).</p>
+      <p><b>Hormigón.</b> Resortes de Winkler que <b>sólo trabajan a compresión</b>, con rigidez por unidad de área k = E<sub>c</sub> / (1,275·√A<sub>1</sub>) (EN 1993-1-8 §6.3, componente «hormigón en compresión»), E<sub>c</sub> = 4700·√f′<sub>c</sub>. La presión tiene tope en f<sub>p,máx</sub> = φ<sub>c</sub>·0,85·f′<sub>c</sub>·√(A<sub>2</sub>/A<sub>1</sub>) (AISC J8): donde se llega al tope el hormigón plastifica y la presión se redistribuye, como el bloque rectangular de la DG1.</p>
+      <p><b>Anclajes.</b> Resortes que <b>sólo trabajan a tracción</b>, k = E·A<sub>se</sub>/L<sub>b</sub> con L<sub>b</sub> = 8·d<sub>a</sub> + t + grout + tuerca/2 (EN 1993-1-8 Tabla 6.11), repartidos entre los nodos que quedan bajo la arandela. La fuerza de cada anclaje se compara con su resistencia de acero y pullout (ACI 318 Cap. 17) y la suma con el cono.</p>
+      <p><b>Columna y rigidizadores.</b> Cuerpo rígido soldado a la placa: los nodos bajo las paredes se mueven con la columna (descenso y giros). Los rigidizadores se atan a la columna en su línea (descenso y giro en su plano).</p>
+      <p><b>Solución.</b> Es un problema no lineal (contacto, anclajes que se activan y plasticidad): se resuelve por iteraciones secantes hasta que no cambia ningún estado. Si no se encuentra equilibrio, la unión forma un mecanismo (la placa plastifica entera o el hormigón no alcanza).</p>
+      <p><b>Qué no incluye.</b> El corte V<sub>u</sub> (se verifica en el método manual: fricción, anclajes o llave), la fisuración del hormigón y el cono de arrancamiento (se verifican con ACI 318 usando las fuerzas de anclaje), el pandeo y las soldaduras. Los resultados son un control del método manual; con «Cuenta para el veredicto = Sí» entran en el resultado general.</p>
+      </div></details>
+  </div>
+
   <div class="card dash">
     <h2>Resumen de verificaciones</h2>
     <div class="kpis" id="kpis"></div>
@@ -1969,6 +1992,7 @@ function run(ev) {
   }
   $('pmHint').innerHTML = METH[v.pm || 'dg1'].src; renderDash(v, R); renderSteps(R);
   const vd = $('verdict'); vd.className = 'verdict ' + (R.ok ? 'ok' : 'bad'); vd.textContent = R.ok ? '✔ VERIFICA' : '✘ NO VERIFICA';
+  if (typeof FEMB !== 'undefined') try { FEMB.after(v, R); } catch (e) { console.warn(e); }
 }
 
 function color(u) { return !isFinite(u) ? 'var(--muted)' : u <= 0.7 ? 'var(--ok)' : u <= 1 ? '#ca8a04' : 'var(--bad)'; }
@@ -2859,6 +2883,371 @@ function drawElev(v, R) {
   s += G.dimV(yPl, yPl + tpPx, X(-v.N / 2) - 14, `t = ${n1(v.tp || R.tReq)}`, X(-v.N / 2), X(-v.N / 2), { col: 'var(--plate)' });
   el.innerHTML = s;
 }
+
+</script>
+<script>
+/* ===================== Elementos finitos de la placa base (tipo CBFEM) =====================
+   Placa: elementos de Mindlin de 4 nodos MITC4 (w, βx = ∂w/∂x, βy = ∂w/∂y), acero elasto-plástico (secante, ley M–κ de sección rectangular).
+   Hormigón: resortes de Winkler sólo a compresión, k = E_c / (1,275·√A₁) (EN 1993-1-8 §6.3, componente 13), con tope en f_p,máx.
+   Anclajes: resortes sólo a tracción, k = E·A_se / L_b, L_b = 8·d + t + grout + tuerca/2 (EN 1993-1-8 Tabla 6.11).
+   Columna y rigidizadores: cuerpo rígido soldado a la placa (penalización), como en CBFEM. La carga P, M entra por la columna.
+   Función pura: corre igual en el hilo principal o en un Worker. */
+function femBP(M) {
+  'use strict';
+  const T0 = Date.now();
+  const N = +M.N, B = +M.B, t = +M.t, E = M.E || 200000, nu = M.nu || 0.3, fy = +M.fy, kc = +M.kc, fcap = M.fcap > 0 ? +M.fcap : 1e12;
+  if (!(N > 0 && B > 0 && t > 0 && fy > 0 && kc > 0)) return { err: 'datos incompletos' };
+  const L = Math.max(N, B), nd = Math.max(8, M.nd || 28), h = L / nd, thinT = 0.45 * h;
+  // ---------- líneas de la malla: regulares + las de anclajes, paredes de la columna y rigidizadores ----------
+  const kx = [-N / 2, N / 2], ky = [-B / 2, B / 2];
+  (M.anchors || []).forEach(a => { kx.push(a.x); ky.push(a.y); });
+  (M.rects || []).forEach(o => { const r = o.r; if (r[1] - r[0] < thinT) kx.push((r[0] + r[1]) / 2); else kx.push(r[0], r[1]); if (r[3] - r[2] < thinT) ky.push((r[2] + r[3]) / 2); else ky.push(r[2], r[3]); });
+  if (M.ring) { const a = M.ring.rm + M.ring.t / 2, b = Math.max(0, M.ring.rm - M.ring.t / 2); kx.push(-a, a, -b, b); ky.push(-a, a, -b, b); }
+  const lines = (Ln, keys) => {
+    const lo = -Ln / 2, hi = Ln / 2, nr = Math.max(4, Math.round(Ln / h)), hh = Ln / nr;
+    const K = keys.filter(k => k >= lo - 1e-6 && k <= hi + 1e-6).map(k => Math.min(hi, Math.max(lo, k))).sort((a, b) => a - b), K2 = [];
+    K.forEach(k => { if (!K2.length) { K2.push(k); return; } const l = K2[K2.length - 1]; if (k - l < 0.12 * hh) { if (k === hi) K2[K2.length - 1] = hi; else if (l !== lo) K2[K2.length - 1] = (l + k) / 2; } else K2.push(k); });
+    const out = K2.slice();
+    for (let i = 1; i < nr; i++) { const q = lo + i * hh; if (!K2.some(k => Math.abs(k - q) < 0.45 * hh)) out.push(q); }
+    return out.sort((a, b) => a - b);
+  };
+  const X = lines(N, kx), Y = lines(B, ky), nx = X.length, ny = Y.length, nn = nx * ny, n = 3 * nn;
+  const jf = ny <= nx, mm = jf ? ny : nx, id = (i, j) => jf ? i * ny + j : j * nx + i, bw = 3 * (mm + 1) + 2, b1 = bw + 1;
+  const xN = new Float64Array(nn), yN = new Float64Array(nn), Ar = new Float64Array(nn);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const k = id(i, j); xN[k] = X[i]; yN[k] = Y[j]; Ar[k] = ((i < nx - 1 ? X[i + 1] : X[i]) - (i > 0 ? X[i - 1] : X[i])) / 2 * ((j < ny - 1 ? Y[j + 1] : Y[j]) - (j > 0 ? Y[j - 1] : Y[j])) / 2; }
+  const ne = (nx - 1) * (ny - 1), EN = new Int32Array(ne * 4), EA = new Float64Array(ne), EB = new Float64Array(ne);
+  for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) { const e = i * (ny - 1) + j; EN[4 * e] = id(i, j); EN[4 * e + 1] = id(i + 1, j); EN[4 * e + 2] = id(i + 1, j + 1); EN[4 * e + 3] = id(i, j + 1); EA[e] = X[i + 1] - X[i]; EB[e] = Y[j + 1] - Y[j]; }
+  // ---------- matrices de los elementos (se arman una vez) ----------
+  const Dp = E * t * t * t / (12 * (1 - nu * nu)), Db = [Dp, Dp * nu, 0, Dp * nu, Dp, 0, 0, 0, Dp * (1 - nu) / 2], Gt = 5 / 6 * E / (2 * (1 + nu)) * t;
+  const g3 = 1 / Math.sqrt(3), GP = [[-g3, -g3], [g3, -g3], [g3, g3], [-g3, g3]], XI = [-1, 1, 1, -1], ET = [-1, -1, 1, 1];
+  const KS = new Float64Array(ne * 144), KB = new Float64Array(ne * 576), BB = new Float64Array(ne * 144);
+  const shp = (xi, et, a, b) => { const Nn = [0, 0, 0, 0], Nx = [0, 0, 0, 0], Ny = [0, 0, 0, 0]; for (let k = 0; k < 4; k++) { Nn[k] = .25 * (1 + xi * XI[k]) * (1 + et * ET[k]); Nx[k] = .25 * XI[k] * (1 + et * ET[k]) * 2 / a; Ny[k] = .25 * ET[k] * (1 + xi * XI[k]) * 2 / b; } return [Nn, Nx, Ny]; };
+  let maxW = 0, maxR = 0;
+  for (let e = 0; e < ne; e++) {
+    const a = EA[e], b = EB[e], dJ = a * b / 4;
+    const rGx = (xi, et) => { const s = shp(xi, et, a, b), r = new Float64Array(12); for (let k = 0; k < 4; k++) { r[3 * k] = s[1][k]; r[3 * k + 1] = -s[0][k]; } return r; };
+    const rGy = (xi, et) => { const s = shp(xi, et, a, b), r = new Float64Array(12); for (let k = 0; k < 4; k++) { r[3 * k] = s[2][k]; r[3 * k + 2] = -s[0][k]; } return r; };
+    const TA = rGx(0, -1), TC = rGx(0, 1), TB = rGy(1, 0), TD = rGy(-1, 0); // MITC4: corte transversal interpolado desde los puntos medios de los lados
+    for (let g = 0; g < 4; g++) {
+      const xi = GP[g][0], et = GP[g][1], s = shp(xi, et, a, b), o = (e * 4 + g) * 36, Bb = BB.subarray(o, o + 36);
+      for (let k = 0; k < 4; k++) { Bb[3 * k + 1] = s[1][k]; Bb[12 + 3 * k + 2] = s[2][k]; Bb[24 + 3 * k + 1] = s[2][k]; Bb[24 + 3 * k + 2] = s[1][k]; }
+      const DB = new Float64Array(36); for (let r = 0; r < 3; r++) for (let q = 0; q < 12; q++) { let v = 0; for (let c = 0; c < 3; c++) v += Db[r * 3 + c] * Bb[c * 12 + q]; DB[r * 12 + q] = v; }
+      const ko = (e * 4 + g) * 144; for (let p = 0; p < 12; p++) for (let q = 0; q < 12; q++) { let v = 0; for (let r = 0; r < 3; r++) v += Bb[r * 12 + p] * DB[r * 12 + q]; KB[ko + p * 12 + q] = v * dJ; }
+      const s0 = new Float64Array(12), s1 = new Float64Array(12); for (let i = 0; i < 12; i++) { s0[i] = .5 * (1 - et) * TA[i] + .5 * (1 + et) * TC[i]; s1[i] = .5 * (1 + xi) * TB[i] + .5 * (1 - xi) * TD[i]; }
+      for (let p = 0; p < 12; p++) for (let q = 0; q < 12; q++) KS[e * 144 + p * 12 + q] += Gt * (s0[p] * s0[q] + s1[p] * s1[q]) * dJ;
+    }
+    for (let k = 0; k < 4; k++) { let dw = KS[e * 144 + 39 * k], dr = Math.max(KS[e * 144 + 39 * k + 13], KS[e * 144 + 39 * k + 26]); for (let g = 0; g < 4; g++) { dw += KB[(e * 4 + g) * 144 + 39 * k]; dr += Math.max(KB[(e * 4 + g) * 144 + 39 * k + 13], KB[(e * 4 + g) * 144 + 39 * k + 26]) / 2; } maxW = Math.max(maxW, dw); maxR = Math.max(maxR, dr); }
+  }
+  // ---------- nodos soldados a la columna (cuerpo rígido: w = r0 + r1·x + r2·y, βx = r1, βy = r2) ----------
+  const TW = new Uint8Array(nn), TX = new Uint8Array(nn), TY = new Uint8Array(nn);
+  const ex = (lo, hi) => hi - lo < thinT ? [(lo + hi) / 2 - .55 * thinT, (lo + hi) / 2 + .55 * thinT] : [lo, hi];
+  (M.rects || []).forEach(o => { const xr = ex(o.r[0], o.r[1]), yr = ex(o.r[2], o.r[3]); for (let k = 0; k < nn; k++) if (xN[k] >= xr[0] - 1e-6 && xN[k] <= xr[1] + 1e-6 && yN[k] >= yr[0] - 1e-6 && yN[k] <= yr[1] + 1e-6) { TW[k] = 1; if (o.k !== 'wy') TX[k] = 1; if (o.k !== 'wx') TY[k] = 1; } });
+  if (M.ring) for (let k = 0; k < nn; k++) if (Math.abs(Math.hypot(xN[k], yN[k]) - M.ring.rm) <= Math.max(M.ring.t / 2, .55 * h)) { TW[k] = TX[k] = TY[k] = 1; }
+  let nT = 0; for (let k = 0; k < nn; k++) nT += TW[k]; if (!nT) return { err: 'la columna no toca la placa' };
+  const kpw = 1e4 * maxW, kpr = 1e4 * maxR, Bc = [new Float64Array(n), new Float64Array(n), new Float64Array(n)], C = new Float64Array(9), nz = [[], [], []];
+  for (let k = 0; k < nn; k++) { const d = 3 * k, g = [1, xN[k], yN[k]];
+    if (TW[k]) for (let r = 0; r < 3; r++) { Bc[r][d] = -kpw * g[r]; nz[r].push(d); for (let c = 0; c < 3; c++) C[r * 3 + c] += kpw * g[r] * g[c]; }
+    if (TX[k]) { Bc[1][d + 1] = -kpr; nz[1].push(d + 1); C[4] += kpr; }
+    if (TY[k]) { Bc[2][d + 2] = -kpr; nz[2].push(d + 2); C[8] += kpr; } }
+  // ---------- anclajes: el resorte se reparte entre los nodos bajo la arandela ----------
+  const AN = (M.anchors || []).map(a => { const rr = Math.max(a.r || 0, .6 * h) + 1e-6, ns = []; for (let k = 0; k < nn; k++) if (Math.hypot(xN[k] - a.x, yN[k] - a.y) <= rr) ns.push(k);
+    if (!ns.length) { let b = 0, bd = 1e99; for (let k = 0; k < nn; k++) { const dd = Math.hypot(xN[k] - a.x, yN[k] - a.y); if (dd < bd) { bd = dd; b = k; } } ns.push(b); }
+    return { x: a.x, y: a.y, ns, kk: a.k / ns.length, act: new Uint8Array(ns.length), fl: new Uint8Array(ns.length) }; });
+  // ---------- álgebra: Cholesky en banda + borde de 3 incógnitas del cuerpo rígido ----------
+  const chol = A => { for (let i = 0; i < n; i++) { const j0 = Math.max(0, i - bw), ri = i * b1; for (let j = j0; j <= i; j++) { let s = A[ri + i - j]; const rj = j * b1, k0 = Math.max(j0, j - bw); for (let k = k0; k < j; k++) s -= A[ri + i - k] * A[rj + j - k]; if (j === i) { if (!(s > 0)) return false; A[ri] = Math.sqrt(s); } else A[ri + i - j] = s / A[rj]; } } return true; };
+  const csol = (A, bv) => { const y = Float64Array.from(bv); for (let i = 0; i < n; i++) { let s = y[i]; const ri = i * b1; for (let k = Math.max(0, i - bw); k < i; k++) s -= A[ri + i - k] * y[k]; y[i] = s / A[ri]; } for (let i = n - 1; i >= 0; i--) { let s = y[i]; const k1 = Math.min(n - 1, i + bw); for (let k = i + 1; k <= k1; k++) s -= A[k * b1 + k - i] * y[k]; y[i] = s / A[i * b1]; } return y; };
+  const sol3 = (S, f) => { const a = [[S[0], S[1], S[2], f[0]], [S[3], S[4], S[5], f[1]], [S[6], S[7], S[8], f[2]]]; for (let c = 0; c < 3; c++) { let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r; [a[c], a[p]] = [a[p], a[c]]; for (let r = 0; r < 3; r++) if (r !== c) { const q = a[r][c] / a[c][c]; for (let k = c; k < 4; k++) a[r][k] -= q * a[c][k]; } } return [a[0][3] / a[0][0], a[1][3] / a[1][1], a[2][3] / a[2][2]]; };
+  // ---------- iteración no lineal: contacto, anclajes y plasticidad (método secante) ----------
+  const Fr = [+M.P || 0, -(+M.Mx || 0), -(+M.Mb || 0)], BD = new Float64Array(n * b1), sG = new Float64Array(ne * 4).fill(1), kcs = new Float64Array(nn).fill(kc), on = new Uint8Array(nn).fill(1), flips = new Uint8Array(nn);
+  const kyl = 2 * fy / (E * t), Ke = new Float64Array(144), dd = new Int32Array(12);
+  let u = new Float64Array(n), rv = [0, 0, 0], it = 0, conv = false, coll = false, chg = 0, ds = 0, wmax = 0;
+  const maxIt = M.maxIt || 200;
+  for (it = 1; it <= maxIt; it++) {
+    BD.fill(0);
+    for (let e = 0; e < ne; e++) {
+      const o = e * 144, s0 = sG[4 * e], s1 = sG[4 * e + 1], s2 = sG[4 * e + 2], s3 = sG[4 * e + 3], kb = e * 576;
+      for (let q = 0; q < 144; q++) Ke[q] = KS[o + q] + s0 * KB[kb + q] + s1 * KB[kb + 144 + q] + s2 * KB[kb + 288 + q] + s3 * KB[kb + 432 + q];
+      for (let k = 0; k < 4; k++) { const nd0 = 3 * EN[4 * e + k]; dd[3 * k] = nd0; dd[3 * k + 1] = nd0 + 1; dd[3 * k + 2] = nd0 + 2; }
+      for (let p = 0; p < 12; p++) { const I = dd[p]; for (let q = 0; q <= p; q++) { const J = dd[q]; if (I >= J) BD[I * b1 + I - J] += Ke[p * 12 + q]; else BD[J * b1 + J - I] += Ke[p * 12 + q]; } }
+    }
+    for (let k = 0; k < nn; k++) { const d = 3 * k; BD[d * b1] += (kcs[k] + 1e-7 * kc) * Ar[k]; if (TW[k]) BD[d * b1] += kpw; if (TX[k]) BD[(d + 1) * b1] += kpr; if (TY[k]) BD[(d + 2) * b1] += kpr; }
+    AN.forEach(a => a.ns.forEach((k, q) => { if (a.act[q]) BD[3 * k * b1] += a.kk; }));
+    if (!chol(BD)) { coll = true; break; }
+    const Z = Bc.map(col => csol(BD, col)), S = new Float64Array(9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let s = C[r * 3 + c]; for (const i of nz[r]) s -= Bc[r][i] * Z[c][i]; S[r * 3 + c] = s; }
+    rv = sol3(S, Fr);
+    for (let i = 0; i < n; i++) u[i] = -(Z[0][i] * rv[0] + Z[1][i] * rv[1] + Z[2][i] * rv[2]);
+    // estados
+    chg = 0; wmax = 0;
+    for (let k = 0; k < nn; k++) { const w = u[3 * k]; wmax = Math.max(wmax, Math.abs(w));
+      const now = w > 0 ? 1 : 0; if (now !== on[k]) { if (flips[k] < 6) { flips[k]++; on[k] = now; chg++; } else on[k] = 0; }
+      const ks = on[k] ? (w > 0 ? Math.min(kc, fcap / w) : kc) : 0; if (Math.abs(ks - kcs[k]) > 2e-3 * Math.max(ks, kcs[k], 1e-9 * kc) && Math.abs(ks - kcs[k]) > 1e-6 * kc) chg++; kcs[k] = ks; }
+    AN.forEach(a => a.ns.forEach((k, q) => { const now = u[3 * k] < 0 ? 1 : 0; if (now !== a.act[q]) { if (a.fl[q] < 6) { a.fl[q]++; a.act[q] = now; chg++; } } }));
+    ds = 0;
+    for (let e = 0; e < ne; e++) { const ue = new Float64Array(12); for (let k = 0; k < 4; k++) { const d0 = 3 * EN[4 * e + k]; ue[3 * k] = u[d0]; ue[3 * k + 1] = u[d0 + 1]; ue[3 * k + 2] = u[d0 + 2]; }
+      for (let g = 0; g < 4; g++) { const o = (e * 4 + g) * 36; let k0 = 0, k1 = 0, k2 = 0; for (let q = 0; q < 12; q++) { k0 += BB[o + q] * ue[q]; k1 += BB[o + 12 + q] * ue[q]; k2 += BB[o + 24 + q] * ue[q]; }
+        const ke = 1.1547 * Math.sqrt(Math.max(0, k0 * k0 + k1 * k1 + k0 * k1 + k2 * k2 / 4)), so = sG[4 * e + g];
+        const sn = ke <= kyl ? 1 : Math.max(1e-4, 1.5 * (kyl / ke) * (1 - (kyl / ke) * (kyl / ke) / 3));
+        const s = sn < so ? Math.max(sn, 0.35 * so) : 0.5 * (so + sn); ds = Math.max(ds, Math.abs(s - so) / Math.max(s, 1e-4)); sG[4 * e + g] = s; } }
+    if (!isFinite(wmax) || wmax > .25 * L) { coll = true; break; }
+    if (it > 2 && chg === 0 && ds < 2e-3) { conv = true; break; }
+  }
+  // ---------- resultados (en orden de grilla: nodo i·ny + j, elemento i·(ny−1) + j) ----------
+  const w = new Float64Array(nn), p = new Float64Array(nn), tie = new Uint8Array(nn);
+  let Fc = 0, Mc = 0, Ac = 0, pmax = 0, xcMax = -1e99;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const k = id(i, j), gk = i * ny + j, ww = u[3 * k], pp = on[k] && ww > 0 ? Math.min(kcs[k] * ww, fcap) : 0; w[gk] = ww; p[gk] = pp; tie[gk] = TW[k] ? (TX[k] && TY[k] ? 1 : 2) : 0; Fc += pp * Ar[k]; Mc += pp * Ar[k] * xN[k]; if (pp > 0) { Ac += Ar[k]; } pmax = Math.max(pmax, pp); }
+  for (let k = 0; k < nn; k++) { const ww = u[3 * k], pp = on[k] && ww > 0 ? Math.min(kcs[k] * ww, fcap) : 0; if (pp > 0.01 * pmax) xcMax = Math.max(xcMax, xN[k]); }
+  let Fa = 0, Ma = 0, Tmax = 0; const anc = AN.map(a => { let F = 0; a.ns.forEach(k => { if (u[3 * k] < 0) F += a.kk * (-u[3 * k]); }); Fa += F; Ma += F * a.x; Tmax = Math.max(Tmax, F); return { x: a.x, y: a.y, F }; });
+  const epl = new Float64Array(ne), mr = new Float64Array(ne), Mp = fy * t * t / 4; let eplMax = 0, mrMax = 0;
+  for (let e = 0; e < ne; e++) { const ue = new Float64Array(12); for (let k = 0; k < 4; k++) { const d0 = 3 * EN[4 * e + k]; ue[3 * k] = u[d0]; ue[3 * k + 1] = u[d0 + 1]; ue[3 * k + 2] = u[d0 + 2]; }
+    for (let g = 0; g < 4; g++) { const o = (e * 4 + g) * 36; let k0 = 0, k1 = 0, k2 = 0; for (let q = 0; q < 12; q++) { k0 += BB[o + q] * ue[q]; k1 += BB[o + 12 + q] * ue[q]; k2 += BB[o + 24 + q] * ue[q]; }
+      const s = sG[4 * e + g], mx = s * (Db[0] * k0 + Db[1] * k1), my = s * (Db[3] * k0 + Db[4] * k1), mxy = s * Db[8] * k2, meq = Math.sqrt(Math.max(0, mx * mx + my * my - mx * my + 3 * mxy * mxy));
+      const ke = 1.1547 * Math.sqrt(Math.max(0, k0 * k0 + k1 * k1 + k0 * k1 + k2 * k2 / 4)), ep = ke > kyl ? (ke - kyl) * t / 2 : 0;
+      epl[e] = Math.max(epl[e], ep); mr[e] = Math.max(mr[e], Math.min(1, meq / Mp)); }
+    if (!tie[EN[4 * e]] || true) { eplMax = Math.max(eplMax, epl[e]); mrMax = Math.max(mrMax, mr[e]); } }
+  return { X, Y, nx, ny, ne, w, p, tie, epl, mr, anc, r: rv, it, conv, coll, Fc, Mc, Fa, Ma, Tmax, P: Fr[0], Mx: -Fr[1], Ac, pavg: Ac > 0 ? Fc / Ac : 0, pmax, Yc: xcMax > -1e98 ? xcMax + N / 2 : 0, eplMax, mrMax, t, h, ms: Date.now() - T0, dof: n + 3 };
+}
+/* espesor mínimo por FEM: el menor t con el modelo en equilibrio y ε_pl ≤ 5 % */
+function femTmin(M) {
+  let runs = 0; const ok = t => { runs++; const o = femBP(Object.assign({}, M, { t, nd: Math.min(M.nd || 28, 24) })); return !!(o && !o.err && o.conv && !o.coll && o.eplMax <= 0.05); };
+  let hi = Math.max(4, +M.t || 20), lo = 0;
+  if (ok(hi)) { lo = hi; while (lo > 3 && ok(lo / 1.6)) lo /= 1.6; hi = lo; lo = lo / 1.6; } else { lo = hi; while (hi < 250 && !ok(hi * 1.5)) hi *= 1.5; hi *= 1.5; if (hi >= 250) return { t: NaN, runs }; }
+  for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
+  return { t: hi, runs };
+}
+
+var FEMB = (() => {
+  const $f = id => document.getElementById(id);
+  let W = null, W2 = null, job = 0, cur = 0, tmr = 0, lastSig = '', lastOut = null, lastM = null, pend = null, az = -38, el = 30, zm = 1;
+  const SRC = () => 'const femBP = ' + femBP.toString() + ';\nconst femTmin = ' + femTmin.toString() + ';\nself.onmessage = e => { const d = e.data; let out; try { out = d.tmin ? femTmin(d.m) : femBP(d.m); } catch (err) { out = { err: String(err && err.message || err) }; } self.postMessage({ id: d.id, tmin: d.tmin, out }); };';
+  function mkW() { try { const w = new Worker(URL.createObjectURL(new Blob([SRC()], { type: 'text/javascript' }))); w.onmessage = onMsg; w.onerror = ev => { console.warn('FEM worker:', ev.message); try { w.terminate(); } catch (e) {} if (w === W) W = false; if (w === W2) W2 = false; }; return w; } catch (e) { return false; } }
+  function post(m, tmin) { const idj = ++job, d = { id: idj, m, tmin };
+    if (tmin) { if (W2 === null) W2 = mkW(); if (W2) { W2.postMessage(d); return idj; } }
+    else { if (W) { W.terminate(); W = null; } if (W === null) W = mkW(); if (W) { W.postMessage(d); return idj; } }
+    setTimeout(() => { let out; try { out = tmin ? femTmin(m) : femBP(m); } catch (e) { out = { err: String(e) }; } onMsg({ data: { id: idj, tmin, out } }); }, 30); return idj; }
+  function model(v, R) {
+    if (!v || !R || R.mode === 'P' || v.ctype === 'P' || !R.geom || !R.edge) return null;
+    const P = (+v.Pu || 0) * 1e3, Mx = (+v.Mu || 0) * 1e6; if (!P && !Mx) return null;
+    const N = +v.N, B = +v.B, f = R.geom.f, typ = v.ctype, rot = typ === 'W' && +v.crot === 1, tf = +v.tf, tw = +v.tw || tf;
+    const t = +v.tp > 0 ? +v.tp : (isFinite(R.tReq) && R.tReq > 0 ? Math.round(R.tReq * 10) / 10 : 25);
+    const fc = +v.fc, Ec = 4700 * Math.sqrt(fc), kc = Ec / (1.275 * Math.sqrt(N * B)), rects = [];
+    if (typ === 'W') { const D0 = +v.d, B0 = +v.bf; let rr = [[-D0 / 2, -D0 / 2 + tf, -B0 / 2, B0 / 2], [D0 / 2 - tf, D0 / 2, -B0 / 2, B0 / 2], [-D0 / 2 + tf, D0 / 2 - tf, -tw / 2, tw / 2]]; if (rot) rr = rr.map(q => [q[2], q[3], q[0], q[1]]); rr.forEach(r => rects.push({ r, k: 'full' })); }
+    else if (typ === 'R') { const d = +v.d, b = +v.bf; [[-d / 2, -d / 2 + tf, -b / 2, b / 2], [d / 2 - tf, d / 2, -b / 2, b / 2], [-d / 2 + tf, d / 2 - tf, -b / 2, -b / 2 + tf], [-d / 2 + tf, d / 2 - tf, b / 2 - tf, b / 2]].forEach(r => rects.push({ r, k: 'full' })); }
+    const ring = typ === 'C' ? { rm: +v.d / 2 - tf / 2, t: tf } : null;
+    if (v.stfb && v.stfb !== '0' && !v._sw) { const ts = +v.sts || 10, dN = typ === 'C' ? +v.d : rot ? +v.bf : +v.d, dB = typ === 'C' ? +v.d : rot ? +v.d : +v.bf;
+      if (/a/.test(v.stfb)) rects.push({ r: [dN / 2, N / 2, -ts / 2, ts / 2], k: 'wx', st: 1 }, { r: [-N / 2, -dN / 2, -ts / 2, ts / 2], k: 'wx', st: 1 });
+      if (/b/.test(v.stfb) && typ === 'W' && !rot) rects.push({ r: [-ts / 2, ts / 2, -dB / 2, dB / 2], k: 'wy', st: 1 }); }
+    const nrow = +v.nrow || 1, g = nrow > 1 ? +v.g : 0, xs = R.mr ? R.mr.xs : [-f, f], ys = R.mr ? (g > 0 ? [-g / 2, g / 2] : [0]) : Array.from({ length: nrow }, (_, i) => nrow > 1 ? -g / 2 + i * g / (nrow - 1) : 0);
+    const da = +v.da, Ase = R.geom.Ase, Lb = 8 * da + t + (v.grout === '1' ? 25 : 0) + 0.4 * da, ka = 200000 * Ase / Lb, rw = (+v.Dw > 0 ? +v.Dw : 2 * da) / 2, anchors = [];
+    xs.forEach(x => ys.forEach(y => anchors.push({ x, y, k: ka, r: rw })));
+    return { N2: +v.N2, B2: +v.B2, N, B, t, E: 200000, nu: 0.3, fy: 0.9 * +v.Fy, Fy: +v.Fy, kc, fcap: R.fpmax, P, Mx, rects, ring, anchors, nd: +(($f('femMesh') || {}).value || 28), Lb, ka, Ec, sw: !!v._sw };
+  }
+  function status(h) { const e = $f('femStat'); if (e) e.innerHTML = h; }
+  function after(v, R) {
+    const card = $f('st-fem'); if (!card) return;
+    const m = model(v, R); card.style.display = m ? '' : 'none'; if (!m) { lastSig = ''; lastOut = null; return; }
+    const sig = JSON.stringify(m);
+    if (sig === lastSig && lastOut) { apply(R, lastOut, m); return; }
+    status('<span style="color:var(--accent)">⏳ Calculando el modelo de elementos finitos…</span>');
+    clearTimeout(tmr); tmr = setTimeout(() => { pend = { sig, m }; cur = post(m, false); }, 350);
+  }
+  function onMsg(ev) { const d = ev.data || {};
+    if (d.tmin) { const e = $f('femTmin'); if (e) e.innerHTML = d.out && isFinite(d.out.t) ? `t mínimo con FEM ≈ <b>${n1(Math.ceil(d.out.t * 2) / 2)} mm</b> (ε<sub>pl</sub> ≤ 5 % y equilibrio; ${d.out.runs} cálculos, malla normal) · el método manual pide ${n1((window.__lastR || {}).tReq)} mm` : 'No se encontró un espesor que cumpla hasta 250 mm.'; return; }
+    if (d.id !== cur || !pend) return;
+    lastOut = d.out; lastSig = pend.sig; lastM = pend.m; pend = null;
+    if (window.__lastR) apply(window.__lastR, lastOut, lastM); }
+  function apply(R, o, m) {
+    if (!R) return; R.checks = R.checks.filter(c => !c.fem);
+    if (o && !o.err) { const cnt = ($f('femVer') || {}).value === '1', add = (n, u, d) => R.checks.push({ n, u, d, step: 'fem', fem: 1, info: !cnt });
+      if (!o.conv || o.coll) add('FEM · el modelo no llega al equilibrio (mecanismo, aplastamiento o falta de convergencia)', 9.99, o.coll ? 'colapso' : `sin converger (${o.it} it.)`);
+      else { add('FEM · placa: deformación plástica ε<sub>pl</sub> ≤ 5 %', o.eplMax / 0.05, `${n2(o.eplMax * 100)} % / 5 %`);
+        if (o.Fa > 1) { const capA = Math.min(R.phiNsa || Infinity, R.phiNpn || Infinity); if (isFinite(capA)) add('FEM · anclaje más traccionado (acero / pullout)', o.Tmax / capA, `${n1(o.Tmax / 1e3)} / ${n1(capA / 1e3)} kN`); if (R.phiNcbg) add('FEM · tracción total de los anclajes: cono', o.Fa / R.phiNcbg, `${n1(o.Fa / 1e3)} / ${n1(R.phiNcbg / 1e3)} kN`); }
+        if (o.Fc > 1) add('FEM · hormigón: presión media en la zona de contacto', o.pavg / m.fcap, `${n2(o.pavg)} / ${n2(m.fcap)} MPa`); } }
+    R.ok = !R.fail && R.checks.every(c => c.info || !(c.u > 1.0001));
+    try { renderDash(window.__lastV || getVals(), R); const vd = $('verdict'); vd.className = 'verdict ' + (R.ok ? 'ok' : 'bad'); vd.textContent = R.ok ? '✔ VERIFICA' : '✘ NO VERIFICA'; } catch (e) { console.warn(e); }
+    draw(R);
+  }
+  // ---------- dibujos (canvas, alta resolución) ----------
+  const ST = [[48, 18, 59], [65, 69, 171], [70, 117, 237], [57, 162, 252], [27, 207, 212], [36, 236, 166], [97, 252, 108], [164, 252, 59], [209, 232, 52], [243, 198, 58], [254, 155, 45], [243, 99, 21], [217, 56, 6], [177, 25, 1], [122, 4, 3]];
+  const LUT = (() => { const a = new Uint8Array(256 * 3); for (let i = 0; i < 256; i++) { const q = i / 255 * (ST.length - 1), k = Math.min(ST.length - 2, Math.floor(q)), f = q - k; for (let c = 0; c < 3; c++) a[3 * i + c] = Math.round(ST[k][c] + (ST[k + 1][c] - ST[k][c]) * f); } return a; })();
+  const rgbQ = q => { const i = Math.max(0, Math.min(255, Math.round((isFinite(q) ? q : 0) * 255))); return [LUT[3 * i], LUT[3 * i + 1], LUT[3 * i + 2]]; };
+  const css = k => (getComputedStyle(document.documentElement).getPropertyValue(k) || '').trim();
+  const GRAY = [214, 226, 243];
+  function ctx2(id, W, H) { const c = $f(id); if (!c) return null; const r = 2.2; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); } const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H); x.r = r; return x; }
+  function pill(x, X0, Y0, txt, o) { o = o || {}; x.font = `${o.b === false ? '' : '700 '}${o.s || 11}px system-ui,Segoe UI,sans-serif`; const w = x.measureText(txt).width + 10, h = (o.s || 11) + 8, ax = o.a === 'left' ? X0 : o.a === 'right' ? X0 - w : X0 - w / 2;
+    x.fillStyle = o.bg || 'rgba(255,255,255,.92)'; x.strokeStyle = o.bc || 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(ax, Y0 - h / 2, w, h, 6); else x.rect(ax, Y0 - h / 2, w, h); x.fill(); x.stroke();
+    x.fillStyle = o.c || '#111827'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(txt, ax + 5, Y0 + 0.5); }
+  function txt(x, X0, Y0, t, o) { o = o || {}; x.font = `${o.b ? '700 ' : ''}${o.s || 11}px system-ui,Segoe UI,sans-serif`; x.fillStyle = o.c || css('--text') || '#17212b'; x.textAlign = o.a || 'center'; x.textBaseline = o.bl || 'alphabetic'; if (o.rot) { x.save(); x.translate(X0, Y0); x.rotate(o.rot); x.fillText(t, 0, 0); x.restore(); } else x.fillText(t, X0, Y0); }
+  function nodeField(o, m) { const k = ($f('femField') || {}).value || 'p', nn = o.nx * o.ny, v = new Float64Array(nn), nyc = o.ny - 1;
+    const fromEl = (arr, sc) => { const c = new Float64Array(nn); for (let i = 0; i < o.nx - 1; i++) for (let j = 0; j < nyc; j++) { const e = i * nyc + j, q = arr[e] * sc; [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(([a, b]) => { const g = a * o.ny + b; v[g] = Math.max(v[g], q); c[g]++; }); } };
+    if (k === 'p') { v.set(o.p); return { k, v, lo: 0, hi: m.fcap, u: 'MPa', t: 'Presión de contacto en el hormigón', sub: `tope f_p,máx = ${n2(m.fcap)} MPa (el hormigón plastifica al llegar)`, gray: q => q < 2e-3 * m.fcap, fmt: q => n2(q) }; }
+    if (k === 'w') { v.set(o.w); let lo = 1e99, hi = -1e99; v.forEach(q => { lo = Math.min(lo, q); hi = Math.max(hi, q); }); return { k, v, lo, hi: hi > lo ? hi : lo + 1e-6, u: 'mm', t: 'Desplazamiento vertical w', sub: '+ = baja contra el hormigón · − = se levanta', fmt: q => n2(q) }; }
+    if (k === 'mr') { fromEl(o.mr, 1); return { k, v, lo: 0, hi: 1, u: '', t: 'Momento equivalente / φMp (Ilyushin)', sub: '1 = la sección de la placa está totalmente plastificada', fmt: q => n2(q) }; }
+    fromEl(o.epl, 100); return { k: 'epl', v, lo: 0, hi: Math.max(5, o.eplMax * 100), u: '%', gray: q => q < 1e-3, t: 'Deformación plástica de la placa', sub: 'límite 5 % (EN 1993-1-5 Anexo C, criterio CBFEM)', fmt: q => n2(q) }; }
+  // --- mapa en planta: colores interpolados, curvas de nivel, máximo y anclajes ---
+  function drawMap(o, m) {
+    const W = 560, H = 540, x = ctx2('femMap', W, H); if (!x) return; const F = nodeField(o, m), sw = m.sw, UW = sw ? m.B : m.N, UH = sw ? m.N : m.B;
+    x.fillStyle = css('--panel') || '#fff'; x.fillRect(0, 0, W, H);
+    txt(x, W / 2, 22, F.t, { b: 1, s: 14 }); txt(x, W / 2, 40, F.sub, { s: 11, c: css('--muted') });
+    const sc = Math.min(430 / UW, 360 / UH), ox = 70 + (430 - UW * sc) / 2, oy = 62 + (360 - UH * sc) / 2;
+    const toS = (xe, ye) => { const ux = sw ? ye : xe, uy = sw ? xe : ye; return [ox + (ux + UW / 2) * sc, oy + (UH / 2 - uy) * sc]; };
+    // relleno suave: interpolación bilineal de los valores nodales, píxel por píxel
+    const r = x.r, px0 = Math.floor(ox * r), py0 = Math.floor(oy * r), pw = Math.ceil(UW * sc * r), ph = Math.ceil(UH * sc * r), img = x.createImageData(pw, ph), d = img.data, span = F.hi - F.lo || 1;
+    const X = o.X, Y = o.Y; let ii = 0;
+    for (let py = 0; py < ph; py++) { const uy = UH / 2 - ((py0 + py + .5) / r - oy) / sc;
+      for (let pxx = 0; pxx < pw; pxx++) { const ux = ((px0 + pxx + .5) / r - ox) / sc - UW / 2, xe = sw ? uy : ux, ye = sw ? ux : uy;
+        while (ii > 0 && X[ii] > xe) ii--; while (ii < o.nx - 2 && X[ii + 1] < xe) ii++;
+        let i = ii, j = 0; { let lo = 0, hi = o.ny - 2; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (Y[mid] <= ye) lo = mid; else hi = mid - 1; } j = lo; }
+        const tx = Math.max(0, Math.min(1, (xe - X[i]) / (X[i + 1] - X[i]))), ty = Math.max(0, Math.min(1, (ye - Y[j]) / (Y[j + 1] - Y[j]))), g = i * o.ny + j;
+        const q = (1 - tx) * (1 - ty) * F.v[g] + tx * (1 - ty) * F.v[g + o.ny] + tx * ty * F.v[g + o.ny + 1] + (1 - tx) * ty * F.v[g + 1];
+        const c = F.gray && F.gray(q) ? GRAY : rgbQ((q - F.lo) / span), a = 4 * (py * pw + pxx); d[a] = c[0]; d[a + 1] = c[1]; d[a + 2] = c[2]; d[a + 3] = 255; } }
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.putImageData(img, px0, py0); x.restore();
+    // curvas de nivel (marching squares sobre la grilla)
+    x.strokeStyle = 'rgba(15,23,42,.38)'; x.lineWidth = .8; x.beginPath();
+    for (let lv = 1; lv < 8; lv++) { const L0 = F.lo + span * lv / 8;
+      for (let i = 0; i < o.nx - 1; i++) for (let j = 0; j < o.ny - 1; j++) { const g = i * o.ny + j, c = [[X[i], Y[j], F.v[g]], [X[i + 1], Y[j], F.v[g + o.ny]], [X[i + 1], Y[j + 1], F.v[g + o.ny + 1]], [X[i], Y[j + 1], F.v[g + 1]]], pts = [];
+        for (let k = 0; k < 4; k++) { const a = c[k], b = c[(k + 1) % 4]; if ((a[2] - L0) * (b[2] - L0) < 0) { const f = (L0 - a[2]) / (b[2] - a[2]); pts.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); } }
+        for (let k = 0; k + 1 < pts.length; k += 2) { const p0 = toS(pts[k][0], pts[k][1]), p1 = toS(pts[k + 1][0], pts[k + 1][1]); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); } } }
+    x.stroke();
+    // placa, columna, rigidizadores
+    x.strokeStyle = '#1d4ed8'; x.lineWidth = 2.2; x.strokeRect(ox, oy, UW * sc, UH * sc);
+    m.rects.forEach(rc => { const a = toS(rc.r[0], rc.r[2]), b = toS(rc.r[1], rc.r[3]); x.fillStyle = rc.st ? 'rgba(124,58,237,.85)' : 'rgba(30,41,59,.88)'; x.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(1.6, Math.abs(b[0] - a[0])), Math.max(1.6, Math.abs(b[1] - a[1]))); });
+    if (m.ring) { const c0 = toS(0, 0); x.strokeStyle = 'rgba(30,41,59,.88)'; x.lineWidth = Math.max(2, m.ring.t * sc); x.beginPath(); x.arc(c0[0], c0[1], m.ring.rm * sc, 0, 7); x.stroke(); }
+    // anclajes
+    o.anc.forEach((a, i) => { const c0 = toS(a.x, a.y), rr = Math.max(5, m.anchors[i].r * sc * .75), tens = a.F > 50;
+      x.beginPath(); x.arc(c0[0], c0[1], rr, 0, 7); x.fillStyle = 'rgba(255,255,255,.9)'; x.fill(); x.lineWidth = 2.2; x.strokeStyle = tens ? '#dc2626' : '#111827'; x.stroke();
+      x.beginPath(); x.arc(c0[0], c0[1], Math.max(2.2, rr * .42), 0, 7); x.fillStyle = tens ? '#dc2626' : '#111827'; x.fill();
+      if (tens) pill(x, c0[0], c0[1] - rr - 11, `${n1(a.F / 1e3)} kN`, { c: '#b91c1c', bc: '#fca5a5' }); });
+    // máximo
+    { let g = 0; for (let k = 1; k < F.v.length; k++) if (F.v[k] > F.v[g]) g = k; const i = Math.floor(g / o.ny), j = g % o.ny, p0 = toS(X[i], Y[j]);
+      if (F.v[g] > F.lo + 1e-9) { x.fillStyle = '#111827'; x.beginPath(); x.moveTo(p0[0], p0[1] - 2); x.lineTo(p0[0] - 6, p0[1] - 13); x.lineTo(p0[0] + 6, p0[1] - 13); x.closePath(); x.fill(); pill(x, p0[0], p0[1] - 25, `máx ${F.fmt(F.v[g])} ${F.u}`, { s: 10.5, bg: '#111827', c: '#fff', bc: '#111827' }); } }
+    // cotas de tu placa
+    x.strokeStyle = css('--muted') || '#64748b'; x.lineWidth = 1; const yb = oy + UH * sc + 16; x.beginPath(); x.moveTo(ox, yb); x.lineTo(ox + UW * sc, yb); x.moveTo(ox, yb - 5); x.lineTo(ox, yb + 5); x.moveTo(ox + UW * sc, yb - 5); x.lineTo(ox + UW * sc, yb + 5); x.stroke();
+    txt(x, ox + UW * sc / 2, yb + 15, `N = ${n0(UW)} mm`, { s: 11, c: css('--muted') });
+    const xb = ox - 16; x.beginPath(); x.moveTo(xb, oy); x.lineTo(xb, oy + UH * sc); x.moveTo(xb - 5, oy); x.lineTo(xb + 5, oy); x.moveTo(xb - 5, oy + UH * sc); x.lineTo(xb + 5, oy + UH * sc); x.stroke();
+    txt(x, xb - 8, oy + UH * sc / 2, `B = ${n0(UH)} mm`, { s: 11, c: css('--muted'), rot: -Math.PI / 2 });
+    // escala de colores
+    const bx = 110, bw2 = 340, by = H - 46; for (let i = 0; i < bw2; i++) { const c = rgbQ(i / (bw2 - 1)); x.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(bx + i, by, 1.2, 13); }
+    x.strokeStyle = 'rgba(0,0,0,.3)'; x.strokeRect(bx, by, bw2, 13);
+    for (let k = 0; k <= 4; k++) { const xx = bx + bw2 * k / 4; x.beginPath(); x.moveTo(xx, by + 13); x.lineTo(xx, by + 17); x.stroke(); txt(x, xx, by + 29, F.fmt(F.lo + span * k / 4) + (k === 4 ? ' ' + F.u : ''), { s: 10.5 }); }
+    if (F.k === 'epl') { const x5 = bx + bw2 * 5 / F.hi; x.strokeStyle = '#111'; x.lineWidth = 2; x.beginPath(); x.moveTo(x5, by - 5); x.lineTo(x5, by + 18); x.stroke(); txt(x, x5, by - 8, 'límite 5 %', { s: 10, b: 1 }); }
+    if (F.k === 'p' || F.k === 'epl') { x.fillStyle = `rgb(${GRAY.join(',')})`; x.fillRect(bx - 78, by, 20, 13); x.strokeRect(bx - 78, by, 20, 13); txt(x, bx - 53, by + 11, F.k === 'p' ? 'sin contacto' : 'elástico', { s: 10, a: 'left' }); }
+  }
+  // --- vista 3D: pedestal, placa con espesor y sombreado, columna, anclajes con fuerzas ---
+  function draw3D(o, m) {
+    const W = 560, H = 540, x = ctx2('fem3d', W, H); if (!x) return; const F = nodeField(o, m), sw = m.sw, Lm = Math.max(m.N, m.B), sc = 255 / Lm * zm, cx = W / 2, cy = 300, span = F.hi - F.lo || 1;
+    const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, css('--panel') || '#fff'); gr.addColorStop(1, css('--panel2') || '#eef2f7'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    let wm = 0; o.w.forEach(q => { wm = Math.max(wm, Math.abs(q)); }); const exg = wm > 0 ? 0.07 * Lm / wm : 1;
+    const ca = Math.cos(az * Math.PI / 180), sa = Math.sin(az * Math.PI / 180), ce = Math.cos(el * Math.PI / 180), se = Math.sin(el * Math.PI / 180);
+    const pr = (xe, ye, z) => { const ux = sw ? ye : xe, uy = sw ? xe : ye, xr = ux * ca - uy * sa, yr = ux * sa + uy * ca; return [cx + xr * sc, cy - (yr * se + z * ce) * sc, yr * ce - z * se]; };
+    const Lv = (() => { const l = [-0.35, 0.45, 0.82], n = Math.hypot(...l); return l.map(q => q / n); })();
+    const shade = (P3, rgb, amb) => { const a = [P3[1][0] - P3[0][0], P3[1][1] - P3[0][1], P3[1][2] - P3[0][2]], b = [P3[P3.length - 1][0] - P3[0][0], P3[P3.length - 1][1] - P3[0][1], P3[P3.length - 1][2] - P3[0][2]];
+      let nx_ = a[1] * b[2] - a[2] * b[1], ny_ = a[2] * b[0] - a[0] * b[2], nz_ = a[0] * b[1] - a[1] * b[0]; const nl = Math.hypot(nx_, ny_, nz_) || 1; nx_ /= nl; ny_ /= nl; nz_ /= nl; if (nz_ < 0) { nx_ = -nx_; ny_ = -ny_; nz_ = -nz_; }
+      const ux = sw ? [ny_, nx_] : [nx_, ny_], f = (amb || .58) + (1 - (amb || .58)) * Math.max(0, ux[0] * Lv[0] + ux[1] * Lv[1] + nz_ * Lv[2]); return `rgb(${Math.round(rgb[0] * f)},${Math.round(rgb[1] * f)},${Math.round(rgb[2] * f)})`; };
+    const poly = (pts, fill, stroke, lw) => { x.beginPath(); pts.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || .5; x.stroke(); } };
+    // pedestal de hormigón
+    const sN = Math.min(m.N2 || 1.6 * m.N, 1.6 * m.N), sB = Math.min(m.B2 || 1.6 * m.B, 1.6 * m.B), Hp = 0.3 * Lm, cb = [[-sN / 2, -sB / 2], [sN / 2, -sB / 2], [sN / 2, sB / 2], [-sN / 2, sB / 2]];
+    const top = cb.map(([a, b]) => pr(a, b, -0.004 * Lm)), bot = cb.map(([a, b]) => pr(a, b, -Hp)), cF = [];
+    for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; cF.push({ d: (top[k][2] + top[k2][2]) / 2, pts: [top[k], top[k2], bot[k2], bot[k]], P3: [[cb[k][0], cb[k][1], 0], [cb[k2][0], cb[k2][1], 0], [cb[k2][0], cb[k2][1], -Hp]] }); }
+    cF.sort((a, b) => b.d - a.d).forEach(f => poly(f.pts, shade(f.P3, [214, 206, 192], .55), 'rgba(0,0,0,.25)', .8));
+    poly(top, '#e8e2d6', 'rgba(0,0,0,.25)', .8);
+    // placa: caras superiores coloreadas + bordes con espesor
+    const tv = Math.max(m.t, 0.018 * Lm), faces = [], nyc = o.ny - 1, Zt = (i, j) => -o.w[i * o.ny + j] * exg;
+    for (let i = 0; i < o.nx - 1; i++) for (let j = 0; j < nyc; j++) { const ids = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], P3 = ids.map(([a, b]) => [o.X[a], o.Y[b], Zt(a, b) + tv]), pts = P3.map(q => pr(q[0], q[1], q[2])), g = ids.map(([a, b]) => F.v[a * o.ny + b]), q = (g[0] + g[1] + g[2] + g[3]) / 4;
+      faces.push({ d: pts.reduce((s0, p) => s0 + p[2], 0) / 4, pts, P3, c: F.gray && F.gray(q) ? GRAY : rgbQ((q - F.lo) / span), plate: 1 }); }
+    const edge = (a0, b0, a1, b1) => { const P3 = [[o.X[a0], o.Y[b0], Zt(a0, b0) + tv], [o.X[a1], o.Y[b1], Zt(a1, b1) + tv], [o.X[a1], o.Y[b1], Zt(a1, b1)], [o.X[a0], o.Y[b0], Zt(a0, b0)]], pts = P3.map(q => pr(q[0], q[1], q[2])); faces.push({ d: pts.reduce((s0, p) => s0 + p[2], 0) / 4 + 1e-4 * Lm, pts, P3, c: [37, 99, 235] }); };
+    for (let i = 0; i < o.nx - 1; i++) { edge(i, 0, i + 1, 0); edge(i, nyc, i + 1, nyc); } for (let j = 0; j < nyc; j++) { edge(0, j, 0, j + 1); edge(o.nx - 1, j, o.nx - 1, j + 1); }
+    // columna (rígida, semitransparente) y rigidizadores
+    const zr = (xe, ye) => -(o.r[0] + o.r[1] * xe + o.r[2] * ye) * exg + tv, Hc = 0.36 * Lm;
+    const box = (x0, x1, y0, y1, Hh, rgb, al) => { const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], B3 = c.map(([a, b]) => [a, b, zr(a, b)]), T3 = c.map(([a, b]) => [a, b, zr(a, b) + Hh]);
+      for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4, P3 = [B3[k], B3[k2], T3[k2], T3[k]], pts = P3.map(q => pr(q[0], q[1], q[2])); faces.push({ d: pts.reduce((s0, p) => s0 + p[2], 0) / 4 - 1e-3 * Lm, pts, P3, c: rgb, al }); }
+      const pts = T3.map(q => pr(q[0], q[1], q[2])); faces.push({ d: pts.reduce((s0, p) => s0 + p[2], 0) / 4 - 2e-3 * Lm, pts, P3: T3, c: rgb.map(q => Math.min(255, q + 30)), al }); };
+    m.rects.forEach(rc => box(rc.r[0], rc.r[1], rc.r[2], rc.r[3], rc.st ? Hc * 0.42 : Hc, rc.st ? [167, 139, 250] : [148, 163, 184], rc.st ? .95 : .78));
+    if (m.ring) { const nS = 40, R0 = m.ring.rm + m.ring.t / 2; for (let k = 0; k < nS; k++) { const a0 = 2 * Math.PI * k / nS, a1 = 2 * Math.PI * (k + 1) / nS, p0 = [R0 * Math.cos(a0), R0 * Math.sin(a0)], p1 = [R0 * Math.cos(a1), R0 * Math.sin(a1)], P3 = [[p0[0], p0[1], zr(p0[0], p0[1])], [p1[0], p1[1], zr(p1[0], p1[1])], [p1[0], p1[1], zr(p1[0], p1[1]) + Hc], [p0[0], p0[1], zr(p0[0], p0[1]) + Hc]], pts = P3.map(q => pr(q[0], q[1], q[2])); faces.push({ d: pts.reduce((s0, p) => s0 + p[2], 0) / 4 - 1e-3 * Lm, pts, P3, c: [148, 163, 184], al: .78 }); } }
+    faces.sort((a, b) => b.d - a.d);
+    faces.forEach(f => { x.globalAlpha = f.al || 1; poly(f.pts, shade(f.P3, f.c, f.plate ? .72 : .5), f.plate ? 'rgba(0,0,0,.10)' : 'rgba(30,41,59,.55)', f.plate ? .4 : .7); }); x.globalAlpha = 1;
+    // anclajes: barra con tuerca y flecha de tracción
+    o.anc.forEach(a => { let k = 0, bd = 1e99; for (let i = 0; i < o.nx; i++) for (let j = 0; j < o.ny; j++) { const dd = Math.hypot(o.X[i] - a.x, o.Y[j] - a.y); if (dd < bd) { bd = dd; k = i * o.ny + j; } }
+      const z0 = -o.w[k] * exg + tv, p0 = pr(a.x, a.y, z0), p1 = pr(a.x, a.y, z0 + 0.06 * Lm), tens = a.F > 50;
+      x.strokeStyle = '#334155'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke();
+      x.fillStyle = tens ? '#dc2626' : '#1f2937'; x.fillRect(p0[0] - 5.5, p0[1] - 7, 11, 6);
+      if (tens) { const p2 = pr(a.x, a.y, z0 + 0.15 * Lm); x.strokeStyle = '#dc2626'; x.lineWidth = 3; x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1] + 8); x.stroke(); x.fillStyle = '#dc2626'; x.beginPath(); x.moveTo(p2[0], p2[1]); x.lineTo(p2[0] - 6, p2[1] + 11); x.lineTo(p2[0] + 6, p2[1] + 11); x.closePath(); x.fill(); pill(x, p2[0], p2[1] - 11, `${n1(a.F / 1e3)} kN`, { s: 10.5, c: '#b91c1c', bc: '#fca5a5' }); } });
+    // títulos y ejes
+    txt(x, W / 2, 22, 'Deformada en 3D', { b: 1, s: 14 }); txt(x, W / 2, 40, `desplazamientos exagerados ×${n0(exg)} · color: ${F.t.toLowerCase()}`, { s: 11, c: css('--muted') });
+    const o0 = [48, H - 40], axv = (ux, uy) => { const xr = ux * ca - uy * sa, yr = ux * sa + uy * ca; return [o0[0] + xr * 30, o0[1] - yr * se * 30]; };
+    [[1, 0, 'N'], [0, 1, 'B']].forEach(([a, b, l]) => { const p = axv(a, b); x.strokeStyle = css('--muted') || '#64748b'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(o0[0], o0[1]); x.lineTo(p[0], p[1]); x.stroke(); txt(x, p[0] + (p[0] - o0[0]) * .35, p[1] + (p[1] - o0[1]) * .35 + 4, l, { b: 1, s: 11, c: css('--muted') }); });
+  }
+  // --- corte por la fila de anclajes más cargada: deformada, presiones del hormigón y fuerzas ---
+  function drawSec(o, m) {
+    const W = 1100, H = 370, x = ctx2('femSec', W, H); if (!x) return; x.fillStyle = css('--panel') || '#fff'; x.fillRect(0, 0, W, H);
+    let ya = 0, best = -1; o.anc.forEach(a => { if (a.F > best) { best = a.F; ya = a.y; } }); if (best < 50) ya = 0;
+    let j0 = 0, bd = 1e99; o.Y.forEach((q, j) => { if (Math.abs(q - ya) < bd) { bd = Math.abs(q - ya); j0 = j; } }); const yS = o.Y[j0];
+    const x0 = 90, x1 = W - 90, sx = (x1 - x0) / m.N, X = q => x0 + (q + m.N / 2) * sx, yP = 188;
+    let wm = 0; for (let i = 0; i < o.nx; i++) wm = Math.max(wm, Math.abs(o.w[i * o.ny + j0])); const ew = wm > 0 ? 38 / wm : 1, tP = Math.max(7, Math.min(16, m.t * sx));
+    const Yw = i => yP + o.w[i * o.ny + j0] * ew;
+    txt(x, W / 2, 22, `Corte por la línea de anclajes más cargada (${m.sw ? 'x' : 'y'} = ${n0(yS)} mm), en la dirección del momento`, { b: 1, s: 14 });
+    txt(x, W / 2, 40, `deformada exagerada ×${n0(ew)} · presiones del hormigón debajo · fuerzas de los anclajes arriba`, { s: 11, c: css('--muted') });
+    // hormigón y diagrama de presiones
+    const yC = yP + tP + 52, pS = 95 / Math.max(m.fcap, 1e-9);
+    x.fillStyle = 'rgba(214,206,192,.45)'; x.fillRect(x0 - 40, yC - 40, x1 - x0 + 80, 6);
+    x.beginPath(); x.moveTo(X(o.X[0]), yC); for (let i = 0; i < o.nx; i++) x.lineTo(X(o.X[i]), yC + o.p[i * o.ny + j0] * pS); x.lineTo(X(o.X[o.nx - 1]), yC); x.closePath();
+    const gp = x.createLinearGradient(0, yC, 0, yC + 95); gp.addColorStop(0, 'rgba(249,115,22,.25)'); gp.addColorStop(1, 'rgba(234,88,12,.75)'); x.fillStyle = gp; x.fill(); x.strokeStyle = '#ea580c'; x.lineWidth = 1.6; x.stroke();
+    for (let i = 0; i < o.nx; i += Math.max(1, Math.round(o.nx / 28))) { const pp = o.p[i * o.ny + j0]; if (pp <= 0) continue; const xx = X(o.X[i]), yy = yC + pp * pS; x.strokeStyle = '#c2410c'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx, yC + 3); x.stroke(); x.beginPath(); x.moveTo(xx, yC + 2); x.lineTo(xx - 3, yC + 8); x.lineTo(xx + 3, yC + 8); x.closePath(); x.fillStyle = '#c2410c'; x.fill(); }
+    x.setLineDash([6, 4]); x.strokeStyle = '#dc2626'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(x0, yC + m.fcap * pS); x.lineTo(x1, yC + m.fcap * pS); x.stroke(); x.setLineDash([]);
+    txt(x, x1 - 4, yC + m.fcap * pS - 6, `tope f_p,máx = ${n2(m.fcap)} MPa`, { a: 'right', s: 10.5, c: '#dc2626', b: 1 });
+    let ip = 0; for (let i = 0; i < o.nx; i++) if (o.p[i * o.ny + j0] > o.p[ip * o.ny + j0]) ip = i; if (o.p[ip * o.ny + j0] > 0) pill(x, X(o.X[ip]), yC + o.p[ip * o.ny + j0] * pS + 14, `${n2(o.p[ip * o.ny + j0])} MPa`, { s: 10.5, c: '#9a3412', bc: '#fdba74' });
+    txt(x, x0 - 50, yC + 50, 'presión', { s: 10.5, c: '#c2410c', rot: -Math.PI / 2 });
+    // placa (sin deformar, deformada con espesor y zonas plastificadas)
+    x.setLineDash([5, 4]); x.strokeStyle = css('--muted') || '#94a3b8'; x.lineWidth = 1; x.strokeRect(X(-m.N / 2), yP - tP, m.N * sx, tP); x.setLineDash([]);
+    const nyc = o.ny - 1, jE = Math.min(j0, nyc - 1);
+    for (let i = 0; i < o.nx - 1; i++) { const e = i * nyc + jE, ep = Math.max(o.epl[e], j0 > 0 ? o.epl[i * nyc + j0 - 1] : 0), q = ep > 0 ? Math.min(1, ep / 0.05) : 0, c = q > 0 ? rgbQ(0.55 + 0.45 * q) : [59, 130, 246];
+      x.beginPath(); x.moveTo(X(o.X[i]), Yw(i) - tP); x.lineTo(X(o.X[i + 1]), Yw(i + 1) - tP); x.lineTo(X(o.X[i + 1]), Yw(i + 1)); x.lineTo(X(o.X[i]), Yw(i)); x.closePath(); x.fillStyle = `rgb(${c.join(',')})`; x.fill(); }
+    x.strokeStyle = '#1e3a8a'; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i < o.nx; i++) { const p = [X(o.X[i]), Yw(i) - tP]; i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } for (let i = o.nx - 1; i >= 0; i--) x.lineTo(X(o.X[i]), Yw(i)); x.closePath(); x.stroke();
+    // paredes de la columna que cruza el corte
+    const zr = q => yP + (o.r[0] + o.r[1] * q + o.r[2] * yS) * ew;
+    m.rects.forEach(rc => { if (yS < rc.r[2] - 1e-6 || yS > rc.r[3] + 1e-6) return; const a = X(rc.r[0]), b = X(rc.r[1]); x.fillStyle = rc.st ? 'rgba(124,58,237,.75)' : 'rgba(100,116,139,.8)'; x.beginPath(); x.moveTo(a, zr(rc.r[0]) - tP); x.lineTo(b, zr(rc.r[1]) - tP); x.lineTo(b, zr(rc.r[1]) - tP - (rc.st ? 40 : 95)); x.lineTo(a, zr(rc.r[0]) - tP - (rc.st ? 40 : 95)); x.closePath(); x.fill(); x.strokeStyle = '#1e293b'; x.lineWidth = .8; x.stroke(); });
+    if (m.ring && Math.abs(yS) < m.ring.rm) { const xr = Math.sqrt(m.ring.rm * m.ring.rm - yS * yS); [-xr, xr].forEach(q => { const a = X(q - m.ring.t / 2), b = X(q + m.ring.t / 2); x.fillStyle = 'rgba(100,116,139,.8)'; x.fillRect(a, zr(q) - tP - 95, Math.max(2, b - a), 95); }); }
+    // anclajes de esta línea
+    o.anc.forEach(a => { if (Math.abs(a.y - yS) > 1) return; let i0 = 0, b0 = 1e99; o.X.forEach((q, i) => { if (Math.abs(q - a.x) < b0) { b0 = Math.abs(q - a.x); i0 = i; } }); const xx = X(a.x), yy = Yw(i0), tens = a.F > 50;
+      x.strokeStyle = tens ? '#dc2626' : '#374151'; x.lineWidth = 4; x.beginPath(); x.moveTo(xx, yy - tP - 14); x.lineTo(xx, yC + 18); x.stroke(); x.fillStyle = '#1f2937'; x.fillRect(xx - 8, yy - tP - 10, 16, 8);
+      if (tens) { x.strokeStyle = '#dc2626'; x.lineWidth = 3; x.beginPath(); x.moveTo(xx, yy - tP - 14); x.lineTo(xx, yy - tP - 54); x.stroke(); x.fillStyle = '#dc2626'; x.beginPath(); x.moveTo(xx, yy - tP - 62); x.lineTo(xx - 6, yy - tP - 50); x.lineTo(xx + 6, yy - tP - 50); x.closePath(); x.fill(); pill(x, xx, yy - tP - 74, `T = ${n1(a.F / 1e3)} kN`, { c: '#b91c1c', bc: '#fca5a5' }); } });
+    // cotas
+    x.strokeStyle = css('--muted') || '#64748b'; x.lineWidth = 1; const yd = H - 22; x.beginPath(); x.moveTo(X(-m.N / 2), yd); x.lineTo(X(m.N / 2), yd); x.stroke();
+    const ticks = [-m.N / 2, m.N / 2]; o.anc.forEach(a => { if (Math.abs(a.y - yS) <= 1) ticks.push(a.x); }); ticks.sort((a, b) => a - b).forEach((q, k, arr) => { x.beginPath(); x.moveTo(X(q), yd - 5); x.lineTo(X(q), yd + 5); x.stroke(); if (k) txt(x, (X(q) + X(arr[k - 1])) / 2, yd - 5, n0(q - arr[k - 1]), { s: 10.5, c: css('--muted') }); });
+    // leyenda
+    const lg = [['rgb(59,130,246)', 'placa elástica'], [`rgb(${rgbQ(.8).join(',')})`, 'placa plastificada (color según ε_pl hasta 5 %)'], ['rgba(234,88,12,.75)', 'presión del hormigón'], ['#dc2626', 'anclaje traccionado']];
+    let lx = x0; lg.forEach(([c, t]) => { x.fillStyle = c; x.fillRect(lx, 56, 14, 10); txt(x, lx + 19, 65, t, { a: 'left', s: 10.5 }); x.font = '10.5px system-ui'; lx += 34 + x.measureText(t).width; });
+  }
+  function table(o, m, R) {
+    const e = $f('femTab'); if (!e) return; const rows = [], hand = R || {};
+    const tr = (a, b, c, nt) => rows.push(`<tr><td>${a}</td><td style="text-align:right">${b}</td><td style="text-align:right"><b>${c}</b></td><td class="note">${nt || ''}</td></tr>`);
+    tr('Tracción en el anclaje más cargado', hand.NuaRod > 0 ? `${n1(hand.NuaRod / 1e3)} kN` : '—', `${n1(o.Tmax / 1e3)} kN`, 'el FEM reparte según la rigidez de placa, anclajes y hormigón');
+    tr('Tracción total de los anclajes', hand.NuaGroup > 0 ? `${n1(hand.NuaGroup / 1e3)} kN` : '—', `${n1(o.Fa / 1e3)} kN`);
+    tr('Compresión total en el hormigón', '', `${n1(o.Fc / 1e3)} kN`, `equilibrio: ${n1(o.Fc / 1e3)} − ${n1(o.Fa / 1e3)} = ${n1((o.Fc - o.Fa) / 1e3)} kN (P<sub>u</sub> = ${n1(o.P / 1e3)} kN)`);
+    tr('Presión de contacto máxima', hand.fp > 0 ? `${n2(hand.fp)} MPa (DG1)` : '—', `${n2(o.pmax)} MPa`, `tope f<sub>p,máx</sub> = ${n2(m.fcap)} MPa · media ${n2(o.pavg)} MPa en ${n0(o.Ac / 100)} cm²`);
+    tr('Largo de la zona de apoyo en N', hand.Y > 0 ? `Y = ${n0(hand.Y)} mm` : '—', o.Fc > 1 ? `${n0(o.Yc)} mm` : '—', 'desde el borde comprimido');
+    tr('Placa', `t<sub>req</sub> = ${n1(hand.tReq)} mm`, `ε<sub>pl,máx</sub> = ${n2(o.eplMax * 100)} % con t = ${n1(m.t)} mm`, 'el FEM no pide espesor: verifica que con tu t la deformación plástica no pase del 5 %');
+    e.innerHTML = `<table class="ftab" style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px"><thead><tr><th style="text-align:left">Comparación</th><th style="text-align:right">Método manual</th><th style="text-align:right">FEM</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`; }
+  function draw(R) { const o = lastOut, m = lastM; if (!o || !m) return; if (o.err) { status(`No se pudo armar el modelo: ${o.err}.`); return; }
+    const res = Math.abs(o.Fc - o.Fa - o.P);
+    status(`${o.conv && !o.coll ? '✔ Equilibrio encontrado' : '<b style="color:var(--bad)">✘ El modelo no encuentra equilibrio</b>'} en ${o.it} iteraciones · ${o.nx} × ${o.ny} nodos, ${o.ne} elementos (${o.dof} incógnitas) · ${o.ms} ms · placa t = ${n1(m.t)} mm · k<sub>hormigón</sub> = ${n2(m.kc)} N/mm³ · k<sub>anclaje</sub> = ${n0(m.ka / 1e3)} kN/mm (L<sub>b</sub> = ${n0(m.Lb)} mm) · residuo vertical ${n1(res / 1e3)} kN`);
+    try { drawMap(o, m); draw3D(o, m); drawSec(o, m); table(o, m, R || window.__lastR); } catch (e) { console.warn(e); } }
+  function init() {
+    const f = $f('femField'); if (f) f.onchange = () => draw();
+    const ms = $f('femMesh'); if (ms) ms.onchange = () => after(window.__lastV, window.__lastR);
+    const vv = $f('femVer'); if (vv) vv.onchange = () => { if (lastOut && window.__lastR) apply(window.__lastR, lastOut, lastM); };
+    const bt = $f('femTminBtn'); if (bt) bt.onclick = () => { const m = model(window.__lastV, window.__lastR); if (!m) return; $f('femTmin').innerHTML = '⏳ buscando…'; post(m, true); };
+    const s3 = $f('fem3d'); if (s3) { let drag = null; s3.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; s3.setPointerCapture(e.pointerId); s3.style.cursor = 'grabbing'; });
+      s3.addEventListener('pointermove', e => { if (!drag) return; az += (e.clientX - drag[0]) * 0.5; el = Math.max(5, Math.min(85, el + (e.clientY - drag[1]) * 0.35)); drag = [e.clientX, e.clientY]; if (lastOut && lastM && !lastOut.err) draw3D(lastOut, lastM); });
+      s3.addEventListener('pointerup', () => { drag = null; s3.style.cursor = 'grab'; });
+      s3.addEventListener('wheel', e => { e.preventDefault(); zm = Math.max(.5, Math.min(3, zm * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); if (lastOut && lastM && !lastOut.err) draw3D(lastOut, lastM); }, { passive: false }); }
+  }
+  init();
+  function paint(o, m) { if (!o || !m || o.err) return; drawMap(o, m); draw3D(o, m); drawSec(o, m); }
+  function redraw() { if (lastOut && lastM && !lastOut.err) { drawMap(lastOut, lastM); draw3D(lastOut, lastM); drawSec(lastOut, lastM); } }
+  return { after, model, femBP, paint, redraw, get out() { return lastOut; }, get m() { return lastM; } };
+})();
+setTimeout(() => { try { if (window.__lastV && window.__lastR) FEMB.after(window.__lastV, window.__lastR); } catch (e) { console.warn(e); } }, 0);
 
 </script>
 
