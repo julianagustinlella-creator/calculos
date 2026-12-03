@@ -308,6 +308,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <div class="fld"><label>Anclajes por fila<small>filas a ambos lados en N</small></label><select id="nrow"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
     <div class="fld"><label>a: eje del anclaje al borde de placa<small>mm (dirección N)</small></label><input id="aN" type="number"></div>
     <div class="fld"><label>g: separación extrema entre anclajes<small>mm (dirección B)</small></label><input id="g" type="number"></div>
+    <div class="fld"><label>Disposición de los anclajes<small>las filas de arriba van en los dos lados N</small></label><select id="alay"><option value="2">En dos lados opuestos (lados N)</option><option value="4">En los cuatro lados (perímetro)</option></select></div>
+    <div id="fLay4">
+      <div class="fld"><label>Anclajes en cada lado B<small>lados paralelos a N, entre las dos filas de los lados N</small></label><select id="nB"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div class="fld"><label>a<sub>B</sub>: eje del anclaje al borde de placa<small>mm (dirección B)</small></label><input id="aB" type="number"></div>
+      <div class="fld"><label>g<sub>B</sub>: separación extrema entre los anclajes de cada lado B<small>mm (dirección N)</small></label><input id="gB" type="number"></div>
+      <div class="hint">Los anclajes de los lados B quedan entre las dos filas de los lados N. Con el momento en N toman tracción en proporción a su distancia al borde comprimido; con el momento en B son la fila extrema.</div>
+    </div>
     <div class="note" id="layoutNote"></div>
   </div>
 
@@ -902,7 +909,7 @@ const MAT = { F36:{n:'ASTM F1554 Gr.36',fy:248,fu:400}, F55:{n:'ASTM F1554 Gr.55
 // diámetro nominal (mm) → paso de rosca gruesa ISO (mm)
 const DIAS = [[12,1.75],[16,2],[19.05,2.54],[20,2.5],[22,2.5],[22.225,2.822],[24,3],[25.4,3.175],[27,3],[28.575,3.629],[30,3.5],[31.75,3.629],[33,3.5],[36,4],[38.1,4.233],[42,4.5],[48,5],[50.8,5.644],[56,5.5],[64,6]];
 const PRESETS = {
-  base:{head:'nut',hpa:100,hpb:100,hpt:19.05,hpfy:235,nbt:0,dbt:12,nbv:0,dbv:8,llv:0,mdir:'N',vdir:'N',stfb:'0',sts:12.7,shs:150,sfy:'235',sw:6,reinf:'0',Ast:0,Asv:0,fyr:420,crot:'0',cinf:'0',Pu:600,Mu:90,Vu:60,ctype:'W',d:308,bf:305,tf:15.4,tw:9.9,N:500,B:500,Fy:250,tp:0,fc:25,N2:700,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:400,eh:90,nrow:'2',aN:60,g:380,fric:'1',mu:0.55,grout:'1',nV:'all',pRows:'100,190,280',Dw:50.8,pAuto:'1',pm:'dg1',dwAuto:'1',steelM:'aci',tbeff:'45',Fyc:345,aw:8,lug:'none',lb:230,ld:40,lG:50,lt:0,lw:8,lc:240,lBp:500},
+  base:{alay:'2',nB:'2',aB:50,gB:150,head:'nut',hpa:100,hpb:100,hpt:19.05,hpfy:235,nbt:0,dbt:12,nbv:0,dbv:8,llv:0,mdir:'N',vdir:'N',stfb:'0',sts:12.7,shs:150,sfy:'235',sw:6,reinf:'0',Ast:0,Asv:0,fyr:420,crot:'0',cinf:'0',Pu:600,Mu:90,Vu:60,ctype:'W',d:308,bf:305,tf:15.4,tw:9.9,N:500,B:500,Fy:250,tp:0,fc:25,N2:700,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:400,eh:90,nrow:'2',aN:60,g:380,fric:'1',mu:0.55,grout:'1',nV:'all',pRows:'100,190,280',Dw:50.8,pAuto:'1',pm:'dg1',dwAuto:'1',steelM:'aci',tbeff:'45',Fyc:345,aw:8,lug:'none',lb:230,ld:40,lG:50,lt:0,lw:8,lc:240,lBp:500},
   dg46:{Pu:1672.5,Mu:106.2,Vu:0,ctype:'W',d:322.6,bf:309.9,tf:22.9,tw:14.0,N:482.6,B:482.6,Fy:248.2,tp:0,fc:27.58,N2:482.6,B2:482.6,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:19.05,thr:'1',atype:'H',hef:305,eh:60,nrow:'2',aN:50,g:380,fric:'1',mu:0.55,grout:'1',nV:'all'},
   dg41:{Pu:3113.8,Mu:0,Vu:0,ctype:'W',d:322.6,bf:309.9,tf:22.9,tw:14.0,N:558.8,B:508,Fy:248.2,tp:44.45,fc:20.68,N2:558.8,B2:508,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:19.05,thr:'1',atype:'H',hef:305,eh:60,nrow:'2',aN:50,g:400,fric:'1',mu:0.55,grout:'1',nV:'all'},
   uplift:{Pu:-120,Mu:10,Vu:15,ctype:'W',d:257,bf:204,tf:15.7,tw:8.9,N:400,B:350,Fy:250,tp:25.4,fc:25,N2:800,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:500,eh:80,nrow:'2',aN:50,g:250,fric:'1',mu:0.55,grout:'1',nV:'all'},
@@ -1029,8 +1036,8 @@ const sqrt = Math.sqrt, min = Math.min, max = Math.max, PI = Math.PI;
       setVals(o); run(); } catch (err) { alert('Archivo no válido'); } e.target.value = ''; }); };
   run();
 })();
-function setVals(o) { o = Object.assign({ head: 'nut', hpa: 100, hpb: 100, hpt: 19.05, hpfy: 235, nbt: 0, dbt: 12, nbv: 0, dbv: 8, llv: 0, mdir: 'N', vdir: 'N', stfb: '0', sts: 12.7, shs: 150, sfy: '235', sw: 6, crot: '0', cinf: '0', reinf: '0', Ast: 0, Asv: 0, fyr: 420 }, o); if (o.AsU !== 'cm2') { o.Ast = (+o.Ast || 0) / 100; o.Asv = (+o.Asv || 0) / 100; } IDS.forEach(k => { if (o[k] !== undefined && $(k)) $(k).value = o[k]; }); }
-function getVals() { const o = {}; IDS.forEach(k => { const el = $(k); o[k] = el.tagName === 'SELECT' && isNaN(+el.value) ? el.value : (el.type === 'number' || !isNaN(+el.value) ? +el.value : el.value); }); o.ctype = $('ctype').value; o.AsU = 'cm2'; o.reinf = $('reinf').value; o.stfb = $('stfb').value; o.mat = $('mat').value; o.nV = $('nV').value; o.cracked = $('cracked').value; o.thr = $('thr').value; o.atype = $('atype').value; o.fric = $('fric').value; o.grout = $('grout').value; o.nrow = $('nrow').value; o.pRows = $('pRows').value; o.pAuto = $('pAuto').value; o.pm = $('pm').value; o.dwAuto = $('dwAuto').value; o.steelM = $('steelM').value; o.tbeff = $('tbeff').value; o.lug = $('lug').value; return o; }
+function setVals(o) { o = Object.assign({ alay: '2', nB: '2', aB: 50, gB: 150, head: 'nut', hpa: 100, hpb: 100, hpt: 19.05, hpfy: 235, nbt: 0, dbt: 12, nbv: 0, dbv: 8, llv: 0, mdir: 'N', vdir: 'N', stfb: '0', sts: 12.7, shs: 150, sfy: '235', sw: 6, crot: '0', cinf: '0', reinf: '0', Ast: 0, Asv: 0, fyr: 420 }, o); if (o.AsU !== 'cm2') { o.Ast = (+o.Ast || 0) / 100; o.Asv = (+o.Asv || 0) / 100; } IDS.forEach(k => { if (o[k] !== undefined && $(k)) $(k).value = o[k]; }); }
+function getVals() { const o = {}; IDS.forEach(k => { const el = $(k); o[k] = el.tagName === 'SELECT' && isNaN(+el.value) ? el.value : (el.type === 'number' || !isNaN(+el.value) ? +el.value : el.value); }); o.ctype = $('ctype').value; o.AsU = 'cm2'; o.alay = $('alay').value; o.nB = $('nB').value; o.reinf = $('reinf').value; o.stfb = $('stfb').value; o.mat = $('mat').value; o.nV = $('nV').value; o.cracked = $('cracked').value; o.thr = $('thr').value; o.atype = $('atype').value; o.fric = $('fric').value; o.grout = $('grout').value; o.nrow = $('nrow').value; o.pRows = $('pRows').value; o.pAuto = $('pAuto').value; o.pm = $('pm').value; o.dwAuto = $('dwAuto').value; o.steelM = $('steelM').value; o.tbeff = $('tbeff').value; o.lug = $('lug').value; return o; }
 
 
 /* ===================== Franja de placa (viga por unidad de ancho) =====================
@@ -1080,9 +1087,16 @@ function stripSolve(L, sups, dl, pl, EI) {
 /* Momento en dirección B: se resuelve el mismo problema girado 90° (N↔B, pedestal, columna y anclajes).
    Los anclajes intermedios de cada fila (más de 2 por fila) quedan sobre el eje de giro o cerca: no se cuentan. */
 function ldBar(db, v) { const fy = +v.fyr || 420, fc = +v.fc || 25, lam = +v.lam || 1; return Math.max(300, fy / ((db <= 19 ? 2.1 : 1.7) * lam * Math.sqrt(fc)) * db); }
+/* posiciones de todos los anclajes [x, y] desde el centro de la placa (x en la dirección N) */
+function ancList(v) { const N = +v.N, B = +v.B, nr = +v.nrow || 1, g = nr > 1 ? +v.g : 0, f = N / 2 - (+v.aN), L = [];
+  [-f, f].forEach(x => { for (let i = 0; i < nr; i++) L.push([x, nr > 1 ? -g / 2 + i * g / (nr - 1) : 0]); });
+  if (v.alay === '4') { const nB = +v.nB || 1, da = +v.da || 20, gMax = Math.max(0, 2 * f - Math.max(3 * da, 50)), gB = nB > 1 ? Math.min(+v.gB || 0, gMax) : 0, fB = B / 2 - (+v.aB || 50);
+    [-fB, fB].forEach(y => { for (let i = 0; i < nB; i++) { const x = nB > 1 ? -gB / 2 + i * gB / (nB - 1) : 0; if (!L.some(p => Math.hypot(p[0] - x, p[1] - y) < 1)) L.push([x, y]); } }); }
+  return L; }
 function effV(v) { if (!v || v._sw || v.mdir !== 'B' || v.ctype === 'P') return v;
-  const nrow = +v.nrow || 1; if (nrow < 2) return Object.assign({}, v, { _swErr: 1 });
-  const o = Object.assign({}, v, { _sw: 1, _raw: v, N: v.B, B: v.N, N2: v.B2, B2: v.N2, aN: v.B / 2 - v.g / 2, g: v.N - 2 * v.aN, nrow: '2', vdir: v.vdir === 'B' ? 'N' : 'B', stfb: '0' });
+  const L = ancList(v).map(p => [p[1], p[0]]), nX = new Set(L.map(p => Math.round(p[0] * 2) / 2)).size; if (nX < 2) return Object.assign({}, v, { _swErr: 1 });
+  const xe = Math.max(...L.map(p => p[0])), row = L.filter(p => Math.abs(p[0] - xe) < 0.6), yr = row.map(p => p[1]);
+  const o = Object.assign({}, v, { _sw: 1, _raw: v, _anc: L, N: v.B, B: v.N, N2: v.B2, B2: v.N2, aN: v.B / 2 - xe, g: Math.max(...yr) - Math.min(...yr), nrow: String(row.length), alay: '2', vdir: v.vdir === 'B' ? 'N' : 'B', stfb: '0' });
   if (v.ctype === 'W') o.crot = +v.crot === 1 ? '0' : '1'; else if (v.ctype === 'R') { o.d = v.bf; o.bf = v.d; }
   return o; }
 function calc(v) {
@@ -1092,7 +1106,7 @@ function calc(v) {
   R.NuaGroup = 0;
   if (v._swErr) R.warns.push('Momento en dirección B con un solo anclaje por fila: no hay brazo entre anclajes en esa dirección. Se calcula como si el momento actuara en N; poné al menos 2 anclajes por fila.');
   if (v._sw) { R.warns.push(`<b>Momento en dirección B:</b> el cálculo y los dibujos se hacen con la placa girada 90°. La planta se dibuja como la cargaste, sin girar; en los pasos de cálculo y en la elevación, «N» es tu lado B = ${n0(v.N)} mm y «B» es tu lado N = ${n0(v.B)} mm; las filas de anclajes son las de los extremos (separadas g = ${n0(v.g)} mm en la dirección del momento).`);
-    if (v._raw.nrow > 2) R.warns.push(`Con el momento en B, de los ${v._raw.nrow} anclajes por fila cada par forma una fila en la dirección del momento. Las filas intermedias toman tracción en proporción a su distancia al centro de compresión (placa rígida); el espesor de placa por tracción se sigue verificando con la fila más alejada.`);
+    if (v._anc && new Set(v._anc.map(p => Math.round(p[0] * 2) / 2)).size > 2) R.warns.push(`Con el momento en B, los anclajes forman varias filas en la dirección del momento. Las filas intermedias toman tracción en proporción a su distancia al centro de compresión (placa rígida); el espesor de placa por tracción se sigue verificando con la fila más alejada.`);
     if (v._raw.stfb && v._raw.stfb !== '0') R.warns.push('Con el momento en dirección B los rigidizadores no se cuentan (están definidos respecto de la dirección N).'); }
   const Pu = v.Pu * 1e3, Mu = v.Mu * 1e6, Vu = Math.abs(v.Vu) * 1e3; // N, N·mm
   const { N, B, Fy, fc, phic } = v, lam = v.lam || 1;
@@ -1108,8 +1122,16 @@ function calc(v) {
   R.geom = { f, s, Ase, Ag, futa, pitch };
   /* Filas de anclajes en la dirección del momento. Con el momento en B y n anclajes por fila hay n filas de 2 anclajes.
      Placa rígida que gira alrededor del centro de compresión x_c: la fuerza de cada fila es proporcional a su distancia a x_c. */
-  const MR = v._sw && v._raw && +v._raw.nrow > 2 ? { n: +v._raw.nrow, xs: Array.from({ length: +v._raw.nrow }, (_, i) => -f + i * 2 * f / (+v._raw.nrow - 1)), info: null } : null;
-  const rowsT = (xc, xlim) => { const xs = MR.xs.filter(x => x > Math.max(xc, xlim == null ? -1e9 : xlim) + 1), a = xs.map(x => (x - xc) / (f - xc)), Sa = a.reduce((p, q) => p + q, 0), Sa2 = a.reduce((p, q) => p + q * q, 0), xT = xs.reduce((p, x, i) => p + a[i] * x, 0) / (Sa || 1); return { xc, xs, a, Sa, Sa2, xT, k: xs.length, xin: Math.min(...xs), xm: xs.reduce((p, q) => p + q, 0) / (xs.length || 1) }; };
+  // todos los anclajes y sus filas en la dirección del momento (cada fila con su cantidad de anclajes)
+  const ALIST = v._anc || ancList(v); R.anc = ALIST;
+  if (v.alay === '4' && +v.nB > 1 && +v.gB > 2 * f - Math.max(3 * da, 50)) R.warns.push(`Los anclajes de los lados B tienen que quedar entre las dos filas de los lados N: g<sub>B</sub> se tomó como ${n0(Math.max(0, 2 * f - Math.max(3 * da, 50)))} mm.`);
+  const MR = (() => { const g0 = new Map(); ALIST.forEach(p => { const k = Math.round(p[0] * 2) / 2; g0.set(k, (g0.get(k) || 0) + 1); }); const xs = [...g0.keys()].sort((a, b) => a - b), ns = xs.map(x => g0.get(x));
+    if (xs.length === 2 && Math.abs(xs[1] - f) < 0.6 && Math.abs(xs[0] + f) < 0.6 && ns[0] === nrow && ns[1] === nrow) return null;
+    return { n: xs.length, xs, ns, nA: ALIST.length, info: null }; })();
+  // filas traccionadas a la derecha de x_c: la fuerza de cada anclaje es proporcional a su distancia a x_c (placa rígida)
+  const rowsT = (xc, xlim) => { const id = MR.xs.map((x, i) => i).filter(i => MR.xs[i] > Math.max(xc, xlim == null ? -1e9 : xlim) + 1), xs = id.map(i => MR.xs[i]), ns = id.map(i => MR.ns[i]), a = xs.map(x => (x - xc) / (f - xc)),
+      Sa = a.reduce((p, q, i) => p + ns[i] * q, 0), Sa2 = a.reduce((p, q, i) => p + ns[i] * q * q, 0), xT = xs.reduce((p, x, i) => p + ns[i] * a[i] * x, 0) / (Sa || 1), nA = ns.reduce((p, q) => p + q, 0);
+    return { xc, xs, ns, a, Sa, Sa2, xT, k: xs.length, nA, xin: Math.min(...xs), xm: xs.reduce((p, x, i) => p + ns[i] * x, 0) / (nA || 1) }; };
   R.mr = MR;
 
   /* ---- 1. Geometría y área de apoyo ---- */
@@ -1149,7 +1171,7 @@ function calc(v) {
     } else {
       caseName = 'Momento grande (e > e<sub>crít</sub>)';
       let fE = f; if (MR) for (let it = 0; it < 30; it++) { const A0 = fE + N / 2, d0 = A0 * A0 - 2 * Pu * (e + fE) / qmax; if (d0 < 0) break; fE = rowsT(-N / 2 + (A0 - sqrt(d0)) / 2, -N / 2 + (A0 - sqrt(d0))).xT; }
-      if (MR) eqs2.push({ note: `Hay ${MR.n} filas de anclajes en la dirección del momento. La resultante de tracción no está en la fila extrema sino en x<sub>T</sub> = ${n1(fE)} mm del eje (cada fila toma una fuerza proporcional a su distancia al centro de compresión): en las fórmulas que siguen, f = ${n1(fE)} mm.` });
+      if (MR) eqs2.push({ note: `Hay ${MR.n} filas de anclajes en la dirección del momento (${MR.ns.join(' + ')} = ${MR.nA} anclajes). La resultante de tracción no está en la fila extrema sino en x<sub>T</sub> = ${n1(fE)} mm del eje (cada fila toma una fuerza proporcional a su distancia al centro de compresión): en las fórmulas que siguen, f = ${n1(fE)} mm.` });
       const A = fE + N / 2, disc = A * A - 2 * Pu * (e + fE) / qmax;
       eqs2.push({ l: 'f', f: 'N/2 − a (eje de placa a fila de anclajes)', s: `${n0(N)} mm/2 − ${n0(v.aN)} mm`, r: `${n1(f)} mm` });
       eqs2.push({ l: '(f + N/2)²', f: '≥ 2·P<sub>u</sub>·(e + f) / q<sub>máx</sub>', s: `${n0(A * A)} mm² ≥ ${n0(2 * Pu * (e + f) / qmax)} mm²`, r: disc >= 0 ? 'hay solución real' : 'NO hay solución: agrandar la placa', ok: disc >= 0 });
@@ -1158,25 +1180,25 @@ function calc(v) {
         eqs2.push({ l: 'Y', f: '(f + N/2) − √[(f + N/2)² − 2·P<sub>u</sub>·(e + f)/q<sub>máx</sub>]', s: `${n1(A)} mm − √(${n0(disc)} mm²)`, r: `${n1(Y)} mm` });
         eqs2.push({ l: 'T<sub>u</sub>', f: 'q<sub>máx</sub> · Y − P<sub>u</sub>', s: `${n1(qmax)} N/mm · ${n1(Y)} mm − ${n0(Pu)} N`, r: `${n1(Tu / 1e3)} kN (fila traccionada)` });
         tensionRows = 1; TuGroup = Tu;
-        if (MR) { MR.info = rowsT(-N / 2 + Y / 2, -N / 2 + Y); Tu = TuGroup / MR.info.Sa; eqs2.push({ l: 'T<sub>fila extrema</sub>', f: 'T<sub>u</sub> / Σa<sub>i</sub>,  a<sub>i</sub> = (x<sub>i</sub> − x<sub>c</sub>) / (x<sub>ext</sub> − x<sub>c</sub>)', s: `${n1(TuGroup / 1e3)} kN / ${n3(MR.info.Sa)}   (filas traccionadas: ${MR.info.k}; a<sub>i</sub> = ${MR.info.a.map(q => n2(q)).join(' ; ')})`, r: `${n1(Tu / 1e3)} kN en la fila más alejada (2 anclajes)` }); }
+        if (MR) { MR.info = rowsT(-N / 2 + Y / 2, -N / 2 + Y); const Fe = TuGroup / MR.info.Sa; Tu = nrow * Fe; eqs2.push({ l: 'T<sub>anclaje extremo</sub>', f: 'T<sub>u</sub> / Σ n<sub>i</sub>·a<sub>i</sub>,  a<sub>i</sub> = (x<sub>i</sub> − x<sub>c</sub>) / (x<sub>ext</sub> − x<sub>c</sub>),  n<sub>i</sub> = anclajes de la fila i', s: `${n1(TuGroup / 1e3)} kN / ${n3(MR.info.Sa)}   (filas traccionadas: ${MR.info.k}; n<sub>i</sub> = ${MR.info.ns.join(' ; ')}; a<sub>i</sub> = ${MR.info.a.map(q => n2(q)).join(' ; ')})`, r: `${n1(Fe / 1e3)} kN por anclaje en la fila más alejada (${nrow} anclajes: ${n1(Tu / 1e3)} kN)` }); }
       } else { R.fail = true; Y = N; q = qmax; fp = fpmax; bearingRatio = 9.99; }
     }
   } else if (Pu < 0 || Mu > 0) {
     caseName = Pu < 0 ? 'Tracción neta (levantamiento)' : 'Flexión pura';
     const P = -Pu; // tracción positiva
-    const Sx2 = MR ? MR.xs.reduce((p, x) => p + x * x, 0) : 2 * f * f, nRw = MR ? MR.n : 2; const Tt = P / nRw + Mu * f / Sx2, Tc = P / nRw - Mu * f / Sx2;
+    const Sx2 = MR ? MR.xs.reduce((p, x, i) => p + MR.ns[i] * x * x, 0) : 2 * f * f, nRw = MR ? MR.nA : 2, Fa1 = P / nRw + Mu * f / Sx2, Fb1 = P / nRw - Mu * f / Sx2, Tt = MR ? nrow * Fa1 : Fa1, Tc = MR ? nrow * Fb1 : Fb1;
     eqs2.push({ l: 'f', f: 'N/2 − a', s: `${n0(N)} mm/2 − ${n0(v.aN)} mm`, r: `${n1(f)} mm` });
     if (Tc >= 0) {
       eqs2.push({ l: 'T<sub>fila 1</sub>', f: '|P<sub>u</sub>|/2 + M<sub>u</sub>/(2·f)', s: `${n1(P / 1e3)} kN/2 + ${n1(v.Mu)} kN·m·10³/(2·${n1(f)} mm)`, r: `${n1(Tt / 1e3)} kN` });
       eqs2.push({ l: 'T<sub>fila 2</sub>', f: '|P<sub>u</sub>|/2 − M<sub>u</sub>/(2·f)', s: `${n1(P / 1e3)} kN/2 − ${n1(v.Mu)} kN·m·10³/(2·${n1(f)} mm)`, r: `${n1(Tc / 1e3)} kN` });
-      Tu = Tt; tensionRows = 2; TuGroup = P; R.Tc = Tc; if (MR) MR.info = { all: 1, xs: MR.xs, k: MR.n, a: MR.xs.map(x => (P / nRw + Mu * x / Sx2) / Tt) };
+      Tu = Tt; tensionRows = 2; TuGroup = P; R.Tc = Tc; if (MR) MR.info = { all: 1, xs: MR.xs, ns: MR.ns, k: MR.n, nA: MR.nA, a: MR.xs.map(x => (P / nRw + Mu * x / Sx2) / Fa1) };
       eqs2.push({ note: `Las dos filas de anclajes traccionan. T<sub>u</sub> = ${n1(Tt / 1e3)} kN es la fuerza de <b>una fila</b> (${nrow} anclaje${nrow > 1 ? 's' : ''}: ${n1(Tt / 1e3 / nrow)} kN cada uno). El grupo completo toma ${n1(P / 1e3)} kN, que es lo que se usa para el cono de hormigón del grupo.` });
     } else {
       // una fila traccionada, la otra zona comprime: equilibrio simplificado con brazo 2f
       Tu = Tt - Tc * 0; // conservador: fila traccionada toma P/2 + M/2f
       eqs2.push({ l: 'T<sub>u</sub>', f: '|P<sub>u</sub>|/2 + M<sub>u</sub>/(2·f)  (la otra fila no tracciona)', s: `${n1(P / 1e3)} kN/2 + ${n1(v.Mu)} kN·m·10³/(2·${n1(f)} mm)`, r: `${n1(Tt / 1e3)} kN` });
       Tu = Tt; tensionRows = 1; TuGroup = Tt;
-      if (MR) { MR.info = rowsT(-f); Tu = (Mu + P * f) / (2 * f * MR.info.Sa2); TuGroup = Tu * MR.info.Sa; eqs2.push({ l: 'T<sub>fila extrema</sub>', f: '(M<sub>u</sub> + |P<sub>u</sub>|·f) / (2f · Σa<sub>i</sub>²),  a<sub>i</sub> = (x<sub>i</sub> + f) / 2f   (las filas intermedias también traccionan)', s: `Σa<sub>i</sub>² = ${n3(MR.info.Sa2)} · a<sub>i</sub> = ${MR.info.a.map(q => n2(q)).join(' ; ')}`, r: `${n1(Tu / 1e3)} kN en la fila más alejada · total ${n1(TuGroup / 1e3)} kN` }); }
+      if (MR) { MR.info = rowsT(-f); const Fe = (Mu + P * f) / (2 * f * MR.info.Sa2); Tu = nrow * Fe; TuGroup = Fe * MR.info.Sa; eqs2.push({ l: 'T<sub>anclaje extremo</sub>', f: '(M<sub>u</sub> + |P<sub>u</sub>|·f) / (2f · Σ n<sub>i</sub>·a<sub>i</sub>²),  a<sub>i</sub> = (x<sub>i</sub> + f) / 2f   (las filas intermedias también traccionan)', s: `Σ n<sub>i</sub>·a<sub>i</sub>² = ${n3(MR.info.Sa2)} · n<sub>i</sub> = ${MR.info.ns.join(' ; ')} · a<sub>i</sub> = ${MR.info.a.map(q => n2(q)).join(' ; ')}`, r: `${n1(Fe / 1e3)} kN por anclaje en la fila más alejada · total ${n1(TuGroup / 1e3)} kN` }); }
     }
   } else { caseName = 'Sin cargas'; }
   R.caseName = caseName; R.Y = Y; R.q = q; R.Tu = Tu; R.e = e; R.ecrit = ecrit; R.fp = fp; R.tensionRows = tensionRows;
@@ -1282,6 +1304,19 @@ function calc(v) {
       eqs3.push({ l: 't<sub>req</sub> (tracción)', f: '√[4 · T · x / (φ · F<sub>y</sub> · b<sub>eff</sub>)]', s: `√[4 · ${n0(worst.T)} N · ${n1(x)} mm / (0,9 · ${n0(Fy)} MPa · ${n1(beff)} mm)]`, r: `${n1(tReqT)} mm` });
       if (typ !== 'W') eqs3.push({ note: 'Además, la pared del tubo y su soldadura a la placa tienen que tomar la tracción de los anclajes: no se verifica acá.' });
     }
+    { const mi = MR && MR.info; if (mi && mi.xs && mi.a) {
+        const cRe = [], tfc = tf, twc = v.tw || tf; if (typ === 'W') { if (rot) cRe.push([-d / 2, d / 2, -bf / 2, -bf / 2 + tfc], [-d / 2, d / 2, bf / 2 - tfc, bf / 2], [-twc / 2, twc / 2, -bf / 2, bf / 2]); else cRe.push([-d / 2, -d / 2 + tfc, -bf / 2, bf / 2], [d / 2 - tfc, d / 2, -bf / 2, bf / 2], [-d / 2, d / 2, -twc / 2, twc / 2]); }
+        else if (typ === 'R') cRe.push([-d / 2, -d / 2 + tfc, -bf / 2, bf / 2], [d / 2 - tfc, d / 2, -bf / 2, bf / 2], [-d / 2, d / 2, -bf / 2, -bf / 2 + tfc], [-d / 2, d / 2, bf / 2 - tfc, bf / 2]);
+        const dC = (px, py) => { if (typ === 'C') { const rm = d / 2 - tfc / 2; return max(0, Math.abs(Math.hypot(px, py) - rm) - tfc / 2); } let m0 = Infinity; cRe.forEach(q => { m0 = min(m0, Math.hypot(max(q[0] - px, 0, px - q[1]), max(q[2] - py, 0, py - q[3]))); }); return m0; };
+        const Fe = Tu / nrow, ext = []; mi.xs.forEach((xi, k) => { if (Math.abs(xi - f) < 0.6) return; const Fi = mi.a[k] * Fe; if (!(Fi > 1)) return;
+          ALIST.filter(p => Math.abs(p[0] - xi) < 0.6).forEach(p => { const xd = max(dC(p[0], p[1]), da / 2), sp = min(...ALIST.filter(q => q !== p).map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))), bw = min(2 * xd, isFinite(sp) ? sp : 2 * xd, B); ext.push({ p, Fi, xd, bw, ai: mi.a[k], t: sqrt(4 * Fi * xd / (0.9 * Fy * bw)) }); }); });
+        if (ext.length) { const w = ext.reduce((a, b) => (b.t > a.t ? b : a));
+          eqs3.push({ ref: 'Flexión por tracción — anclajes de las filas intermedias (cada uno con su fuerza, DG1 §3.4.3: reparto a 45° hasta el elemento de la columna más cercano)' });
+          eqs3.push({ l: 'T<sub>barra</sub>', f: 'a<sub>i</sub> · T<sub>barra extrema</sub>', s: `${n2(w.ai)} · ${n1(Fe / 1e3)} kN   (anclaje en x = ${n0(w.p[0])} ; y = ${n0(w.p[1])} mm)`, r: `${n1(w.Fi / 1e3)} kN` });
+          eqs3.push({ l: 'x', f: 'eje del anclaje → elemento de la columna más cercano', s: '', r: `${n1(w.xd)} mm` });
+          eqs3.push({ l: 'b<sub>eff</sub>', f: 'mín(2·x ; distancia al anclaje vecino ; B)', s: '', r: `${n1(w.bw)} mm` });
+          eqs3.push({ l: 't<sub>req</sub> (fila intermedia)', f: '√[4 · T · x / (φ · F<sub>y</sub> · b<sub>eff</sub>)]', s: `√[4 · ${n0(w.Fi)} N · ${n1(w.xd)} mm / (0,9 · ${n0(Fy)} MPa · ${n1(w.bw)} mm)]`, r: `${n1(w.t)} mm${w.t > tReqT ? ' → manda sobre la fila extrema' : ' (no manda)'}` });
+          if (w.t > tReqT) { tReqT = w.t; R.tpT = { kind: 'gen', x: w.xd, beff: w.bw, y: w.p[1], xA: w.p[0], who: 'col' }; } } } }
     if (R.weldT) { R.checks.push({ n: 'Soldadura columna–placa (tracción)', u: R.weldT.fw / R.weldT.wcap, d: `${n1(R.weldT.fw)} / ${n1(R.weldT.wcap)} N/mm`, step: 'tp' }); if (R.weldT.sw) R.checks.push({ n: 'Tensión en el alma de la columna', u: R.weldT.sw / R.weldT.swl, d: `${n1(R.weldT.sw)} / ${n0(R.weldT.swl)} MPa`, step: 'tp' }); }
   }
   /* ---- 3a. Rigidizadores de la placa ---- */
@@ -1424,7 +1459,7 @@ function calc(v) {
   R.tReq = tReq; R.m = m; R.n = n; R.lamn = lamn; R.x = x; R.beff = beff; R.ALT = ALT; R.sel = sel; R.fjdE = fjdE;
   if (sel !== 'dg1') {
     const a = ALT[sel];
-    if (a.Dm && a.Dm.tens) { Tu = a.T; TuGroup = a.T; if (MR && a.Dm.mri) { MR.info = a.Dm.mri; Tu = a.T / MR.info.Sa; } tensionRows = a.T > 0 ? 1 : 0; R.Tu = Tu; R.tensionRows = tensionRows; }
+    if (a.Dm && a.Dm.tens) { Tu = a.T; TuGroup = a.T; if (MR && a.Dm.mri) { MR.info = a.Dm.mri; Tu = nrow * a.T / MR.info.Sa; } tensionRows = a.T > 0 ? 1 : 0; R.Tu = Tu; R.tensionRows = tensionRows; }
     if (a.at && !a.none) { const D = a.at.D; R.checks.unshift({ n: `Aplastamiento en el área efectiva — ${METH[sel].n}`, u: D.C / (a.fj * D.A), d: `${n1(D.C / 1e3)} / ${n1(a.fj * D.A / 1e3)} kN`, step: 'tpalt' }); }
   }
   R.steps.push(compareStep(ALT, sel, tAdopt));
@@ -1470,11 +1505,11 @@ function calc(v) {
   /* ---- 4. Anclajes a tracción ---- */
   const hef = v.hef;
   const cN = v.N2 / 2 - f;            // borde en N desde la fila traccionada
-  const cB = v.B2 / 2 - v.g / 2;      // borde lateral
+  const yMaxA = Math.max(...ALIST.map(p => Math.abs(p[1]))), cB = v.B2 / 2 - yMaxA;      // borde lateral, desde el anclaje más alejado del eje
   const cBack = v.N2 / 2 + f;         // borde opuesto
   R.edge = { cN, cB, cBack };
   if (cN <= 0 || cB <= 0) R.warns.push('Hay anclajes fuera del pedestal: revisar a, g, N₂ y B₂.');
-  const nT = tensionRows === 2 ? ntot : tensionRows === 1 ? nrow : 0;
+  const nT = tensionRows === 2 ? (MR ? MR.nA : ntot) : tensionRows === 1 ? nrow : 0;
   const NuaRod = nT ? (tensionRows === 2 ? max(Tu, 0) / nrow : Tu / nrow) : 0; // por anclaje de la fila más cargada
   const NuaGroup = tensionRows === 2 || MR ? TuGroup : Tu;
   // acero
@@ -1485,22 +1520,23 @@ function calc(v) {
     let hefE = hefIn;
     const mrk = MR && rows !== 2 && MR.info && !MR.info.all ? MR.info : null, cBackE = mrk ? v.N2 / 2 + mrk.xin : cBack;
     const depth = rows === 2 ? 2 * f : mrk ? f - mrk.xin : 0;
-    const edges = [cN, cB, cB, rows === 2 ? cN : cBackE].map(c => c);
+    const tA = rows === 2 ? ALIST : mrk ? ALIST.filter(p => mrk.xs.some(x => Math.abs(x - p[0]) < 0.6)) : ALIST.filter(p => Math.abs(p[0] - f) < 0.6), yTop = Math.max(...tA.map(p => p[1])), ySp = yTop - Math.min(...tA.map(p => p[1])), cBt = v.B2 / 2 - Math.max(...tA.map(p => Math.abs(p[1])));
+    const edges = [cN, cBt, cBt, rows === 2 ? cN : cBackE].map(c => c);
     const near = edges.filter(c => c < 1.5 * hefIn);
     let note = '';
     if (near.length >= 3) { hefE = min(hefIn, max(max(...near) / 1.5, s / 3, rows === 2 ? 2 * f / 3 : 0)); if (hefE < hefIn) note = `h<sub>ef</sub> reducido a ${n0(hefE)} mm (≥ 3 bordes a menos de 1,5·h<sub>ef</sub>, ACI 17.6.2.1.2)`; }
-    const L1 = min(cB, 1.5 * hefE), L2 = min(cB, 1.5 * hefE);
+    const L1 = min(cBt, 1.5 * hefE), L2 = min(cBt, 1.5 * hefE);
     const F1 = min(cN, 1.5 * hefE), F2 = min(rows === 2 ? cN : cBackE, 1.5 * hefE);
-    const ANc = (L1 + (nrow > 1 ? v.g : 0) + L2) * (F1 + depth + F2);
+    const ANc = (L1 + ySp + L2) * (F1 + depth + F2);
     const ANco = 9 * hefE * hefE;
-    const camin = min(cN, cB, rows === 2 ? cN : cBackE);
+    const camin = min(cN, cBt, rows === 2 ? cN : cBackE);
     const psied = camin >= 1.5 * hefE ? 1 : 0.7 + 0.3 * camin / (1.5 * hefE);
     const psic = cracked ? 1.0 : (v.atype === 'H' ? 1.25 : 1.4);
     const Nb = hefE < 280 ? 10 * lam * sqrt(fc) * hefE ** 1.5 : 3.9 * lam * sqrt(fc) * hefE ** (5 / 3);
     const eNp = mrk ? Math.abs(mrk.xT - mrk.xm) : 0, psiec = 1 / (1 + 2 * eNp / (3 * hefE));
     if (mrk && eNp > 0.5) note += (note ? ' · ' : '') + `Grupo de ${mrk.k} filas traccionadas con fuerzas distintas: ψ<sub>ec,N</sub> = 1/(1 + 2·e′<sub>N</sub>/(3·h<sub>ef</sub>)) = ${n3(psiec)}, con e′<sub>N</sub> = ${n1(eNp)} mm (ACI 17.6.2.3); va incluido en N<sub>cbg</sub>`;
-    const Ncbg = min(ANc / ANco, (rows === 2 ? (MR ? 2 * MR.n : ntot) : mrk ? 2 * mrk.k : nrow) * 1) * psiec * psied * psic * Nb;
-    return { hefE, ANc, ANco, camin, psied, psic, Nb, Ncbg, note, L1, L2, F1, F2, depth };
+    const Ncbg = min(ANc / ANco, (rows === 2 ? (MR ? MR.nA : ntot) : mrk ? mrk.nA : nrow) * 1) * psiec * psied * psic * Nb;
+    return { hefE, ANc, ANco, camin, psied, psic, Nb, Ncbg, note, L1, L2, F1, F2, depth, tA, yTop, ySp };
   }
   const bo = breakout(max(tensionRows, 1), hef);
   const RF = v.reinf || '0', phiB = RF === '0' ? 0.70 : 0.75, ArT = RF === '2' && +v.Ast > 0, ArV = RF === '2' && +v.Asv > 0, fyr = +v.fyr || 420, AstMM = (+v.Ast || 0) * 100, AsvMM = (+v.Asv || 0) * 100; // se cargan en cm²
@@ -1532,7 +1568,7 @@ function calc(v) {
     eqs4.push({ ref: 'Arrancamiento del hormigón (cono) · ACI 17.6.2' });
     if (bo.note) eqs4.push({ note: bo.note });
     eqs4.push({ l: 'N<sub>b</sub>', f: bo.hefE < 280 ? 'k<sub>c</sub> · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>1,5</sup>   (k<sub>c</sub> = 10, preinstalado)' : '3,9 · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>5/3</sup>', s: bo.hefE < 280 ? `10 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^1,5` : `3,9 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^(5/3)`, r: `${n1(bo.Nb / 1e3)} kN` });
-    eqs4.push({ l: 'A<sub>Nc</sub>', f: '(c<sub>1</sub> + s<sub>tot</sub> + c<sub>2</sub>) · (c<sub>3</sub> + s<sub>N</sub> + c<sub>4</sub>),  c ≤ 1,5·h<sub>ef</sub>', s: `(${n0(bo.L1)} mm + ${n0(nrow > 1 ? v.g : 0)} mm + ${n0(bo.L2)} mm) · (${n0(bo.F1)} mm + ${n0(bo.depth)} mm + ${n0(bo.F2)} mm)`, r: `${n0(bo.ANc)} mm²` });
+    eqs4.push({ l: 'A<sub>Nc</sub>', f: '(c<sub>1</sub> + s<sub>tot</sub> + c<sub>2</sub>) · (c<sub>3</sub> + s<sub>N</sub> + c<sub>4</sub>),  c ≤ 1,5·h<sub>ef</sub>', s: `(${n0(bo.L1)} mm + ${n0(bo.ySp)} mm + ${n0(bo.L2)} mm) · (${n0(bo.F1)} mm + ${n0(bo.depth)} mm + ${n0(bo.F2)} mm)`, r: `${n0(bo.ANc)} mm²` });
     eqs4.push({ l: 'A<sub>Nco</sub>', f: '9 · h<sub>ef</sub>²', s: `9 · (${n0(bo.hefE)} mm)²`, r: `${n0(bo.ANco)} mm²` });
     eqs4.push({ l: 'ψ<sub>ed,N</sub>', f: '0,7 + 0,3 · c<sub>a,mín</sub> / (1,5·h<sub>ef</sub>) ≤ 1', s: `c<sub>a,mín</sub> = ${n0(bo.camin)} mm`, r: n3(bo.psied) });
     eqs4.push({ l: 'ψ<sub>c,N</sub>', f: cracked ? 'hormigón fisurado' : 'hormigón no fisurado', s: '', r: n2(bo.psic) });
@@ -1578,14 +1614,15 @@ function calc(v) {
     R.checks.push({ n: 'Corte por fricción', u: Vu / phiFric, d: `${n1(Vu / 1e3)} / ${n1(phiFric / 1e3)} kN`, step: 'corte' });
   } else {
     if (v.fric === '1' && Vu > 0) eqs5.push({ note: 'La fricción no alcanza: todo el corte lo toman los anclajes (no se suman ambos mecanismos).' });
-    const ntotV = MR ? 2 * MR.n : ntot, nVa = v.nV === 'half' ? ntotV / 2 : ntotV;
+    const ntotV = MR ? MR.nA : ntot, nVa = v.nV === 'half' ? ntotV / 2 : ntotV;
     VuA = Vu / nVa;
     const phiVsa = aisc ? 0.75 * 0.40 * mat.fu * Ag : 0.65 * 0.6 * Ase * futa * (v.grout === '1' ? 0.8 : 1);
     // arrancamiento por corte hacia el borde (fila más cercana, todo el corte)
-    const dirB = v.vdir === 'B', gV = nrow > 1 ? v.g : 0, ca1 = dirB ? v.B2 / 2 - gV / 2 : cN, ha = v.ha, sV = dirB ? 2 * Math.abs(f) : gV, nFront = dirB ? 2 : nrow;
+    const dirB = v.vdir === 'B', gV = nrow > 1 ? v.g : 0, frB = (() => { const ym = Math.max(...ALIST.map(p => p[1])), fr = ALIST.filter(p => Math.abs(p[1] - ym) < 0.6), xs2 = fr.map(p => p[0]); return { ym, n: fr.length, sp: Math.max(...xs2) - Math.min(...xs2), xm: Math.max(...xs2.map(Math.abs)) }; })();
+    const ca1 = dirB ? v.B2 / 2 - frB.ym : cN, ha = v.ha, sV = dirB ? frB.sp : gV, nFront = dirB ? frB.n : nrow;
     const le = min(hef, 8 * da);
     const Vb0 = (aisc ? 0.581 : 0.6) * (le / da) ** 0.2 * sqrt(da) * lam * sqrt(fc) * ca1 ** 1.5, Vb = aisc ? Vb0 : min(Vb0, 3.7 * lam * sqrt(fc) * ca1 ** 1.5);
-    const ca2 = dirB ? cN : cB;
+    const ca2 = dirB ? v.N2 / 2 - frB.xm : cB;
     const AVc = (min(ca2, 1.5 * ca1) * 2 + sV) * min(1.5 * ca1, ha);
     const AVco = 4.5 * ca1 * ca1;
     const psiedV = ca2 >= 1.5 * ca1 ? 1 : 0.7 + 0.3 * ca2 / (1.5 * ca1);
@@ -1601,7 +1638,7 @@ function calc(v) {
     eqs5.push({ l: 'V<sub>ua</sub>', f: 'V<sub>u</sub> / n<sub>anclajes que toman corte</sub>', s: `${n1(Vu / 1e3)} kN / ${nVa}`, r: `${n1(VuA / 1e3)} kN` });
     eqs5.push({ l: 'φV<sub>sa</sub>', f: aisc ? 'φ · 0,40 · F<sub>u</sub> · A<sub>b</sub>   (φ = 0,75; rosca en el plano de corte)' : 'φ · 0,6 · A<sub>se,V</sub> · f<sub>uta</sub> · (0,8 si hay grout)   (φ = 0,65)', s: aisc ? `0,75 · 0,40 · ${mat.fu} MPa · ${n0(Ag)} mm²` : `0,65 · 0,6 · ${n0(Ase)} mm² · ${n0(futa)} MPa${v.grout === '1' ? ' · 0,8' : ''}`, r: `${n1(phiVsa / 1e3)} kN ≥ ${n1(VuA / 1e3)} → ${phiVsa >= VuA ? 'verifica' : 'NO verifica'}`, ok: phiVsa >= VuA });
     eqs5.push({ ref: 'Arrancamiento del borde por corte · ACI 17.7.2' });
-    eqs5.push({ l: 'c<sub>a1</sub>', f: 'distancia de la fila al borde en la dirección del corte', s: dirB ? `corte en dirección B: B₂/2 − g/2 = ${n0(v.B2)} mm/2 − ${n0(gV)} mm/2` : `N₂/2 − f = ${n0(v.N2)} mm/2 − ${n1(f)} mm`, r: `${n0(ca1)} mm` });
+    eqs5.push({ l: 'c<sub>a1</sub>', f: 'distancia de la fila al borde en la dirección del corte', s: dirB ? `corte en dirección B: B₂/2 − y<sub>frente</sub> = ${n0(v.B2)} mm/2 − ${n0(frB.ym)} mm` : `N₂/2 − f = ${n0(v.N2)} mm/2 − ${n1(f)} mm`, r: `${n0(ca1)} mm` });
     eqs5.push({ l: 'V<sub>b</sub>', f: aisc ? '0,6·(ℓ<sub>e</sub>/d<sub>a</sub>)<sup>0,2</sup>·√d<sub>a</sub>·λ<sub>a</sub>·√f′<sub>c</sub>·c<sub>a1</sub><sup>1,5</sup>   (ACI 318-02, sin tope)' : 'mín[0,6·(ℓ<sub>e</sub>/d<sub>a</sub>)<sup>0,2</sup>·√d<sub>a</sub> ; 3,7]·λ<sub>a</sub>·√f′<sub>c</sub>·c<sub>a1</sub><sup>1,5</sup>', s: `ℓe = ${n0(le)} mm`, r: `${n1(Vb / 1e3)} kN` });
     eqs5.push({ l: 'A<sub>Vc</sub> / A<sub>Vco</sub>', f: '[(c<sub>a2</sub>≤1,5c<sub>a1</sub>)·2 + s] · mín(1,5·c<sub>a1</sub>; h<sub>a</sub>) / 4,5·c<sub>a1</sub>²', s: `${n0(AVc)} mm² / ${n0(AVco)} mm²`, r: n3(AVc / AVco) });
     eqs5.push({ l: 'ψ<sub>ed,V</sub> · ψ<sub>c,V</sub> · ψ<sub>h,V</sub>', f: '', s: `${n3(psiedV)} · ${n2(psicV)} · ${n3(psihV)}`, r: n3(psiedV * psicV * psihV) });
@@ -1619,7 +1656,7 @@ function calc(v) {
     if (aisc) {
       // DG1 Ej. 4.11: arandelas soldadas → todos toman corte y la barra se flexiona con palanca (t_p + 3,2)/2;
       // agujeros agrandados sin arandela soldada → sólo la mitad toma corte, se amplifica ×1,25 y no se considera la flexión
-      const nAll = MR ? 2 * MR.n : ntot, half = v.nV === 'half';
+      const nAll = MR ? MR.nA : ntot, half = v.nV === 'half';
       const fv = half ? 1.25 * Vu / (nAll / 2 * Ag) : Vu / (nAll * Ag);
       const tpl = v.tp > 0 ? v.tp : (R.tReq || 25), lev = (tpl + 3.175) / 2, S = da ** 3 / 6;
       const fb = half ? 0 : (Vu / nAll) * lev / S;
@@ -1965,7 +2002,7 @@ function run(ev) {
   $('ld').innerHTML = t === 'C' ? 'D diámetro exterior<small>mm</small>' : t === 'R' ? 'd altura del tubo<small>mm (dirección N)</small>' : 'd altura<small>mm (dirección N)</small>';
   $('lbf').innerHTML = t === 'R' ? 'b ancho del tubo<small>mm (dirección B)</small>' : 'b<sub>f</sub> ancho de ala<small>mm (dirección B)</small>';
   $('ltf').innerHTML = t === 'W' ? 't<sub>f</sub> espesor de ala<small>mm</small>' : 't espesor de pared<small>mm</small>';
-  $('fehook').style.display = v.atype === 'J' ? '' : 'none'; $('fhead').style.display = v.atype === 'H' ? '' : 'none'; $('fheadPl').style.display = v.atype === 'H' && v.head === 'plate' ? '' : 'none';
+  $('fehook').style.display = v.atype === 'J' ? '' : 'none'; $('fLay4').style.display = $('alay').value === '4' ? '' : 'none'; $('fhead').style.display = v.atype === 'H' ? '' : 'none'; $('fheadPl').style.display = v.atype === 'H' && v.head === 'plate' ? '' : 'none';
   $('lugF').style.display = v.lug === 'lug' ? '' : 'none';
   const isP = t === 'P';
   $('fP').style.display = isP ? '' : 'none'; ['fd', 'fbf', 'ftf'].forEach(id => $(id).style.display = isP ? 'none' : (id === 'fbf' && t === 'C' ? 'none' : ''));
@@ -1979,7 +2016,7 @@ function run(ev) {
       ? `Modo <b>contraplaca</b>: la carga se calcula sola como la suma de la fluencia de las barras: ${R.nb} × ${n1(R.Pu / R.nb / 1e3)} kN = <b>${n0(R.Pu / 1e3)} kN</b>. Para cargar otro valor, en la pestaña <b>Columna</b> cambiá «Carga de compresión» a «Usar P<sub>u</sub>». M<sub>u</sub> y V<sub>u</sub> no se usan en este modo.`
       : `Modo <b>contraplaca</b> con carga manual: P<sub>u</sub> es la compresión <b>total</b> que las tuercas transmiten a esta placa (suma de todas las barras). M<sub>u</sub> y V<sub>u</sub> no se usan en este modo.`;
   }
-  $('layoutNote').innerHTML = R.mode === 'P' ? `${R.nb} barras (${R.rows.length} filas × ${+v.nrow}) · g = ${n0(v.g)} mm` : `${2 * +v.nrow} anclajes · f = ${n0(R.geom.f)} mm · s = ${n0(R.geom.s)} mm · bordes del pedestal: c<sub>N</sub> = ${n0(R.edge.cN)} mm, c<sub>B</sub> = ${n0(R.edge.cB)} mm`;
+  $('layoutNote').innerHTML = R.mode === 'P' ? `${R.nb} barras (${R.rows.length} filas × ${+v.nrow}) · g = ${n0(v.g)} mm` : `${(R.anc || []).length || 2 * +v.nrow} anclajes${$('alay').value === '4' ? ' en los cuatro lados' : ''} · f = ${n0(R.geom.f)} mm · s = ${n0(R.geom.s)} mm · bordes del pedestal: c<sub>N</sub> = ${n0(R.edge.cN)} mm, c<sub>B</sub> = ${n0(R.edge.cB)} mm`;
   if (R.mode === 'P') { drawPlanP(v, R); drawElevP(v, R); } else { drawPlan(v, R); drawElev(v, R); }
   document.querySelectorAll('.grid2 .fig h2 .tg, .grid2 .fig .legend').forEach(el => el.style.display = R.mode === 'P' ? 'none' : '');
   drawMech(v, R);
@@ -2051,10 +2088,10 @@ var MF = (() => {
         b += `<path d="M${x0 - aa},${yb} L${x0 - aa},${y0 + 9} L${x0 + aa},${y0 + 9} L${x0 + aa},${yb}" fill="none" stroke="${col}" stroke-width="3"${rf === '1' ? ' stroke-dasharray="7 4"' : ''} stroke-linejoin="round"/>`;
         b += T(22, yh + 54, rf === '2' ? 'armadura de anclaje: a ≤ 0,5·h<tspan font-size="8" dy="3">ef</tspan><tspan dy="-3"> del anclaje y anclada a ambos lados de la fisura</tspan>' : 'armadura suplementaria', { a: 'start', s: 10, b: 1, c: col }); } }
     // planta A_Nc
-    const sB = (+v.nrow > 1 ? +v.g : 0), wB = bo.L1 + sB + bo.L2, wN = bo.F1 + bo.depth + bo.F2, kp = Math.min(200 / wN, 160 / wB), px = 340, py = 44;
+    const sB = bo.ySp != null ? bo.ySp : (+v.nrow > 1 ? +v.g : 0), wB = bo.L1 + sB + bo.L2, wN = bo.F1 + bo.depth + bo.F2, kp = Math.min(200 / wN, 160 / wB), px = 340, py = 44;
     b += T(px + wN * kp / 2 + 20, 18, 'Planta: área proyectada A<tspan font-size="8" dy="3">Nc</tspan>', { s: 11.5, b: 1 });
     b += `<rect x="${px + 20}" y="${py}" width="${wN * kp}" height="${wB * kp}" fill="${C.area}" fill-opacity=".14" stroke="${C.area}" stroke-dasharray="5 3"/>`;
-    const nr = +v.nrow || 1, rowsN = R.mr && R.mr.info && R.mr.info.xs ? (R.tensionRows === 2 ? R.mr.xs : R.mr.info.xs).map(x => bo.F1 + (R.geom.f - x)) : bo.depth > 0 ? [bo.F1, bo.F1 + bo.depth] : [bo.F1]; rowsN.forEach(xn => { for (let i = 0; i < nr; i++) { const yb = bo.L1 + (nr > 1 ? i * sB / (nr - 1) : 0); b += `<circle cx="${px + 20 + xn * kp}" cy="${py + yb * kp}" r="4.5" fill="${C.rod}"/>`; } });
+    (bo.tA || []).forEach(([xa, ya]) => { const xn = bo.F1 + (R.geom.f - xa), yb = bo.L1 + (bo.yTop - ya); b += `<circle cx="${px + 20 + xn * kp}" cy="${py + yb * kp}" r="4.5" fill="${C.rod}"/>`; });
     const yB = py + wB * kp + 16; b += dH(px + 20, px + 20 + bo.F1 * kp, yB, f0(bo.F1)) + (bo.depth > 0 ? dH(px + 20 + bo.F1 * kp, px + 20 + (bo.F1 + bo.depth) * kp, yB, f0(bo.depth)) : '') + dH(px + 20 + (bo.F1 + bo.depth) * kp, px + 20 + wN * kp, yB, f0(bo.F2));
     const xB = px + 20 + wN * kp + 8; b += dV(xB, py, py + bo.L1 * kp, f0(bo.L1)) + (sB > 0 ? dV(xB, py + bo.L1 * kp, py + (bo.L1 + sB) * kp, f0(sB)) : '') + dV(xB, py + (bo.L1 + sB) * kp, py + wB * kp, f0(bo.L2));
     b += T(px + 20 + wN * kp / 2, yB + 22, `A<tspan font-size="8" dy="3">Nc</tspan><tspan dy="-3"> = ${f0(wB)} × ${f0(wN)} = ${f0(bo.ANc)} mm² · A</tspan><tspan font-size="8" dy="3">Nco</tspan><tspan dy="-3"> = 9·h</tspan><tspan font-size="8" dy="3">ef</tspan><tspan dy="-3">² = ${f0(bo.ANco)} mm²</tspan>`, { s: 10.5 });
@@ -2167,13 +2204,13 @@ function reinfFigs(v, R) {
     b += `<rect x="${X(G[0])}" y="${Y(G[3])}" width="${(G[1] - G[0]) * k}" height="${(G[3] - G[2]) * k}" rx="${Math.min(0.5 * hef * k, (G[1] - G[0]) * k / 2)}" fill="${c.band}" fill-opacity=".20" stroke="${c.band}" stroke-dasharray="4 3"/>`;
     b += `<rect x="${X(Math.max(-v.N / 2, vx0))}" y="${Y(Math.min(v.B / 2, vy1))}" width="${(Math.min(v.N / 2, vx1) - Math.max(-v.N / 2, vx0)) * k}" height="${(Math.min(v.B / 2, vy1) - Math.max(-v.B / 2, vy0)) * k}" fill="none" stroke="${c.pl}" stroke-dasharray="3 3"/>`;
     const bx = [G[0] + 0.15 * hef, G[1] - 0.15 * hef], by = [G[2] + 0.15 * hef, 0, G[3] - 0.15 * hef]; bx.forEach(xb => by.forEach(yb => { b += `<circle cx="${X(xb)}" cy="${Y(yb)}" r="3.6" fill="${c.bar}"/>`; }));
-    aRows.forEach(xr => ys.forEach(yy => { const on = rows.includes(xr); b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="4.4" fill="${on ? c.rod : '#cbd5e1'}" stroke="${on ? '#7f1d1d' : '#64748b'}"/>`; }));
+    (R.anc || []).forEach(([xr, yy]) => { const on = rows.some(q => Math.abs(q - xr) < 0.6); b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="4.4" fill="${on ? c.rod : '#cbd5e1'}" stroke="${on ? '#7f1d1d' : '#64748b'}"/>`; });
     if (x2 + 1.5 * hef <= eR + 1) b += dH(X(x2), X(A[1]), Y(A[2]) + 14, `1,5·h<tspan font-size="7.5" dy="3">ef</tspan><tspan dy="-3"> = ${f0(1.5 * hef)}</tspan>`); else b += dH(X(x2), X(A[1]), Y(A[2]) + 14, `al borde ${f0(A[1] - x2)}`);
     b += dH(X(x2), X(G[1]), Y(G[3]) - 4, `0,5·h<tspan font-size="7.5" dy="3">ef</tspan><tspan dy="-3"> = ${f0(0.5 * hef)}</tspan>`, '#166534');
     let y = Math.max(yB, Y(A[2]) + 14) + 18; b += T(8, y, 'Naranja: área proyectada del cono, A<tspan font-size="7.5" dy="3">Nc</tspan><tspan dy="-3"> (1,5·h</tspan><tspan font-size="7.5" dy="3">ef</tspan><tspan dy="-3"> a cada lado</tspan>', { a: 'start' }) + T(8, y + 13, 'o hasta el borde). Cuentan las barras verticales que caen', { a: 'start' }) + T(8, y + 26, 'dentro del contorno verde, en todo el perímetro del grupo.', { a: 'start' });
     out += svg(y + 36, b); }
   // ---- corte: planta ----
-  { const sh = R.shear || {}, ca1 = sh.ca1 || 0, Vu = Math.abs(+v.Vu || 0), D = !!sh.dirB, fL = D ? g / 2 : Math.abs(f), gL = D ? 2 * Math.abs(f) : g, ysL = D ? [-Math.abs(f), Math.abs(f)] : ys, rowsX = D ? ys : [-f, f], B2L = D ? N2 : B2, NL = D ? +v.B : +v.N, BL = D ? +v.N : +v.B; let b = T(W / 2, 18, D ? 'Corte en dirección B · planta (girada: el borde B a la derecha)' : 'Corte · planta del pedestal', { b: 1, s: 11.5 });
+  { const sh = R.shear || {}, ca1 = sh.ca1 || 0, Vu = Math.abs(+v.Vu || 0), D = !!sh.dirB, fL = D ? (R.anc && R.anc.length ? Math.max(...R.anc.map(p => p[1])) : g / 2) : Math.abs(f), gL = sh.sV != null ? sh.sV : D ? 2 * Math.abs(f) : g, ysL = D ? [-Math.abs(f), Math.abs(f)] : ys, rowsX = D ? ys : [-f, f], B2L = D ? N2 : B2, NL = D ? +v.B : +v.N, BL = D ? +v.N : +v.B; let b = T(W / 2, 18, D ? 'Corte en dirección B · planta (girada: el borde B a la derecha)' : 'Corte · planta del pedestal', { b: 1, s: 11.5 });
     if (!ca1 || inf || ca1 > 6 * Math.max(hef, 300)) { b += T(W / 2, 44, inf ? 'Masa infinita: no hay borde cercano, la cuña de corte no gobierna.' : 'Sin corte en los anclajes o borde muy lejano.', { c: c.mut }); out += svg(58, b); }
     else { const xe = fL + ca1, xmin = -fL - 0.25 * ca1, sp = Math.min(1.5 * ca1, sh.ca2 != null ? sh.ca2 : 1e9), Hy = gL / 2 + sp + 30, k = Math.min(248 / (xe - xmin + 30), 200 / (2 * Hy)), xo = 20 - xmin * k, yT = 44, yc = yT + Hy * k, X = x => xo + x * k, Y = yy => yc - yy * k, yb0 = Math.max(-B2L / 2, -Hy), yb1 = Math.min(B2L / 2, Hy);
       b += `<rect x="${X(xmin)}" y="${Y(yb1)}" width="${(xe - xmin) * k}" height="${(yb1 - yb0) * k}" fill="${c.conc}" stroke="${c.concS}"/><line x1="${X(xe)}" y1="${Y(yb1)}" x2="${X(xe)}" y2="${Y(yb0)}" stroke="${c.txt}" stroke-width="2.5"/>`;
@@ -2184,7 +2221,7 @@ function reinfFigs(v, R) {
       const hy = real ? Math.min(gL / 2 + 22, b1 - 6 / k) : Math.min(gL / 2 + Math.max(40, 0.12 * ca1), b1 - 6 / k), hx = real ? fL + 24 : xe - Math.min(60, 0.2 * ca1), xb = real ? Math.max(fL - llv, xmin + 2 / k) : xmin + 2 / k, colB = real && !okL ? '#dc2626' : c.bar;
       b += `<path d="M${X(xb)},${Y(hy)} L${X(hx)},${Y(hy)} L${X(hx)},${Y(-hy)} L${X(xb)},${Y(-hy)}" fill="none" stroke="${colB}" stroke-width="2.8" stroke-linejoin="round"/>`;
       if (real) { const xl = Math.max(fL - ldv, xmin + 2 / k); b += `<line x1="${X(xl)}" y1="${Y(-hy) + 9}" x2="${X(fL)}" y2="${Y(-hy) + 9}" stroke="#7c3aed" stroke-width="1.2"/>${tk(X(xl), Y(-hy) + 9)}${tk(X(fL), Y(-hy) + 9)}` + T((X(xl) + X(fL)) / 2, Y(-hy) + 20, `ℓ<tspan font-size="7.5" dy="3">d</tspan><tspan dy="-3"> = ${f0(ldv)}${fL - ldv < xmin ? ' (sigue)' : ''}</tspan>`, { s: 9.5, c: '#7c3aed' }); }
-      rowsX.forEach(xr => ysL.forEach(yy => { b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="4.2" fill="${c.rod}"/>`; }));
+      (R.anc || []).forEach(([ax, ay]) => { const xr = D ? ay : ax, yy = D ? ax : ay; b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="4.2" fill="${c.rod}"/>`; });
       b += `<line x1="${X(fL) + 7}" y1="${Y(0) - (ysL.length % 2 ? 9 : 0)}" x2="${X(fL) + 36}" y2="${Y(0) - (ysL.length % 2 ? 9 : 0)}" stroke="${c.rod}" stroke-width="2.6"/><path d="M${X(fL) + 36},${Y(0) - (ysL.length % 2 ? 9 : 0)} l-7,-4 M${X(fL) + 36},${Y(0) - (ysL.length % 2 ? 9 : 0)} l-7,4" stroke="${c.rod}" stroke-width="2.6"/>` + T(X(fL) + 22, Y(0) - (ysL.length % 2 ? 14 : 5), 'V', { b: 1, c: c.rod });
       { const xd = X(xe) + 9, dVr = (y1, y2, t) => Math.abs(y2 - y1) < 3 ? '' : `<line x1="${xd}" y1="${y1}" x2="${xd}" y2="${y2}" stroke="${c.dim}" stroke-width="1"/>${tk(xd, y1)}${tk(xd, y2)}` + T(xd + 6, (y1 + y2) / 2 + 3, t, { a: 'start', s: 9.5 });
         const lblS = sp < 1.5 * ca1 - 0.5 ? `c<tspan font-size="7.5" dy="3">a2</tspan><tspan dy="-3"> = ${f0(sp)}</tspan>` : `1,5·c<tspan font-size="7.5" dy="3">a1</tspan><tspan dy="-3"> = ${f0(sp)}</tspan>`;
@@ -2241,11 +2278,11 @@ function tpFig(v, R) { try {
   if (m > 0 || n > 0) { b += `<rect x="${X(-N / 2 + m)}" y="${Y(B / 2 - n)}" width="${(N - 2 * m) * k}" height="${(B - 2 * n) * k}" fill="none" stroke="${c.crit}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
     if (m > 2) b += dH(X(-N / 2), X(-N / 2 + m), Y(-B / 2) + 22, `m = ${f1(m)}`, c.crit); if (n > 2) b += dV(X(-N / 2) - 14, Y(B / 2), Y(B / 2 - n), `n = ${f1(n)}`, c.crit); }
   // anclajes: rojos los traccionados
-  const tens = R.Tu > 0, rowsT = R.tensionRows === 2 ? [f, -f] : tens ? [f] : [];
-  [f, -f].forEach(xr => ys.forEach(yy => { const on = rowsT.includes(xr); b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="6.5" fill="${on ? c.rod : '#cbd5e1'}" stroke="${on ? '#7f1d1d' : '#64748b'}"/><circle cx="${X(xr)}" cy="${Y(yy)}" r="2.2" fill="#fff"/>`; }));
+  const tens = R.Tu > 0, miT = R.mr && R.mr.info, onA = ax => tens && (R.tensionRows === 2 || Math.abs(ax - f) < 0.6 || !!(miT && miT.xs && miT.xs.some(q => Math.abs(q - ax) < 0.6)));
+  (R.anc || []).forEach(([xr, yy]) => { const on = onA(xr); b += `<circle cx="${X(xr)}" cy="${Y(yy)}" r="6.5" fill="${on ? c.rod : '#cbd5e1'}" stroke="${on ? '#7f1d1d' : '#64748b'}"/><circle cx="${X(xr)}" cy="${Y(yy)}" r="2.2" fill="#fff"/>`; });
   // brazo x y ancho b_eff del anclaje más exigido
   let leg = [];
-  if (tt && tens) { const ya = tt.kind === 'gen' ? tt.y : (tt.kind === 'web' ? g / 2 : ys[ys.length - 1]), ax = f, near = (px, py) => { let best = null; const all = cR.concat(sR); all.forEach(q => { const qx = Math.max(q[0], Math.min(px, q[1])), qy = Math.max(q[2], Math.min(py, q[3])), dd = Math.hypot(px - qx, py - qy); if (!best || dd < best.d) best = { x: qx, y: qy, d: dd }; });
+  if (tt && tens) { const ya = tt.kind === 'gen' ? tt.y : (tt.kind === 'web' ? g / 2 : ys[ys.length - 1]), ax = tt.xA != null ? tt.xA : f, near = (px, py) => { let best = null; const all = cR.concat(sR); all.forEach(q => { const qx = Math.max(q[0], Math.min(px, q[1])), qy = Math.max(q[2], Math.min(py, q[3])), dd = Math.hypot(px - qx, py - qy); if (!best || dd < best.d) best = { x: qx, y: qy, d: dd }; });
       if (typ === 'C') { const r0 = Math.hypot(px, py) || 1, rr = r0 > dN / 2 ? dN / 2 : dN / 2 - tf, dd = Math.abs(r0 - rr); if (!best || dd < best.d) best = { x: px / r0 * rr, y: py / r0 * rr, d: dd }; } return best; };
     let pt = tt.kind === 'web' ? { x: ax, y: tw / 2 } : tt.kind === 'out' ? { x: dN / 2, y: ya } : near(ax, ya);
     if (pt) { const ux = pt.x - ax, uy = pt.y - ya, L = Math.hypot(ux, uy) || 1, nx = -uy / L, ny = ux / L, hb = Math.min(tt.beff, tt.kind === 'out' && v.tbeff === 'B' ? B : tt.beff) / 2, e1 = [pt.x + nx * hb, pt.y + ny * hb], e2 = [pt.x - nx * hb, pt.y - ny * hb];
@@ -2586,11 +2623,10 @@ function drawPlanB(v, R) {
   else if (t === 'R') { const du = +r.d, bu = +r.bf; s += `<path d="M${X(-du / 2)},${Y(bu / 2)} h${du * sc} v${bu * sc} h${-du * sc} Z M${X(-du / 2 + tf)},${Y(bu / 2 - tf)} v${(bu - 2 * tf) * sc} h${(du - 2 * tf) * sc} v${-(bu - 2 * tf) * sc} Z" fill-rule="evenodd" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.2"/>`; }
   else { const ro = +r.d / 2, ri = ro - tf; s += `<path d="M${X(-ro)},${cy} a${ro * sc},${ro * sc} 0 1,0 ${2 * ro * sc},0 a${ro * sc},${ro * sc} 0 1,0 ${-2 * ro * sc},0 Z M${X(-ri)},${cy} a${ri * sc},${ri * sc} 0 1,1 ${2 * ri * sc},0 a${ri * sc},${ri * sc} 0 1,1 ${-2 * ri * sc},0 Z" fill-rule="evenodd" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.2"/>`; }
   // anclajes: todos los cargados; los intermedios no entran en el cálculo con el momento en B
-  const nru = +r.nrow || 1, gu = nru > 1 ? +r.g : 0, fu = Nu / 2 - +r.aN, ysu = Array.from({ length: nru }, (_, i) => nru > 1 ? -gu / 2 + i * gu / (nru - 1) : 0);
+  const nru = +r.nrow || 1, gu = nru > 1 ? +r.g : 0, fu = Nu / 2 - +r.aN, ysu = Array.from({ length: nru }, (_, i) => nru > 1 ? -gu / 2 + i * gu / (nru - 1) : 0), rawA = ancList(r);
   const rr = Math.max(3.5, v.da / 2 * sc), rw = Math.max(rr + 3, 1.1 * v.da * sc); let skipped = 0;
-  for (const side of [1, -1]) ysu.forEach(yu => { const ext = Math.abs(Math.abs(yu) - gu / 2) < 0.5;
-    const mi = R.mr && R.mr.info, tens = R.tensionRows === 2 || (R.tensionRows === 1 && (ext ? yu > 0 : !!(mi && mi.xs && mi.xs.some(q => Math.abs(q - yu) < 0.5))));
-    s += G.anchor(X(side * fu), Y(yu), rr, rw, tens); });
+  rawA.forEach(([xu, yu]) => { const mi = R.mr && R.mr.info, xe = Math.max(...rawA.map(p => p[1])), tens = R.tensionRows === 2 || (R.tensionRows === 1 && (Math.abs(yu - xe) < 0.6 || !!(mi && mi.xs && mi.xs.some(q => Math.abs(q - yu) < 0.6))));
+    s += G.anchor(X(xu), Y(yu), rr, rw, tens); });
   // cotas, con los nombres del usuario
   const yb1 = Y(-sB / 2) + 22, yb2 = yb1 + 22, yb3 = yb2 + 22, eBot = Y(-Bu / 2);
   s += G.chainH([X(-Nu / 2), X(-fu), X(fu), X(Nu / 2)], yb1, eBot, [n0(r.aN), n0(2 * fu), n0(r.aN)]);
@@ -2675,7 +2711,11 @@ function drawPlan(v, R) {
   // anclajes
   const ys = Array.from({ length: nrow }, (_, i) => nrow > 1 ? -g / 2 + i * g / (nrow - 1) : 0);
   const rr = Math.max(3.5, v.da / 2 * sc), rw = Math.max(rr + 3, 1.1 * v.da * sc);
-  for (const side of [1, -1]) ys.forEach(y => { const tens = R.tensionRows === 2 || (R.tensionRows === 1 && side === 1); s += G.anchor(X(side * f), Y(y), rr, rw, tens); });
+  const tensA = ax => { const mi = R.mr && R.mr.info; return R.tensionRows === 2 || (R.tensionRows === 1 && (Math.abs(ax - f) < 0.6 || !!(mi && mi.xs && mi.xs.some(q => Math.abs(q - ax) < 0.6)))); };
+  (R.anc || []).forEach(([ax, ay]) => { s += G.anchor(X(ax), Y(ay), rr, rw, tensA(ax)); });
+  if (v.alay === '4') { const bs = (R.anc || []).filter(p => Math.abs(Math.abs(p[0]) - f) > 0.6 && p[1] > 0).map(p => p[0]).sort((a, b) => a - b), yT = Y(v.B / 2), fB = v.B / 2 - (+v.aB || 50);
+    if (bs.length) { const xsC = [-f, ...bs, f]; s += G.chainH(xsC.map(X), Y(sB / 2) - 34, Y(fB), xsC.slice(1).map((q, i) => n0(q - xsC[i])), { col: 'var(--muted)' }); }
+    s += G.dimV(yT, Y(fB), X(sN / 2) + 14, `a<tspan baseline-shift="sub" font-size="8">B</tspan> = ${n0(+v.aB || 50)}`, X(v.N / 2), X(v.N / 2)); }
   // ---- cotas ----
   const yb1 = Y(-sB / 2) + 22, yb2 = yb1 + 22, yb3 = yb2 + 22, eBot = Y(-v.B / 2);
   s += G.chainH([X(-v.N / 2), X(-f), X(f), X(v.N / 2)], yb1, eBot, [n0(v.aN), n0(2 * f), n0(v.aN)]);
@@ -2874,8 +2914,8 @@ function drawElev(v, R) {
   else if (v.Vu) s += `<line x1="${X(-d / 2) - 70}" y1="${yPl - 30}" x2="${X(-d / 2) - 6}" y2="${yPl - 30}" stroke="var(--accent)" stroke-width="3.5" marker-end="url(#gA)"/>` + G.txt(X(-d / 2) - 70, yPl - 38, `V<tspan baseline-shift="sub" font-size="8">u</tspan> = ${n1(v.Vu)} kN`, { anchor: 'start', col: 'var(--accent)', bold: 1, size: 12 });
   if (R.Tu > 0 && R.tensionRows === 2) { const xb = X(-f), T2 = R.Tc != null ? R.Tc : R.Tu; s += `<line x1="${xb - 18}" y1="${yPl - 8}" x2="${xb - 18}" y2="${yPl - 58}" stroke="var(--tens)" stroke-width="3.5" marker-end="url(#gT)"/>` + G.txt(xb - 26, yPl - 40, `${n1(T2 / 1e3)} kN`, { anchor: 'end', size: 12.5, col: 'var(--tens)', bold: 1 }) + G.txt(X(0), yPl - 70, `${+v.nrow} anclaje${+v.nrow > 1 ? 's' : ''} por fila · total ${n1((R.Tu + T2) / 1e3)} kN`, { size: 11, col: 'var(--tens)' }); }
   if (R.Tu > 0) { const xa = X(f); s += `<line x1="${xa + 18}" y1="${yPl - 8}" x2="${xa + 18}" y2="${yPl - 58}" stroke="var(--tens)" stroke-width="3.5" marker-end="url(#gT)"/>` + G.txt(xa + 26, yPl - 40, `T<tspan baseline-shift="sub" font-size="8">u</tspan> = ${n1(R.Tu / 1e3)} kN`, { anchor: 'start', col: 'var(--tens)', bold: 1, size: 12.5 }); }
-  if (R.Tu > 0 && mie && mie.xs && mie.a) { mie.xs.forEach((xi, i) => { if (Math.abs(Math.abs(xi) - f) < 0.5) return; const xa = X(xi), Ti = mie.a[i] * R.Tu; s += `<line x1="${xa + 14}" y1="${yPl - 8}" x2="${xa + 14}" y2="${yPl - 50}" stroke="var(--tens)" stroke-width="3" marker-end="url(#gT)"/>` + G.txt(xa + 20, yPl - 34, `${n1(Ti / 1e3)} kN`, { anchor: 'start', col: 'var(--tens)', bold: 1, size: 12 }); });
-    s += G.txt(X(0), yPl - 74, `fuerza por fila de 2 anclajes · total ${n1((R.NuaGroup || 0) / 1e3)} kN`, { size: 11, col: 'var(--tens)' }); }
+  if (R.Tu > 0 && mie && mie.xs && mie.a) { mie.xs.forEach((xi, i) => { if (Math.abs(Math.abs(xi) - f) < 0.5) return; const xa = X(xi), Ti = mie.a[i] * R.Tu / (+v.nrow || 1) * (mie.ns ? mie.ns[i] : 2); s += `<line x1="${xa + 14}" y1="${yPl - 8}" x2="${xa + 14}" y2="${yPl - 50}" stroke="var(--tens)" stroke-width="3" marker-end="url(#gT)"/>` + G.txt(xa + 20, yPl - 34, `${n1(Ti / 1e3)} kN`, { anchor: 'start', col: 'var(--tens)', bold: 1, size: 12 }); });
+    s += G.txt(X(0), yPl - 74, `fuerza de cada fila (todos sus anclajes) · total ${n1((R.NuaGroup || 0) / 1e3)} kN`, { size: 11, col: 'var(--tens)' }); }
   // cotas
   s += G.dimH(X(-v.N / 2), X(v.N / 2), pedBot + 40, `N = ${n0(v.N)}`, yPl + tpPx, yPl + tpPx);
   { const xsC = [-v.N / 2, ...[...rowsE].sort((a, b) => a - b), v.N / 2], lb = xsC.slice(1).map((q, i) => n0(q - xsC[i])); s += G.chainH(xsC.map(X), 104, yPl - 16, lb); }
@@ -3039,7 +3079,7 @@ var FEMB = (() => {
       if (/b/.test(v.stfb) && typ === 'W' && !rot) rects.push({ r: [-ts / 2, ts / 2, -dB / 2, dB / 2], k: 'wy', st: 1 }); }
     const nrow = +v.nrow || 1, g = nrow > 1 ? +v.g : 0, xs = R.mr ? R.mr.xs : [-f, f], ys = R.mr ? (g > 0 ? [-g / 2, g / 2] : [0]) : Array.from({ length: nrow }, (_, i) => nrow > 1 ? -g / 2 + i * g / (nrow - 1) : 0);
     const da = +v.da, Ase = R.geom.Ase, Lb = 8 * da + t + (v.grout === '1' ? 25 : 0) + 0.4 * da, ka = 200000 * Ase / Lb, rw = (+v.Dw > 0 ? +v.Dw : 2 * da) / 2, anchors = [];
-    xs.forEach(x => ys.forEach(y => anchors.push({ x, y, k: ka, r: rw })));
+    (R.anc && R.anc.length ? R.anc : [].concat(...xs.map(x => ys.map(y => [x, y])))).forEach(([x, y]) => anchors.push({ x, y, k: ka, r: rw }));
     return { N2: +v.N2, B2: +v.B2, N, B, t, E: 200000, nu: 0.3, fy: 0.9 * +v.Fy, Fy: +v.Fy, kc, fcap: R.fpmax, P, Mx, rects, ring, anchors, nd: +(($f('femMesh') || {}).value || 28), Lb, ka, Ec, sw: !!v._sw };
   }
   function status(h) { const e = $f('femStat'); if (e) e.innerHTML = h; }
