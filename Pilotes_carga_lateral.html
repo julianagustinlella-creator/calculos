@@ -185,10 +185,13 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
   </fieldset>
   <fieldset><legend>4 · Pilote</legend>
     <div class="f"><label for="L">Longitud empotrada L</label><input id="L" type="number" step="0.1"><span class="u">m</span></div>
-    <div class="f"><label for="D">Diámetro D</label><input id="D" type="number" step="0.05"><span class="u">m</span></div>
+    <div class="seg" id="seg-shape"><button data-v="circ" class="on">Sección circular</button><button data-v="rect">Sección rectangular</button></div>
+    <div class="f"><label for="D" id="Dlab">Diámetro D</label><input id="D" type="number" step="0.05"><span class="u">m</span></div>
+    <div class="f rectOnly"><label for="hh">Altura h (en la dirección de H)</label><input id="hh" type="number" step="0.05" value="0.6"><span class="u">m</span></div>
+    <p class="hint rectOnly">b es la cara que empuja contra el suelo (perpendicular a H): la usan Winkler, Broms y Blum. h es la altura en la dirección de H: define la inercia b·h³/12 y el brazo de la flexión.</p>
     <div class="f"><label for="fc">f'c (para Ec)</label><input id="fc" type="number" step="1"><span class="u">MPa</span></div>
     <div class="f"><label for="Eu">Ep (vacío = 4700√f'c)</label><input id="Eu" type="number" placeholder="auto"><span class="u">MPa</span></div>
-    <div class="f"><label for="Iu">Ip (vacío = πD⁴/64)</label><input id="Iu" type="number" step="0.0001" placeholder="auto"><span class="u">m⁴</span></div>
+    <div class="f"><label for="Iu" id="Iulab">Ip (vacío = πD⁴/64)</label><input id="Iu" type="number" step="0.0001" placeholder="auto"><span class="u">m⁴</span></div>
     <div class="f"><label for="crk">Factor de rigidez fisurada</label><input id="crk" type="number" step="0.05"><span class="u">×EI</span></div>
     <div class="f"><label for="My">Momento resistente My</label><input id="My" type="number" step="0.5"><span class="u" data-d="F·m"></span></div>
     <label class="hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="myauto" checked> Tomar My de la sección H°A° (Mn nominal al axial más desfavorable)</label>
@@ -314,11 +317,13 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
     <section class="panel">
       <h2>Sección de hormigón armado: diagrama de interacción N–M</h2>
       <p class="what"><b>Qué verifica:</b> la resistencia estructural del pilote. Para cada combinación (Nu, Mu) comprueba que el punto caiga dentro del diagrama de interacción de diseño φPn–φMn, es decir que la sección resista flexo-compresión o flexo-tracción. También verifica la cuantía mínima de armadura longitudinal y la separación de estribos del IC 103-II (6.6.2) y el corte Vu ≤ φVc.</p>
-      <p class="lead">Sección circular de diámetro D (el del pilote) con barras distribuidas en la periferia. Compatibilidad de deformaciones: εcu = 0,003, bloque de Whitney 0,85f'c con β1, acero elastoplástico. El factor φ se elige abajo: IC 103-II usa φ = 0,90 constante para flexión con o sin axial (tabla 1.2, combinaciones con sismo) o φ = 1,00 si las solicitaciones salen del diseño por capacidad; CIRSOC 201 usa φ variable entre 0,65 (estribos) o 0,75 (zuncho) y 0,90 según la deformación εt de la barra más traccionada. El f'c es el del panel izquierdo. Compresión positiva.</p>
+      <p class="lead">Sección circular (diámetro D, barras en la periferia) o rectangular (b × h, barras en el perímetro; flexión con H en la dirección de h). Compatibilidad de deformaciones: εcu = 0,003, bloque de Whitney 0,85f'c con β1, acero elastoplástico. El factor φ se elige abajo: IC 103-II usa φ = 0,90 constante para flexión con o sin axial (tabla 1.2, combinaciones con sismo) o φ = 1,00 si las solicitaciones salen del diseño por capacidad; CIRSOC 201 usa φ variable entre 0,65 (estribos) o 0,75 (zuncho) y 0,90 según la deformación εt de la barra más traccionada. El f'c es el del panel izquierdo. Compresión positiva.</p>
       <div class="two">
         <div>
           <div class="f"><label for="fy">fy del acero</label><input id="fy" type="number" step="10" value="420"><span class="u">MPa</span></div>
-          <div class="f"><label for="nb">Cantidad de barras</label><input id="nb" type="number" step="1" min="4" value="8"><span class="u">u</span></div>
+          <div class="f circOnly"><label for="nb">Cantidad de barras</label><input id="nb" type="number" step="1" min="4" value="8"><span class="u">u</span></div>
+          <div class="f rectOnly"><label for="nbb">Barras por cara b (con esquinas)</label><input id="nbb" type="number" step="1" min="2" value="4"><span class="u">u</span></div>
+          <div class="f rectOnly"><label for="nbh">Barras por cara h (con esquinas)</label><input id="nbh" type="number" step="1" min="2" value="3"><span class="u">u</span></div>
           <div class="f"><label for="db">Diámetro de barra</label><select id="db"><option>10</option><option>12</option><option selected>16</option><option>20</option><option>25</option><option>32</option></select><span class="u">mm</span></div>
           <div class="f"><label for="cov">Recubrimiento libre</label><input id="cov" type="number" step="0.5" value="7.5"><span class="u">cm</span></div>
           <div class="f"><label for="dst">Estribo / zuncho Ø</label><input id="dst" type="number" step="2" value="8"><span class="u">mm</span></div>
@@ -326,7 +331,10 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
           <div class="f"><label for="s2">Separación en zona adyacente</label><input id="s2" type="number" step="1" value="15"><span class="u">cm</span></div>
           <div class="f"><label for="sst">Separación en el resto del pilote</label><input id="sst" type="number" step="1" value="20"><span class="u">cm</span></div>
           <div class="f"><label for="phim">Factor φ según</label><select id="phim"><option value="ic">IC 103-II (sismo): φ = 0,90</option><option value="cap">IC 103-II por capacidad: φ = 1,00</option><option value="cirsoc">CIRSOC 201: φ variable</option></select><span class="u"></span></div>
-          <div class="f"><label for="conf">Armadura transversal</label><select id="conf"><option value="e">Estribos</option><option value="z">Zuncho</option></select><span class="u"></span></div>
+          <div class="f rectOnly"><label for="lgh">Ramas de estribo paralelas a h</label><input id="lgh" type="number" step="1" min="2" value="2"><span class="u">u</span></div>
+          <div class="f rectOnly"><label for="lgb">Ramas de estribo paralelas a b</label><input id="lgb" type="number" step="1" min="2" value="2"><span class="u">u</span></div>
+          <div class="f rectOnly"><label for="nrest">Barras restringidas por rama (ΣAb/Ab)</label><input id="nrest" type="number" step="1" min="1" value="1"><span class="u">u</span></div>
+          <div class="f circOnly"><label for="conf">Armadura transversal</label><select id="conf"><option value="e">Estribos</option><option value="z">Zuncho</option></select><span class="u"></span></div>
           <p class="hint">Hormigón colado contra el suelo: recubrimiento mínimo 7,5 cm.</p>
           <div class="tw"><table id="rctab"></table></div>
         </div>
@@ -341,6 +349,8 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
       <p class="what"><b>Qué verifica:</b> el confinamiento y la separación de los estribos o zunchos en las tres zonas del pilote. La cabeza siempre se arma como zona de rótula plástica de columna (6.6.1.1), con longitud lp según 2.3.5 medida desde la cara inferior del cabezal (6.6.1.2). La cuantía volumétrica ρs exigida depende de si se acepta que el pilote forme rótula plástica (columna circular plástica, 2.3.7.2.1) o si se diseña para que no la forme (columna circular elástica, 2.3.7.2.2).</p>
       <div class="seg" id="seg-hinge" style="max-width:520px"><button data-v="si" class="on">Pilote CON rótula plástica (2.3.7.2.1)</button><button data-v="no">SIN rótula: respuesta elástica (2.3.7.2.2)</button></div>
       <p class="hint" id="hingehint"></p>
+      <div class="seg" id="seg-duct" style="max-width:520px"><button data-v="lim" class="on">Ductilidad limitada (cap. 7)</button><button data-v="comp">Ductilidad completa (cap. 2)</button></div>
+      <p class="what"><b>Ductilidad completa o limitada:</b> define con qué capítulo del IC 103-II se arman los estribos. <b>Ductilidad limitada</b> (capítulo 7, art. 7.3.3.4 y 7.3.3.6.2) corresponde cuando la estructura se diseñó con un factor de reducción <b>R ≤ 3,5</b>: se le pide menos ductilidad de curvatura (del orden de 10 en lugar de 20), así que el confinamiento exigido es menor ([7-14] usa 1,00 − ρt·m en lugar de 1,30) y las separaciones pueden ser mayores (10db y 150 mm en la zona crítica). La protección contra el pandeo de las barras ([7-15] y [7-16]) se mantiene. <b>Ductilidad completa</b> (capítulo 2, art. 2.3.7.2) corresponde a estructuras diseñadas con R &gt; 3,5. La longitud de la zona crítica es la misma en los dos casos (7.3.3.4 remite a 2.3.5).</p>
       <div class="two"><div class="tw"><table id="sttab"></table></div><div class="plot"><svg id="stsk" viewBox="0 0 320 370" role="img" aria-label="Zonas de armadura transversal"></svg></div></div>
       <h3 style="margin-top:14px">Corte (aproximado)</h3>
       <div class="tw"><table id="rcv"></table></div>
@@ -352,7 +362,7 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
 
 <script>
 const G=9.80665;
-let U='t', soil='arena', head='libre', loadMode='ult', hinge='si';
+let U='t', soil='arena', head='libre', loadMode='ult', hinge='si', duct='lim', shape='circ';
 const defs={gam:16.67,phi:30,nh:6000,cu:50,K:15000,L:2.5,D:0.9,fc:21,Eu:'',Iu:'',crk:1,My:245,Q:29.4,e:0,xadm:15,FS:1.5,gf:1,fb:3,etap:1.2};
 const dims={gam:'F/m3',nh:'F/m3',K:'F/m3',cu:'F/m2',My:'F·m',Q:'F'};
 const $=id=>document.getElementById(id);
@@ -370,7 +380,7 @@ function init(){
   $('u-t').onclick=()=>setUnits('t');$('u-kN').onclick=()=>setUnits('kN');
   $('gotoS').onclick=e=>{e.preventDefault();document.querySelector('nav.tabs button[data-t="s"]').click();document.querySelector('nav.tabs').scrollIntoView({behavior:'smooth'})};
   document.querySelectorAll('.chip[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set,v=+b.dataset.v;$(k).value=dims[k]?+(v/fac()).toPrecision(4):v;calc()});
-  segs('seg-hinge',v=>{hinge=v});
+  segs('seg-shape',v=>{shape=v});segs('seg-hinge',v=>{hinge=v});segs('seg-duct',v=>{duct=v});
   segs('seg-soil',v=>{soil=v});segs('seg-head',v=>{head=v});segs('seg-load',v=>{loadMode=v;$('FS').value=v==='ult'?1.5:2.5;$('gf').value=v==='ult'?1:1.5;$('etap').value=v==='ult'?1.2:1.5;$('xadm').value=v==='ult'?15:10});
   document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -448,6 +458,24 @@ function rcSection(D,fc,fy,nb,db,cov,dst,conf,phim){
   pts.forEach(q=>{q.pP=Math.min(q.phi*q.P,phic*Pmax);q.pM=q.phi*q.M});
   return {R,r,Ab,As,Ag,rho:As/Ag,b1,P0,Pmax,phic,pts,bars,ey};
 }
+function rcSectionRect(b,h,fc,fy,nbb,nbh,db,cov,dst,phim){
+  const Ab=Math.PI*db*db/4,xb=b/2-cov-dst-db/2,yh=h/2-cov-dst-db/2,Es=2e8,ey=fy/Es,fM=fc/1000,b1=fM<=28?0.85:Math.max(0.65,0.85-0.05*(fM-28)/7);
+  const bars=[];for(let i=0;i<nbb;i++){const x=-xb+2*xb*i/(nbb-1);bars.push({x,y:yh},{x,y:-yh})}
+  for(let j=1;j<nbh-1;j++){const y=-yh+2*yh*j/(nbh-1);bars.push({x:-xb,y},{x:xb,y})}
+  const ds=bars.map(q=>h/2-q.y),dt=Math.max(...ds),As=bars.length*Ab,Ag=b*h;
+  const phiFix=phim==='ic'?0.9:phim==='cap'?1.0:null,phic=phiFix??0.65,kmax=0.80;
+  const P0=0.85*fc*(Ag-As)+fy*As,Pmax=kmax*P0;
+  function pt(c){const a=Math.min(b1*c,h),Cc=0.85*fc*b*a,yc=h/2-a/2;let P=Cc,M=Cc*yc;
+    ds.forEach(d=>{const es=0.003*(c-d)/c;let fs=Math.max(-fy,Math.min(fy,es*Es));if(d<a)fs-=0.85*fc;P+=fs*Ab;M+=fs*Ab*(h/2-d)});
+    const et=0.003*(dt-c)/c,phi=phiFix??(et<=ey?phic:et>=0.005?0.9:phic+(0.9-phic)*(et-ey)/(0.005-ey));return {P,M,phi,et}}
+  const pts=[{P:-fy*As,M:0,phi:phiFix??0.9}];for(let i=0;i<=240;i++){const c=h*Math.pow(10,-3+i*(Math.log10(30)+3)/240);pts.push(pt(c))}
+  pts.push({P:P0,M:0,phi:phic});pts.forEach(q=>{q.pP=Math.min(q.phi*q.P,phic*Pmax);q.pM=q.phi*q.M});
+  return {rect:true,b,h,xb,yh,R:h/2,r:yh,Ab,As,Ag,rho:As/Ag,b1,P0,Pmax,phic,pts,bars,ey,nbar:bars.length};
+}
+function makeSec(p,fc,fy,db,cov,dst,phim){
+  if(shape==='rect')return rcSectionRect(p.D,p.hs,fc*1000,fy*1000,Math.max(2,Math.round(num('nbb'))),Math.max(2,Math.round(num('nbh'))),db,cov,dst,phim);
+  return rcSection(p.D,fc*1000,fy*1000,Math.max(3,Math.round(num('nb'))),db,cov,dst,$('conf').value,phim);
+}
 function MnAt(sec,N){const P=sec.pts;let best=null;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if((N-a.P)*(N-b.P)<=0&&a.P!==b.P){const t=(N-a.P)/(b.P-a.P),m=a.M+t*(b.M-a.M);if(best===null||m>best)best=m}}return best}
 function phiMnAt(sec,N){ // capacity on the upper branch at given axial N (internal units consistent)
   const P=sec.pts;let best=null;
@@ -457,23 +485,27 @@ function phiMnAt(sec,N){ // capacity on the upper branch at given axial N (inter
 function drawRC(p,Mabs,Vabs){
   const fc=num('fc'),fy=num('fy'),nb=Math.max(3,Math.round(num('nb'))),db=num('db')/1000,cov=num('cov')/100,dst=num('dst')/1000,conf=$('conf').value;
   if(![fc,fy,db,cov,dst].every(isFinite))return;
-  const phim=$('phim').value,sec=rcSection(p.D,fc*1000,fy*1000,nb,db,cov,dst,conf,phim),phiT=phim==='cap'?1:0.9,phiV=phim==='ic'?0.85:phim==='cap'?1:0.75,phiTxt=phim==='ic'?'φ = 0,90 (IC 103-II, tabla 1.2, combinaciones del art. 1.3)':phim==='cap'?'φ = 1,00 (IC 103-II, tabla 1.2(a), solicitaciones por capacidad)':'φ variable 0,65/0,75 a 0,90 según εt (CIRSOC 201)';
+  const phim=$('phim').value,sec=makeSec(p,fc,fy,db,cov,dst,phim),phiT=phim==='cap'?1:0.9,phiV=phim==='ic'?0.85:phim==='cap'?1:0.75,phiTxt=phim==='ic'?'φ = 0,90 (IC 103-II, tabla 1.2, combinaciones del art. 1.3)':phim==='cap'?'φ = 1,00 (IC 103-II, tabla 1.2(a), solicitaciones por capacidad)':'φ variable 0,65/0,75 a 0,90 según εt (CIRSOC 201)';
   // section drawing
-  const S=300,sc=(S-60)/p.D,cx=S/2,cy=S/2+6;let s=`<text class="ttl" x="10" y="16">${nb} Ø${num('db')} · Ø${fmt(p.D*100,0)} cm</text>`;
+  const S=300,cx=S/2,cy=S/2+6;let s;const sc=sec.rect?(S-80)/Math.max(sec.b,sec.h):(S-60)/p.D;
+  if(sec.rect){s=`<text class="ttl" x="10" y="16">${sec.bars.length} Ø${num('db')} · ${fmt(sec.b*100,0)} × ${fmt(sec.h*100,0)} cm</text>`;
+    const w=sec.b*sc,hh=sec.h*sc,ci=(cov+dst/2)*sc;s+=`<rect x="${cx-w/2}" y="${cy-hh/2}" width="${w}" height="${hh}" fill="${css('--soil-bg')}" stroke="${css('--ink')}" stroke-width="1.5"/><rect x="${cx-w/2+ci}" y="${cy-hh/2+ci}" width="${w-2*ci}" height="${hh-2*ci}" fill="none" stroke="${css('--muted')}"/>`;
+    s+=arrow(cx-w/2-40,cy-hh/2-14,cx-w/2-40,cy-hh/2+30,css('--accent'),2)+`<text x="${cx-w/2-46}" y="${cy-hh/2-18}" style="fill:${css('--accent')}">H</text><text x="${cx}" y="${cy+hh/2+14}" text-anchor="middle">b = ${fmt(sec.b*100,0)} cm</text><text x="${cx+w/2+6}" y="${cy}">h = ${fmt(sec.h*100,0)}</text>`}
+  else{s=`<text class="ttl" x="10" y="16">${nb} Ø${num('db')} · Ø${fmt(p.D*100,0)} cm</text>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${sec.R*sc}" fill="${css('--soil-bg')}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${(sec.R-cov-dst/2)*sc}" fill="none" stroke="${css('--muted')}" stroke-dasharray="${conf==='z'?'0':'4 3'}"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${(sec.R-cov-dst/2)*sc}" fill="none" stroke="${css('--muted')}" stroke-dasharray="${conf==='z'?'0':'4 3'}"/>`}
   sec.bars.forEach(b=>{s+=`<circle cx="${cx+b.x*sc}" cy="${cy-b.y*sc}" r="${Math.max(2.5,db/2*sc)}" fill="${css('--accent')}"/>`});
-  s+=`<text x="${cx}" y="${S-6}" text-anchor="middle">rec. ${fmt(cov*100,1)} cm · ${conf==='z'?'zuncho':'estribos'} Ø${num('dst')}</text>`;
+  s+=`<text x="${cx}" y="${S-6}" text-anchor="middle">rec. ${fmt(cov*100,1)} cm · ${sec.rect||conf!=='z'?'estribos':'zuncho'} Ø${num('dst')}</text>`;
   $('rcsec').innerHTML=s;
   const AgMM=sec.Ag*1e6,rhoA=AgMM<=0.5e6?2.4/fy:AgMM>=2e6?1.2/fy:2400/(fy*Math.sqrt(2*AgMM)),caseA=AgMM<=0.5e6?'(a) 2,40/fy':AgMM>=2e6?'(b) 1,20/fy':'(c) 2400/(fy·√(2Ag))';
   const rhoMin=rhoA,rhoOK=sec.rho>=rhoMin;
-  const sMax=Math.min(p.D,12*db,0.6),sst=num('sst')/100,sOK=sst<=sMax+1e-9;
+  const sMax=Math.min(sec.rect?sec.h-cov-dst-db/2:p.D,12*db,0.6),sst=num('sst')/100,sOK=sst<=sMax+1e-9;
   LAST.rho={rhoA,caseA,rhoMin,rhoOK,sMax,sst,sOK};
   $('rctab').innerHTML='<tr><th>Sección</th><th>Valor</th></tr>'+[
     ['As total',fmt(sec.As*1e4)+' cm²'],['Ag',fmt(sec.Ag*1e4,0)+' cm²'],['Cuantía ρt = As/Ag',fmt(sec.rho*100,3)+' %'],
     ['ρt mín IC 103-II 6.6.2.1 '+caseA,fmt(rhoA*100,3)+' %'],
     ['Verificación cuantía mínima',(rhoOK?'≥ ':'< ')+fmt(rhoMin*100,3)+' % '+pill(rhoOK)+(rhoOK?'':' faltan '+fmt((rhoMin-sec.rho)*sec.Ag*1e4)+' cm²')],
-    ['Radio a ejes de barras',fmt(sec.r*100,1)+' cm'],['β1',fmt(sec.b1,3)],
+    sec.rect?['Barras: '+num('nbb')+' por cara b, '+num('nbh')+' por cara h (con esquinas)',sec.bars.length+' Ø'+num('db')]:['Radio a ejes de barras',fmt(sec.r*100,1)+' cm'],['β1',fmt(sec.b1,3)],
     ['φPn máx (compresión)',fmt(fF(sec.phic*sec.Pmax),1)+' '+uF()],['φ adoptado',phiTxt],['φPn tracción pura = φ·As·fy',fmt(fF(phiT*sec.As*fy*1000),1)+' '+uF()],
     ['φMn flexión pura (N = 0)',fmt(fF(phiMnAt(sec,0)))+' '+uM()]
   ].map(row).join('')+`<tr><td colspan="2" class="hint">La armadura transversal por zonas (6.6.1 y 6.6.2.3) se verifica en la tabla de abajo. Con superestructura dúctil (6.3), Hu debe salir del diseño por capacidad (sobrerresistencia), no hace falta superar R = 1,5.</td></tr>`;
@@ -498,10 +530,10 @@ function drawRC(p,Mabs,Vabs){
   g+=`<text x="${ml+pw/2}" y="${H-6}" text-anchor="middle">M (${uM()})</text><text x="14" y="${mt+ph/2}" transform="rotate(-90 14 ${mt+ph/2})" text-anchor="middle">N (${uF()}) · compresión +</text>`;
   $('rcdiag').innerHTML=g;
   // shear approx (CIRSOC 201 / ACI: bw = D, d = 0,8D)
-  const d=0.8*p.D,Vc=0.17*Math.sqrt(fc)*1000*p.D*d,phiVc=phiV*Vc,Vu=p.gf*Vabs;
+  const d=sec.rect?sec.h-cov-dst-db/2:0.8*p.D,bw=sec.rect?sec.b:p.D,Vc=0.17*Math.sqrt(fc)*1000*bw*d,phiVc=phiV*Vc,Vu=p.gf*Vabs;
   drawStirrups(p,sec,fc,fy,db,cov,dst,conf);
-  LAST.rc={sec,res,Vu,phiVc,nb,db:num('db'),cov,dst:num('dst'),conf,fy,fc,phiTxt};
-  $('rcv').innerHTML='<tr><th>Corte</th><th>Valor</th></tr>'+[['Vu = γf · |V| máx (Winkler)',fmt(fF(Vu))+' '+uF()],['φVc = '+fmt(phiV)+' · 0,17√f\'c · D · 0,8D (sin efecto del axial)',fmt(fF(phiVc))+' '+uF()],
+  LAST.rc={sec,res,Vu,phiVc,nb:sec.bars.length,db:num('db'),cov,dst:num('dst'),conf,fy,fc,phiTxt};
+  $('rcv').innerHTML='<tr><th>Corte</th><th>Valor</th></tr>'+[['Vu = γf · |V| máx (Winkler)',fmt(fF(Vu))+' '+uF()],[sec.rect?'φVc = '+fmt(phiV)+' · 0,17√f\'c · b · d (sin efecto del axial)':'φVc = '+fmt(phiV)+' · 0,17√f\'c · D · 0,8D (sin efecto del axial)',fmt(fF(phiVc))+' '+uF()],
     ['Verificación',pill(Vu<=phiVc,'Vu ≤ φVc: estribos mínimos','Vu > φVc: calcular estribos')]].map(row).join('');
 }
 function segs(id,fn){const s=$(id);s.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v);calc()})}
@@ -509,13 +541,13 @@ function num(id){const v=parseFloat($(id).value);return isFinite(v)?v:NaN}
 function inp(){
   const f=fac(),D=num('D'),L=num('L');
   const Ec=$('Eu').value!==''?num('Eu')*1000:4700*Math.sqrt(num('fc'))*1000;
-  const Ig=$('Iu').value!==''?num('Iu'):Math.PI*D**4/64;
+  const Ig=$('Iu').value!==''?num('Iu'):(shape==='rect'?D*num('hh')**3/12:Math.PI*D**4/64);
   const EI=Ec*Ig*num('crk');
   const phi=num('phi');
   if(soil==='capas'&&D>0&&L>0&&EI>0){const S=soilModel(D,L,EI,num('fb'),num('etap'));
-    return {D,L,Ec,Ig,EI,gam:S.gam,phi:S.phi,Kp:S.Kp,nh:S.nh,cu:S.cu,K:S.K,
+    return {D,L,Ec,Ig,EI,hs:shape==='rect'?num('hh'):D,gam:S.gam,phi:S.phi,Kp:S.Kp,nh:S.nh,cu:S.cu,K:S.K,
     My:num('My')*f,Hin:num('Q')*f,Q:(loadMode==='ult'?num('Q')/num('gf'):num('Q'))*f,e:head==='libre'?num('e'):0,xadm:num('xadm')/1000,FS:num('FS'),gf:num('gf'),fb:num('fb'),etap:num('etap')}}
-  return {D,L,Ec,Ig,EI,gam:num('gam')*f,phi,Kp:Math.tan((45+phi/2)*Math.PI/180)**2,nh:num('nh')*f,cu:num('cu')*f,K:num('K')*f,
+  return {D,L,Ec,Ig,EI,hs:shape==='rect'?num('hh'):D,gam:num('gam')*f,phi,Kp:Math.tan((45+phi/2)*Math.PI/180)**2,nh:num('nh')*f,cu:num('cu')*f,K:num('K')*f,
     My:num('My')*f,Hin:num('Q')*f,Q:(loadMode==='ult'?num('Q')/num('gf'):num('Q'))*f,e:head==='libre'?num('e'):0,xadm:num('xadm')/1000,FS:num('FS'),gf:num('gf'),fb:num('fb'),etap:num('etap')};
 }
 // display helpers (internal kN)
@@ -677,22 +709,30 @@ function bromsSketch(p,br){
 
 // ---------- armadura transversal IC 103-II ----------
 function drawStirrups(p,sec,fc,fy,db,cov,dst,conf){
+  if(sec.rect)return drawStirrupsRect(p,sec,fc,fy,db,cov,dst);
   const D=p.D,Ag=sec.Ag,dpp=D-2*cov-dst,Ac=Math.PI*dpp*dpp/4,AgAc=Ag/Ac,AgAcU=Math.max(1.2,AgAc);
   const fyt=fy,m=fy/(0.85*fc),rtm=Math.min(sec.rho*m,0.4);
   const Pu=Math.max(0,...combos.map(c=>c.N)),nPu=Pu/(fc*1000*Ag);
   const e20=Math.max(0,(1.30-rtm)/2.40*AgAcU*(fc/fyt)*Pu/(0.9*fc*1000*Ag)-0.0084);
   const e21=sec.As/(110*dpp)*(fy/fyt)/db;
   const pl=hinge==='si';
-  const reqC=pl?Math.max(e20,e21):Math.max(0.7*e20,e21);
-  const reqA=pl?0.7*Math.max(e20,e21):Math.max(0.5*e20,0.7*e21);
+  const lim=duct==='lim';
+  const e14=Math.max(0,(1.00-rtm)/2.40*AgAcU*(fc/fyt)*Pu/(0.9*fc*1000*Ag)-0.0084);
+  const e15=sec.As/(110*dpp)*(fy/fyt)/db,e16=sec.As/(155*dpp)*(fy/fyt)/db;
+  const gov=(arr)=>arr.reduce((a,b)=>b[0]>a[0]?b:a);
+  let gC,gA;
+  if(lim){gC=pl?gov([[e14,'[7-14]'],[e15,'[7-15]']]):gov([[e14,'[7-14]'],[e16,'[7-16]']]);gA=gov([[e14,'[7-14]'],[e16,'[7-16]']])}
+  else{gC=pl?gov([[e20,'[2.3-20]'],[e21,'[2.3-21]']]):gov([[0.7*e20,'70 % de [2.3-20]'],[e21,'[2.3-21]']]);
+       gA=pl?gov([[0.7*e20,'70 % de [2.3-20]'],[0.7*e21,'70 % de [2.3-21]']]):gov([[0.5*e20,'50 % de [2.3-20]'],[0.7*e21,'70 % de [2.3-21]']])}
+  const reqC=gC[0],reqA=gA[0];
   const alpha=nPu<=0.25?1:nPu<=0.5?2:nPu<=0.7?3:null,lp=alpha?alpha*D:NaN;
   const ladj=Math.max(3*D,lp);
   const s1=num('s1')/100,s2=num('s2')/100,s3=num('sst')/100,Asp=Math.PI*dst*dst/4,rs=s=>4*Asp/(dpp*s);
-  const sC=Math.min(6*db,Math.max(D/4,0.1)),sA=Math.min(10*db,Math.max(D/3,0.15)),sR=Math.min(D,12*db,0.6);
+  const sC=lim?Math.min(10*db,Math.max(D/4,0.15)):Math.min(6*db,Math.max(D/4,0.1)),sA=lim?Math.min(10*db,Math.max(D/3,0.25)):Math.min(10*db,Math.max(D/3,0.15)),sR=Math.min(D,12*db,0.6);
   const Asmax=18*Ag/(fy*1000)*1000,maxOK=sec.As<=Asmax;
   const ext=head==='libre'&&isFinite(lp)&&DES.zMu>0,zc=ext?Math.max(lp,DES.zMu+lp/2):lp;
   const z1=Math.min(zc,p.L),z2=Math.min(zc+ladj,p.L);
-  const art=pl?'2.3.7.2.1':'2.3.7.2.2';
+  const art=lim?(pl?'7.3.3.6.2.1':'7.3.3.6.2.2'):(pl?'2.3.7.2.1':'2.3.7.2.2'),artN=lim?'7.3.3.6.2.1(b)':(pl?'2.3.7.2.1(b)':'2.3.7.2.2(b)'),cap=lim?'cap. 7, ductilidad limitada':'cap. 2, ductilidad completa';
   $('hingehint').innerHTML=pl?'Elegí esta opción si el mecanismo de colapso admite rótula plástica en el pilote, o si no podés garantizar que el pilote quede elástico. Exige la cuantía completa de las expresiones [2.3-20] y [2.3-21] en la cabeza y el 70 % en la zona adyacente, y limita la armadura longitudinal máxima (6.6.2.2).'
     :'Elegí esta opción si el pilote se diseña para quedar elástico: por ejemplo, si Hu y Mu salen del diseño por capacidad de la superestructura (6.3) y la sección los resiste con φ. En la cabeza alcanza con el 70 % de [2.3-20] (pero no menos que [2.3-21]), y en la zona adyacente con el 50 % de [2.3-20] y el 70 % de [2.3-21].';
   const R=(a,b)=>[a,b];
@@ -702,24 +742,31 @@ function drawStirrups(p,sec,fc,fy,db,cov,dst,conf){
     ['Ag/Ac'+(AgAc<1.2?' (se adopta 1,20)':''),fmt(AgAc,2)+(AgAc>=1.5?' <span class="pill warn">≥ 1,50: verificar núcleo, 2.3.7.3</span>':'')],
     ['Pu máx (de las combinaciones) / f\'c·Ag',fmt(fF(Pu))+' '+uF()+' → '+fmt(nPu,3)],
     ['ρt·m (≤ 0,40), m = fy/(0,85f\'c)',fmt(rtm,3)],
+    ...(lim?[
+    ['ρs por [7-14] = (1,00−ρt·m)/2,40 · Ag/Ac · f\'c/fyt · Pu/(φf\'cAg) − 0,0084, φ = 0,90',fmt(e14*100,3)+' %'],
+    ['ρs por [7-15] = Ast·fy/(110·d\'\'·fyt·db)',fmt(e15*100,3)+' %'],
+    ['ρs por [7-16] = Ast·fy/(155·d\'\'·fyt·db)',fmt(e16*100,3)+' %']]:[
     ['ρs por [2.3-20] = (1,30−ρt·m)/2,40 · Ag/Ac · f\'c/fyt · Pu/(φf\'cAg) − 0,0084, φ = 0,90',fmt(e20*100,3)+' %'],
-    ['ρs por [2.3-21] = Ast·fy/(110·d\'\'·fyt·db)',fmt(e21*100,3)+' %'],
+    ['ρs por [2.3-21] = Ast·fy/(110·d\'\'·fyt·db)',fmt(e21*100,3)+' %']]),
     ['<b>Zona crítica</b>: 0 a '+(isFinite(lp)?fmt(z1)+' m':'—')+(ext?` (cabeza según 6.6.1 + rótula esperada en el M máx: con cabeza libre el momento máximo está a z = ${fmt(DES.zMu)} m, así que la zona crítica se extiende hasta z<sub>M</sub> + lp/2 = ${fmt(Math.min(DES.zMu+lp/2,p.L))} m)`:' (cabeza, 6.6.1)'),''],
     ['lp = '+(alpha?alpha+'·D (2.3.5.1, Pu/f\'cAg '+(nPu<=0.25?'≤ 0,25':nPu<=0.5?'≤ 0,50':'≤ 0,70')+')':'—'),isFinite(lp)?fmt(lp)+' m':'<span class="pill bad">Pu > 0,70 f\'cAg: no permitido</span>'],
-    ['ρs requerida ('+art+'(a)'+(pl?'':': 70 % de [2.3-20], ≥ [2.3-21]')+')',fmt(reqC*100,3)+' %'],
+    ['ρs requerida ('+cap+', art. '+art+'(a)): '+(lim?(pl?'máx([7-14]; [7-15])':'máx([7-14]; [7-16]), por remisión a 7.3.3.6.2.1(b)(i)'):(pl?'máx([2.3-20]; [2.3-21])':'máx(70 % [2.3-20]; [2.3-21])'))+' → <b>gobierna '+gC[1]+'</b>',fmt(reqC*100,3)+' %'],
     ['ρs dispuesta = 4·Asp/(d\'\'·s) con Ø'+num('dst')+' c/ '+fmt(s1*100,0)+' cm',fmt(rs(s1)*100,3)+' % '+pill(rs(s1)>=reqC)],
-    ['s ≤ mín(6db; máx(D/4; 100 mm)) = '+fmt(sC*100,1)+' cm (2.3.7.2.1(a)(ii))',fmt(s1*100,1)+' cm '+pill(s1<=sC+1e-9)],
+    [(lim?'s ≤ mín(10db; máx(D/4; 150 mm)) = ':'s ≤ mín(6db; máx(D/4; 100 mm)) = ')+fmt(sC*100,1)+' cm ('+(lim?art+'(a)('+(pl?'iii':'ii')+')':'2.3.7.2.1(a)(ii)')+')',fmt(s1*100,1)+' cm '+pill(s1<=sC+1e-9)],
     ['<b>Zona adyacente</b> (6.6.2.3(b)): '+fmt(z1)+' a '+fmt(z2)+' m',''],
     ['Longitud = máx(3D; lp) = '+fmt(ladj)+' m',z2<lp+ladj-1e-9?'llega hasta la punta':''],
-    ['ρs requerida ('+art+'(b): '+(pl?'70 % de [2.3-20] y [2.3-21]':'50 % de [2.3-20], 70 % de [2.3-21]')+')',fmt(reqA*100,3)+' %'],
+    ['ρs requerida ('+cap+', art. '+artN+'): '+(lim?'máx([7-14]; [7-16])':(pl?'70 % de máx([2.3-20]; [2.3-21])':'máx(50 % [2.3-20]; 70 % [2.3-21])'))+' → <b>gobierna '+gA[1]+'</b>',fmt(reqA*100,3)+' %'],
     ['ρs dispuesta con Ø'+num('dst')+' c/ '+fmt(s2*100,0)+' cm',fmt(rs(s2)*100,3)+' % '+pill(rs(s2)>=reqA)],
-    ['s ≤ mín(10db; máx(D/3; 150 mm)) = '+fmt(sA*100,1)+' cm',fmt(s2*100,1)+' cm '+pill(s2<=sA+1e-9)],
+    ['s ≤ mín(10db; máx(D/3; '+(lim?'250':'150')+' mm)) = '+fmt(sA*100,1)+' cm ('+artN+')',fmt(s2*100,1)+' cm '+pill(s2<=sA+1e-9)],
     ['<b>Resto del pilote</b> (6.6.2.3(c)): '+(z2<p.L?fmt(z2)+' a '+fmt(p.L)+' m':'no hay, las zonas anteriores cubren todo el largo'),''],
   ];
   if(z2<p.L)rows.push(['s ≤ mín(D; 12db; 600 mm) = '+fmt(sR*100,1)+' cm',fmt(s3*100,1)+' cm '+pill(s3<=sR+1e-9)]);
+  if(lim){const sb=2*Math.PI*sec.r/sec.bars.length,sbm=p.D/3;rows.push(['Separación entre barras longitudinales ≤ D/3 = '+fmt(sbm*100,1)+' cm (7.3.3.5(a))',fmt(sb*100,1)+' cm '+pill(sb<=sbm+1e-9)])}
   if(pl)rows.push(['<b>Armadura longitudinal máxima</b> (6.6.2.2 → 2.3.6(b)): As ≤ 18·Ag/fy = '+fmt(Asmax*1e4,1)+' cm² (24·Ag/fy en empalmes)',fmt(sec.As*1e4,1)+' cm² '+pill(maxOK)]);
   $('sttab').innerHTML='<tr><th>Verificación</th><th>Valor</th></tr>'+rows.map(r=>r[1]===''?`<tr><td colspan="2" style="background:var(--bg)">${r[0]}</td></tr>`:row(r)).join('');
-  // sketch
+  stirSketch(p,z1,z2,s1,s2,s3,pl,lim);
+}
+function stirSketch(p,z1,z2,s1,s2,s3,pl,lim){
   const ink=css('--ink'),acc=css('--accent'),mut=css('--muted'),top=78,H=270,px=130,pw=50,Y=z=>top+z/p.L*H;let g='';
   g+=`<rect x="0" y="${top}" width="320" height="${H+12}" fill="${css('--soil')}" fill-opacity=".10"/><line x1="0" x2="320" y1="${top}" y2="${top}" stroke="${css('--soil')}" stroke-width="2"/><text x="6" y="${top-4}">terreno</text>`;
   if(head==='libre'){g+=`<rect x="${px+pw/2-9}" y="${top-34}" width="18" height="34" fill="${mut}" fill-opacity=".45" stroke="${ink}"/><rect x="${px+pw/2-16}" y="${top-4}" width="32" height="4" fill="${ink}"/><text x="${px+pw+6}" y="${top-20}">columna</text><text x="${px+pw+6}" y="${top-8}">sin cabezal</text>`;
@@ -730,14 +777,61 @@ function drawStirrups(p,sec,fc,fy,db,cov,dst,conf){
     g+=`<line x1="${px+pw+8}" x2="${px+pw+8}" y1="${Y(a)}" y2="${Y(b)}" stroke="${col}" stroke-width="2"/><text x="${px+pw+14}" y="${(Y(a)+Y(b))/2-4}" style="fill:${col};font-weight:500">${lab}</text><text x="${px+pw+14}" y="${(Y(a)+Y(b))/2+9}">${fmt(a)}–${fmt(b)} m · c/${fmt(sp*100,0)}</text>`};
   if(isFinite(z1)){zone(0,z1,s1,'crítica',css('--bad'));zone(z1,z2,s2,'adyacente',css('--warn'));zone(z2,p.L,s3,'resto',acc)}
   if(DES.zMu>0&&DES.zMu<=p.L){const yM=Y(DES.zMu);g+=`<line x1="${px-40}" x2="${px+pw}" y1="${yM}" y2="${yM}" stroke="${css('--bad')}" stroke-dasharray="4 3" stroke-width="1.5"/><circle cx="${px+pw/2}" cy="${yM}" r="6" fill="none" stroke="${css('--bad')}" stroke-width="2"/><text x="${px-44}" y="${yM-3}" text-anchor="end" style="fill:${css('--bad')};font-weight:500">M máx</text><text x="${px-44}" y="${yM+10}" text-anchor="end">z = ${fmt(DES.zMu)} m</text>`}
-  g+=`<text x="${px-8}" y="${Y(p.L)}" text-anchor="end">L = ${fmt(p.L)} m</text><text x="8" y="16" class="ttl">${pl?'Con rótula plástica':'Respuesta elástica'} · ${head==='libre'?'cabeza libre':'cabeza restringida'}</text>`;
+  g+=`<text x="${px-8}" y="${Y(p.L)}" text-anchor="end">L = ${fmt(p.L)} m</text><text x="8" y="16" class="ttl">${pl?'Con rótula':'Elástico'} · ${head==='libre'?'cabeza libre':'restringida'} · ${lim?'ductilidad limitada':'ductilidad completa'}</text>`;
   $('stsk').innerHTML=g;
+}
+
+function drawStirrupsRect(p,sec,fc,fy,db,cov,dst){
+  const b=sec.b,h=sec.h,Ag=sec.Ag,bc=b-2*cov-dst,hc=h-2*cov-dst,Ac=bc*hc,AgAc=Ag/Ac,AgAcU=Math.max(1.2,AgAc),Dmax=Math.max(b,h),bmin=Math.min(b,h);
+  const fyt=fy,m=fy/(0.85*fc),rtm=Math.min(sec.rho*m,0.4),Pu=Math.max(0,...combos.map(c=>c.N)),nPu=Pu/(fc*1000*Ag);
+  const pl=hinge==='si',lim=duct==='lim',nr=Math.max(1,num('nrest')),Asp=Math.PI*dst*dst/4,lgh=num('lgh'),lgb=num('lgb');
+  const k1=lim?1.00:1.30,k2=lim?0.0065:0.006,eqA=lim?'[7-11]':'[2.3-18]';
+  const Ash=(s,hpp)=>Math.max(0,(k1-rtm)*s*hpp/3.30*AgAcU*(fc/fyt)*Pu/(0.9*fc*1000*Ag)-k2*s*hpp);
+  const Ate=(s,K)=>nr*sec.Ab*(fy/fyt)*s/(K*db);
+  const alpha=nPu<=0.25?1:nPu<=0.5?2:nPu<=0.7?3:null,lp=alpha?alpha*Dmax:NaN,ladj=Math.max(3*Dmax,lp);
+  const s1=num('s1')/100,s2=num('s2')/100,s3=num('sst')/100;
+  const ext=head==='libre'&&isFinite(lp)&&DES.zMu>0,zc=ext?Math.max(lp,DES.zMu+lp/2):lp,z1=Math.min(zc,p.L),z2=Math.min(zc+ladj,p.L);
+  // factores por zona: [fAsh, eqAte, KAte, fAte, sMax, texto s, artículo]
+  let C,N;
+  if(lim){const Kc=pl?96:135;
+    C={fA:1,K:Kc,fT:1,eqT:pl?'[7-12]':'[7-13]',sM:Math.min(10*db,Math.max(bmin/4,0.15)),sT:'mín(10db; máx(bmin/4; 150 mm))',art:pl?'7.3.3.6.1.1(a)':'7.3.3.6.1.2(a), con remisión a 7.3.3.6.1.1(b)(i)'};
+    N={fA:1,K:135,fT:1,eqT:'[7-13]',sM:Math.min(10*db,Math.max(bmin/3,0.15)),sT:'mín(10db; máx(bmin/3; 150 mm))',art:'7.3.3.6.1.1(b)'}}
+  else{C={fA:pl?1:0.7,K:96,fT:1,eqT:'[2.3-19]',sM:Math.min(6*db,Math.max(bmin/4,0.1)),sT:'mín(6db; máx(bmin/4; 100 mm))',art:pl?'2.3.7.1.1(a)':'2.3.7.1.2(a)'};
+    N={fA:pl?0.7:0.5,K:96,fT:0.7,eqT:'[2.3-19]',sM:Math.min(10*db,Math.max(bmin/3,0.15)),sT:'mín(10db; máx(bmin/3; 150 mm))',art:pl?'2.3.7.1.1(b)':'2.3.7.1.2(b)'}}
+  const pct=f=>f===1?'':fmt(f*100,0)+' % de ';
+  const zoneRows=(Z,sp,tit)=>{const ah=Z.fA*Ash(sp,bc),ab=Z.fA*Ash(sp,hc),at=Z.fT*Ate(sp,Z.K),gh=ah>=at?pct(Z.fA)+eqA:pct(Z.fT)+Z.eqT;
+    return [[tit,''],
+     ['Ash requerida, dirección h (ramas ∥ h, h\'\' = '+fmt(bc*100,1)+' cm): '+pct(Z.fA)+eqA+' (art. '+Z.art+')',fmt(ah*1e4,2)+' cm²'],
+     ['Ash dispuesta dirección h = '+lgh+' ramas × Ø'+num('dst')+' c/ '+fmt(sp*100,0)+' cm',fmt(lgh*Asp*1e4,2)+' cm² '+pill(lgh*Asp>=ah-1e-12)],
+     ['Ash requerida, dirección b (ramas ∥ b, h\'\' = '+fmt(hc*100,1)+' cm): '+pct(Z.fA)+eqA,fmt(ab*1e4,2)+' cm²'],
+     ['Ash dispuesta dirección b = '+lgb+' ramas × Ø'+num('dst'),fmt(lgb*Asp*1e4,2)+' cm² '+pill(lgb*Asp>=ab-1e-12)],
+     ['Ate requerida por rama: '+pct(Z.fT)+Z.eqT+' = ΣAb·fy·s/('+Z.K+'·fyt·db), ΣAb = '+nr+'·Ab',fmt(at*1e4,3)+' cm² → <b>gobierna '+gh+'</b>'],
+     ['Área de una rama Ø'+num('dst'),fmt(Asp*1e4,3)+' cm² '+pill(Asp>=at-1e-12)],
+     ['s ≤ '+Z.sT+' = '+fmt(Z.sM*100,1)+' cm',fmt(sp*100,1)+' cm '+pill(sp<=Z.sM+1e-9)]]};
+  const rows=[['<b>Geometría del núcleo</b> (eje del estribo exterior)',''],['b\'\' × h\'\'',fmt(bc*100,1)+' × '+fmt(hc*100,1)+' cm'],
+    ['Ag/Ac'+(AgAc<1.2?' (se adopta 1,20)':''),fmt(AgAc,2)+(AgAc>=1.5?' <span class="pill warn">≥ 1,50: verificar núcleo, 2.3.7.3</span>':'')],
+    ['Pu máx / f\'c·Ag',fmt(fF(Pu))+' '+uF()+' → '+fmt(nPu,3)],['ρt·m (≤ 0,40)',fmt(rtm,3)],
+    [eqA+' Ash = ('+(lim?'1,00':'1,30')+'−ρt·m)·s·h\'\'/3,30 · Ag/Ac · f\'c/fyt · Pu/(φf\'cAg) − '+(lim?'0,0065':'0,006')+'·s·h\'\', φ = 0,90',lim?'ductilidad limitada, cap. 7':'ductilidad completa, cap. 2'],
+    ['lp = '+(alpha?alpha+'·dimensión mayor (2.3.5.1 y 6.6.1.2)':'—'),isFinite(lp)?fmt(lp)+' m':'<span class="pill bad">Pu > 0,70 f\'cAg: no permitido</span>'],
+    ...zoneRows(C,s1,'<b>Zona crítica</b>: 0 a '+fmt(z1)+' m'+(ext?` (cabeza + rótula esperada en el M máx a z = ${fmt(DES.zMu)} m: se extiende hasta z<sub>M</sub> + lp/2)`:' (cabeza, 6.6.1)')),
+    ...zoneRows(N,s2,'<b>Zona adyacente</b> (6.6.2.3(b)): '+fmt(z1)+' a '+fmt(z2)+' m, longitud máx(3·dim. mayor; lp) = '+fmt(ladj)+' m'),
+    ['<b>Resto del pilote</b> (6.6.2.3(c)): '+(z2<p.L?fmt(z2)+' a '+fmt(p.L)+' m':'no hay, las zonas anteriores cubren todo el largo'),'']];
+  const dU=h-cov-dst-db/2,sR=Math.min(dU,12*db,0.6);if(z2<p.L)rows.push(['s ≤ mín(d; 12db; 600 mm) = '+fmt(sR*100,1)+' cm',fmt(s3*100,1)+' cm '+pill(s3<=sR+1e-9)]);
+  if(lim){const nbb=num('nbb'),nbh=num('nbh'),sxb=2*sec.xb/Math.max(1,nbb-1),syh=2*sec.yh/Math.max(1,nbh-1),lb=Math.max(0.2,b/3),lh=Math.max(0.2,h/3);
+    rows.push(['Separación entre barras cara b ≤ máx(200 mm; b/3) = '+fmt(lb*100,1)+' cm (7.3.3.5(a))',fmt(sxb*100,1)+' cm '+pill(sxb<=lb+1e-9)],['Separación entre barras cara h ≤ máx(200 mm; h/3) = '+fmt(lh*100,1)+' cm',fmt(syh*100,1)+' cm '+pill(syh<=lh+1e-9)])}
+  const Asmax=18*Ag/fy;if(pl)rows.push(['<b>Armadura longitudinal máxima</b> (6.6.2.2 → 2.3.6(b)): As ≤ 18·Ag/fy = '+fmt(Asmax*1e4,1)+' cm²',fmt(sec.As*1e4,1)+' cm² '+pill(sec.As<=Asmax)]);
+  rows.push(['Cada barra longitudinal debe quedar restringida por la esquina de un estribo (ángulo < 135°) o por un estribo suplementario de una rama ('+(lim?'7.3.3.6.1.1(a)(iv) → ':'')+'2.3.7.1.1(a)(iv))','a verificar en el detalle']);
+  $('hingehint').innerHTML=pl?'Con rótula: zona crítica con la cuantía completa de '+eqA+' y '+C.eqT+'.':'Sin rótula: zona crítica con '+(lim?eqA+' y [7-13]':'70 % de [2.3-18] y [2.3-19]')+'.';
+  $('sttab').innerHTML='<tr><th>Verificación</th><th>Valor</th></tr>'+rows.map(r=>r[1]===''?`<tr><td colspan="2" style="background:var(--bg)">${r[0]}</td></tr>`:row(r)).join('');
+  stirSketch(p,z1,z2,s1,s2,s3,pl,lim);
 }
 // ---------- main ----------
 const CW=['Rigidez del pilote frente al suelo: define qué método aplica.','Servicio: cuánto se corre la cabeza con H (Winkler).','Momento para armar la sección: el mayor entre Winkler (elástico) y el reparto plástico de Broms, ambos con Hu.','Falla del suelo o del pilote por carga lateral (Broms).','Dos controles por separado: que el suelo no falle (Broms) y que la cabeza no se corra más que el admisible. Gobierna el mayor %; menos de 100 % cumple.','Longitud enterrada necesaria por equilibrio (Blum).'];
 function row(c){return '<tr>'+c.map((x,i)=>i?`<td class="n">${x}</td>`:`<td>${x}</td>`).join('')+'</tr>'}
 function pill(ok,t1='Cumple',t2='No cumple'){return `<span class="pill ${ok?'ok':'bad'}">${ok?t1:t2}</span>`}
 function calc(){
+  document.querySelectorAll('.rectOnly').forEach(e=>e.hidden=shape!=='rect');document.querySelectorAll('.circOnly').forEach(e=>e.hidden=shape==='rect');
+  $('Dlab').textContent=shape==='rect'?'Ancho b (cara contra el suelo, ⊥ a H)':'Diámetro D';$('Iulab').textContent=shape==='rect'?'Ip (vacío = b·h³/12)':'Ip (vacío = πD⁴/64)';
   document.querySelectorAll('.soilA').forEach(e=>e.hidden=soil!=='arena');document.querySelectorAll('.soilC').forEach(e=>e.hidden=soil!=='arcilla');document.querySelectorAll('.soilL').forEach(e=>e.hidden=soil!=='capas');document.querySelectorAll('.soilG').forEach(e=>e.hidden=soil==='capas');
   const tf=U==='t'?' (t/m³ ≈ kN/m³ ÷ 9,81)':'';
   $('nh-hint').textContent='Tabla 11.15, nh en kN/m³: arena seca o húmeda suelta 1800–2200, media 5500–7000, densa 15000–18000. Sumergida: 1000–1400 / 3500–4500 / 9000–12000.'+tf;
@@ -745,10 +839,10 @@ function calc(){
   const p=inp();if(!Object.values(p).every(v=>isFinite(v))||p.L<=0||p.D<=0||p.EI<=0)return;
   if(soil==='capas'){p.S=soilModel(p.D,p.L,p.EI,p.fb,p.etap);$('layhint').innerHTML=`Equivalentes (solo para clasificar y para la fig. 11.33 de Broms): γ = ${fmt(fF(p.gam))} ${uF()}/m³, φ = ${fmt(p.phi,1)}°, nh = ${fmt(fF(p.nh),0)} ${uF()}/m³. Winkler, Broms, Blum y Mu se calculan capa por capa.`}
   if($('myauto').checked){const fcv=num('fc'),fyv=num('fy'),nbv=Math.max(3,Math.round(num('nb'))),dbv=num('db')/1000,cv=num('cov')/100,dsv=num('dst')/1000;
-    if([fcv,fyv,dbv,cv,dsv].every(isFinite)){const sc0=rcSection(p.D,fcv*1000,fyv*1000,nbv,dbv,cv,dsv,$('conf').value,'cap');
+    if([fcv,fyv,dbv,cv,dsv].every(isFinite)){const sc0=makeSec(p,fcv,fyv,dbv,cv,dsv,'cap');
       const Ns=combos.length?combos.map(c=>c.N):[0],cand=Ns.map(N=>({N,M:MnAt(sc0,N)})).filter(x=>x.M!=null&&x.M>0);
       if(cand.length){const g=cand.reduce((a,b)=>b.M<a.M?b:a);p.My=g.M;$('My').value=+fF(g.M).toPrecision(4);
-        $('myhint').textContent=`My = Mn de ${nbv}Ø${num('db')} con Nu = ${fmt(fF(g.N))} ${uF()} (la combinación con menor Mn). Se cambia la armadura en la pestaña Sección H°A°.`}}}
+        $('myhint').textContent=`My = Mn de ${sc0.bars.length}Ø${num('db')} con Nu = ${fmt(fF(g.N))} ${uF()} (la combinación con menor Mn). Se cambia la armadura en la pestaña Sección H°A°.`}}}
   $('My').disabled=$('myauto').checked;if(!$('myauto').checked)$('myhint').textContent='My: momento resistente de la sección, cargado a mano. Lo usa Broms para el mecanismo de pilote largo.';
   const hasVu=loadMode==='ult';
   $('blhint').innerHTML=`n = 3 para pilote aislado; n = a/D si la separación a &lt; 3D; n = 1 para pantalla continua. ηp recomendado con ${hasVu?'carga última de sismo: <b>1,0 a 1,3</b>':'carga de servicio: <b>1,5</b> (2,0 si la carga es permanente)'}. Detalle en la pestaña Blum.`;
@@ -866,9 +960,9 @@ async function buildMemoria(){
   const combRows=rc.res.map(c=>[c.n,fmt(fF(c.N)),fmt(fF(c.Mu)),c.cap==null?'fuera de rango':fmt(fF(c.cap)),c.cap==null?'—':fmt(c.ratio*100,0)+' %',ok(c.ratio<=1)]);
   const allOK=rc.res.every(c=>c.ratio<=1);
   let h=`<h1>Memoria de cálculo</h1><p class="sub">${obra} · Pilote con carga lateral · ${hoy}</p>
-<h2>1. Objeto</h2><p>Verificar el pilote de Ø${fmt(p.D*100,0)} cm y ${fmt(p.L)} m de longitud empotrada frente a la carga horizontal transmitida en su cabeza: desplazamiento en servicio, resistencia lateral del suelo, empotramiento necesario y armado de la sección de hormigón armado. Referencias: B. M. Das, <i>Fundamentos de Ingeniería de Cimentaciones</i>, 7ª ed., §11.16; CIRSOC 201.</p>
+<h2>1. Objeto</h2><p>Verificar el pilote de ${shape==='rect'?fmt(p.D*100,0)+' × '+fmt(p.hs*100,0)+' cm':'Ø'+fmt(p.D*100,0)+' cm'} y ${fmt(p.L)} m de longitud empotrada frente a la carga horizontal transmitida en su cabeza: desplazamiento en servicio, resistencia lateral del suelo, empotramiento necesario y armado de la sección de hormigón armado. Referencias: B. M. Das, <i>Fundamentos de Ingeniería de Cimentaciones</i>, 7ª ed., §11.16; CIRSOC 201.</p>
 <h2>2. Datos</h2>`+tb([
- ['Suelo',soilTxt],['Diámetro D',fmt(p.D)+' m'],['Longitud empotrada L',fmt(p.L)+' m'],['Ep',fmt(p.Ec/1000,0)+' MPa'],['Ip',fmt(p.Ig,5)+' m⁴ (factor de rigidez '+fmt(num('crk'))+')'],
+ ['Suelo',soilTxt],[shape==='rect'?'Sección b × h':'Diámetro D',shape==='rect'?fmt(p.D)+' × '+fmt(p.hs)+' m':fmt(p.D)+' m'],['Longitud empotrada L',fmt(p.L)+' m'],['Ep',fmt(p.Ec/1000,0)+' MPa'],['Ip',fmt(p.Ig,5)+' m⁴ (factor de rigidez '+fmt(num('crk'))+')'],
  ['Ep·Ip',fmt(fF(p.EI),0)+' '+uF()+'·m²'],['Condición de cabeza',head==='libre'?'Libre':'Restringida (giro impedido)'],['Carga lateral para desplazamiento y Broms',fmt(fF(p.Q))+' '+uF()],
  ['Altura de aplicación e',fmt(p.e)+' m'],['Carga lateral última Hu (armado)',`${fmt(fF(p.gf*p.Q))} ${uF()}`+(L.hasVu?' (dato, sismo)':` (γ = ${fmt(p.gf)})`)],
  ['Desplazamiento admisible',fmt(p.xadm*1000,0)+' mm'],['FS sobre Qu (Broms)',fmt(p.FS)],['Momento resistente My (Broms)',fmt(fF(p.My))+' '+uM()]],['Dato','Valor'])+`
@@ -881,10 +975,10 @@ async function buildMemoria(){
 <p>Desplazamiento de la cabeza según la fig. 11.33:</p>${cleanTable('bdef')}
 <p>Carga admisible Qadm = mín(Qu/FS; Q por desplazamiento) = ${fmt(fF(L.Qadm),1)} ${uF()} frente a Qg = ${fmt(fF(p.Q),1)} ${uF()} → ${ok(p.Q<=L.Qadm)}</p>
 <h2>6. Empotramiento necesario (Blum)</h2><pre>${$('bleq').textContent}</pre>${cleanTable('bltab')}<table class="img"><tr>${gBl.map(i=>`<td>${i}</td>`).join('')}</tr></table>
-<h2>7. Sección de hormigón armado</h2><p>Sección circular Ø${fmt(p.D*100,0)} cm con ${rc.nb} Ø${rc.db} mm, recubrimiento ${fmt(rc.cov*100,1)} cm, ${rc.conf==='z'?'zuncho':'estribos'} Ø${rc.dst} mm; f'c = ${fmt(rc.fc,0)} MPa, fy = ${fmt(rc.fy,0)} MPa. Diagrama de interacción por compatibilidad de deformaciones (εcu = 0,003, bloque rectangular 0,85f'c con β1), con ${rc.phiTxt}.</p>
+<h2>7. Sección de hormigón armado</h2><p>Sección ${rc.sec.rect?'rectangular '+fmt(rc.sec.b*100,0)+' × '+fmt(rc.sec.h*100,0)+' cm':'circular Ø'+fmt(p.D*100,0)+' cm'} con ${rc.nb} Ø${rc.db} mm, recubrimiento ${fmt(rc.cov*100,1)} cm, ${rc.conf==='z'?'zuncho':'estribos'} Ø${rc.dst} mm; f'c = ${fmt(rc.fc,0)} MPa, fy = ${fmt(rc.fy,0)} MPa. Diagrama de interacción por compatibilidad de deformaciones (εcu = 0,003, bloque rectangular 0,85f'c con β1), con ${rc.phiTxt}.</p>
 <table class="img"><tr><td>${gS[0]||''}</td><td>${cleanTable('rctab')}</td></tr></table>
 <p>Solicitaciones mayoradas:</p>${tb(combRows,['Combinación','Nu ('+uF()+')','Mu ('+uM()+')','φMn ('+uM()+')','Uso','Verificación'])}<p>${gD[0]||''}</p>
-<p>Armadura transversal (IC 103-II 6.6.1 y 6.6.2), pilote ${hinge==='si'?'con':'sin'} rótula plástica:</p>${cleanTable('sttab')}<p>Corte:</p>${cleanTable('rcv')}
+<p>Armadura transversal (IC 103-II 6.6.1 y 6.6.2), pilote ${hinge==='si'?'con':'sin'} rótula plástica, ${duct==='lim'?'ductilidad limitada (capítulo 7, R ≤ 3,5)':'ductilidad completa (capítulo 2)'}:</p>${cleanTable('sttab')}<p>Corte:</p>${cleanTable('rcv')}
 <h2>8. Conclusiones</h2><ul>
 <li>Clasificación: ${L.cls} (L/${L.ch} = ${fmt(L.rel)}).</li>
 <li>Desplazamiento en servicio (Winkler): ${fmt(L.x0*1000)} mm → ${ok(Math.abs(L.x0)<=p.xadm)}</li>
