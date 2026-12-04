@@ -3106,9 +3106,14 @@ const X2 = (() => {
     SH: [H('Cargas mayoradas (LRFD)'), F('Vu', 'V<sub>u</sub> reacción de la viga', 'kN', 150, { ld: 1 }), F('Nu', 'N<sub>u</sub> axial de la viga', 'kN · 0 si no hay', 0, { ld: 1 }),
       H('Viga que apoya'), F('bprof', 'Perfil', '', 'W 410 x 53,0', { opt: optP }), F('bmat', 'Acero', '', 'F24', { opt: optS }),
       F('cope', 'Destijere superior: alto', 'mm · 0 = sin destijere', 0, { only: ['VC'] }), F('copeL', 'Destijere: largo', 'mm', 100, { only: ['VC'] }),
+      H('Tipo de unión viga a viga'), F('vcon', 'Chapa a la viga que apoya', '', 'b', { opt: () => [['b', 'Abulonada'], ['s', 'Soldada en todo el perímetro de contacto']], only: ['VC'] }),
+      F('pfl', 'Chapa a la viga principal', '', 0, { opt: () => [[0, 'Soldada sólo al alma'], [1, 'Soldada al alma y a las dos alas (sale por fuera de las alas)']], only: ['VC'] }),
+      F('gap', 'Luz entre el extremo de la viga y el apoyo', 'mm · si la chapa va a las alas, se mide desde el borde de las alas', 12, { only: ['VC'] }),
+      F('lados', 'Vigas que llegan', '', 1, { opt: () => [[1, 'De un solo lado (placa rigidizadora del otro lado)'], [2, 'De los dos lados (una chapa de cada lado)']], only: ['VC'] }),
       H('Elemento de apoyo'), F('sprof', 'Perfil del apoyo', 'viga principal o columna', 'W 530 x 82,0', { opt: optP }), F('smat', 'Acero', '', 'F24', { opt: optS }), F('sface', 'La chapa se suelda', '', 'w', { opt: () => [['w', 'al alma'], ['f', 'al ala (columna)']] }),
-      H('Chapa simple'), F('tp', 'Espesor', '', 9.53, { opt: optT }), F('pmat', 'Acero', '', 'F24', { opt: optS }), F('n', 'Bulones en una fila vertical', '', 4, { opt: () => optN(2, 12) }), F('s', 'Separación entre bulones', 'mm', 75), F('lev', 'Borde vertical', 'mm, arriba y abajo', 35), F('leh', 'Borde horizontal', 'mm, en la chapa y en el alma', 40), F('a', 'Distancia soldadura – bulones', 'mm', 75),
-      ...fBolt, H('Soldadura chapa – apoyo'), F('w', 'Cateto (los dos lados)', '', 6, { opt: optW }), F('fexx', 'Electrodo', '', 'E70', { opt: optE })],
+      H('Chapa simple'), F('tp', 'Espesor', '', 9.53, { opt: optT }), F('pmat', 'Acero', '', 'F24', { opt: optS }), F('n', 'Bulones en una fila vertical', '', 4, { opt: () => optN(2, 12) }), F('s', 'Separación entre bulones', 'mm', 75), F('lev', 'Borde vertical', 'mm, arriba y abajo', 35), F('leh', 'Borde horizontal', 'mm, en la chapa y en el alma', 40), F('a', 'Distancia soldadura – bulones', 'mm · si la chapa va a las alas, desde el borde de las alas', 75),
+      ...fBolt, H('Soldadura chapa – apoyo'), F('w', 'Cateto (los dos lados)', '', 6, { opt: optW }), F('fexx', 'Electrodo', '', 'E70', { opt: optE }),
+      F('wb', 'Cateto chapa – alma de la viga', 'sólo en la unión soldada', 5, { opt: optW, only: ['VC'] })],
     CJ: [H('Cargas mayoradas en el empalme'), F('Mu', 'M<sub>u</sub>', 'kN·m', 120, { ld: 1 }), F('Vu', 'V<sub>u</sub>', 'kN', 80, { ld: 1 }), F('Nu', 'N<sub>u</sub>', 'kN · (+) tracción', 0, { ld: 1 }),
       H('Perfil'), F('bprof', 'Perfil', '', 'W 410 x 53,0', { opt: optP }), F('bmat', 'Acero', '', 'F24', { opt: optS }),
       H('Cubrejuntas de ala (una por ala)'), F('bfp', 'Ancho', 'mm', 170), F('tfp', 'Espesor', '', 12.7, { opt: optT }), F('nf', 'Filas de bulones por lado', '2 bulones por fila', 3, { opt: () => optN(1, 10) }), F('sf', 'Separación entre filas', 'mm', 75), F('ef', 'Borde en el sentido de la fuerza', 'mm', 40), F('gf', 'Gramil', 'mm', 100),
@@ -3163,15 +3168,21 @@ const X2 = (() => {
   function calcSH(v, k) {
     const { R, S, eq, note, ref, chk, rule } = mk(), b = prof(v.bprof), sp = prof(v.sprof), bm = STEEL[v.bmat], pm = STEEL[v.pmat], sm = STEEL[v.smat], B = boltP(v);
     const V = M.abs(v.Vu) * 1e3, N = M.abs(v.Nu) * 1e3, n = +v.n, s = +v.s, lev = +v.lev, leh = +v.leh, a = +v.a, tp = +v.tp, w = +v.w, L = (n - 1) * s + 2 * lev, cope = k === 'VC' ? +v.cope : 0, ho = b.d - cope;
-    S('Geometría de la chapa', 'largo, bordes y separaciones'); ref('AISC 360-22 J3.4, J3.5 (Tabla J3.4M) · Manual AISC Parte 10, chapa simple (configuración convencional)');
+    const VCx = k === 'VC', weld = VCx && v.vcon === 's', pfl = VCx && +v.pfl === 1, lados = VCx && +v.lados === 2 ? 2 : 1, gap = VCx && v.gap != null && v.gap !== '' ? +v.gap : 12, xs = pfl ? (sp.bf - sp.tw) / 2 : 0, lehb = pfl ? a - gap : leh;
+    S('Geometría de la chapa', weld ? 'largo, superposición con el alma y luz' : 'largo, bordes y separaciones'); ref(weld ? 'AISC 360-22 J2 · Manual AISC Parte 8 (grupos de soldadura) y Parte 10' : 'AISC 360-22 J3.4, J3.5 (Tabla J3.4M) · Manual AISC Parte 10, chapa simple (configuración convencional)');
     eq('L', '(n − 1)·s + 2·l<sub>ev</sub>', `(${n} − 1)·${n0(s)} + 2·${n0(lev)}`, `${n0(L)} mm`);
-    rule('Separación entre bulones', s >= 2.667 * B.db - 0.01, `s = ${n0(s)} mm ≥ 2⅔·d = ${n1(2.667 * B.db)} mm (J3.4)`);
-    rule('Distancia al borde', M.min(lev, leh) >= edgeMin(B.db) - 0.01, `mín(l<sub>ev</sub>, l<sub>eh</sub>) = ${n0(M.min(lev, leh))} mm ≥ ${n0(edgeMin(B.db))} mm (Tabla J3.4M)`);
+    if (pfl) { note(`La chapa entra entre las alas de la viga principal y va soldada al alma y a las dos alas: ahí es un rigidizador y no flexa. Sale por fuera de las alas, que es donde trabaja. Las distancias a y la luz se miden desde el borde de las alas, a (b<sub>f</sub> − t<sub>w</sub>)/2 = ${n1(xs)} mm de la cara del alma.`);
+      eq('l<sub>eh,viga</sub>', 'a − luz: del extremo de la viga al bulón', `${n0(a)} − ${n0(gap)}`, `${n0(lehb)} mm`);
+      rule('La viga no toca las alas de la principal', gap >= 6 - 0.01 && cope === 0, `luz = ${n0(gap)} mm ≥ 6 mm entre el extremo de la viga y el borde de las alas: la viga entra sin destijere`); }
+    if (!weld) { rule('Separación entre bulones', s >= 2.667 * B.db - 0.01, `s = ${n0(s)} mm ≥ 2⅔·d = ${n1(2.667 * B.db)} mm (J3.4)`);
+      rule('Distancia al borde', M.min(lev, leh, lehb) >= edgeMin(B.db) - 0.01, `mín(l<sub>ev</sub>, l<sub>eh</sub>${pfl ? ', l<sub>eh,viga</sub>' : ''}) = ${n0(M.min(lev, leh, lehb))} mm ≥ ${n0(edgeMin(B.db))} mm (Tabla J3.4M)`); }
     const T = b.d - 2 * b.k; rule('Altura de la chapa', L >= T / 2 - 0.01 && L <= ho - b.k - (cope ? 0 : b.k) + 0.01, `T/2 = ${n0(T / 2)} mm ≤ L = ${n0(L)} mm ≤ altura libre del alma ${n0(ho - b.k - (cope ? 0 : b.k))} mm (estabilidad de la viga y lugar)`);
-    if (a > 89) R.warns.push('La distancia soldadura – bulones supera 89 mm (3½"): ya no es la configuración convencional del Manual AISC; la chapa debería verificarse como «extendida» (pandeo de la chapa).');
-    { const tl = B.db / 2 + (n <= 5 ? 1.6 : -1.6); if (M.min(tp, b.tw) > tl) R.warns.push(`Para que la unión gire como articulación, la chapa o el alma deberían tener espesor ≤ d/2 ${n <= 5 ? '+' : '−'} 1,6 mm = ${n1(tl)} mm (Manual AISC Tabla 10-9, ${n <= 5 ? '2 a 5' : '6 a 12'} bulones, agujeros estándar).`); }
+    if (!weld && a > 89) R.warns.push('La distancia soldadura – bulones supera 89 mm (3½"): ya no es la configuración convencional del Manual AISC; la chapa debería verificarse como «extendida» (pandeo de la chapa).');
+    if (!weld) { const tl = B.db / 2 + (n <= 5 ? 1.6 : -1.6); if (M.min(tp, b.tw) > tl) R.warns.push(`Para que la unión gire como articulación, la chapa o el alma deberían tener espesor ≤ d/2 ${n <= 5 ? '+' : '−'} 1,6 mm = ${n1(tl)} mm (Manual AISC Tabla 10-9, ${n <= 5 ? '2 a 5' : '6 a 12'} bulones, agujeros estándar).`); }
+    const bw = a + leh - gap, e = weld ? gap + bw / 2 : n <= 5 ? a / 2 : a, Mo = V * e;
+    if (!weld) {
     S('Grupo de bulones', 'excentricidad, corte, aplastamiento y desgarramiento'); ref('Manual AISC Parte 10, Tabla 10-9 (excentricidad) y Parte 7 (grupo de bulones) · AISC 360-22 J3.7 (nota: resistencia efectiva de cada bulón) y J3.11');
-    const e = n <= 5 ? a / 2 : a, Mo = V * e, Ip = (() => { let t = 0; for (let i = 0; i < n; i++) t += M.pow((i - (n - 1) / 2) * s, 2); return t; })(), ym = (n - 1) / 2 * s, rvv = V / n, rh = N / n + (Ip > 0 ? Mo * ym / Ip : 0), Rb = M.hypot(rvv, rh), psi = Rb / (M.hypot(V, N) / n || 1);
+    const Ip = (() => { let t = 0; for (let i = 0; i < n; i++) t += M.pow((i - (n - 1) / 2) * s, 2); return t; })(), ym = (n - 1) / 2 * s, rvv = V / n, rh = N / n + (Ip > 0 ? Mo * ym / Ip : 0), Rb = M.hypot(rvv, rh), psi = Rb / (M.hypot(V, N) / n || 1);
     eq('e', n <= 5 ? 'a/2 (Tabla 10-9: 2 a 5 bulones, agujeros estándar)' : 'a (Tabla 10-9: 6 a 12 bulones, agujeros estándar)', '', `${n1(e)} mm`);
     eq('r<sub>u</sub>', '√[(V/n)² + (N/n + V·e·y<sub>máx</sub>/Σy²)²] (método elástico)', `√[${kN(rvv)}² + ${kN(rh)}²]`, `${kN(Rb)} kN en el bulón más cargado`);
     eq('C/n', '(V/n) / r<sub>u</sub>: cuánto baja la capacidad del grupo por la excentricidad', '', n3(1 / psi));
@@ -3179,21 +3190,49 @@ const X2 = (() => {
     note('<table class="rt"><thead><tr><th>Bulón</th><th>corte φr<sub>nv</sub> [kN]</th><th>chapa: aplast./desgarr. [kN]</th><th>alma: aplast./desgarr. [kN]</th><th>resistencia efectiva [kN]</th></tr></thead><tbody>' + ri.map((q, i) => `<tr><td>${i + 1}${i === n - 1 ? ' (borde inferior)' : i === 0 && cope ? ' (junto al destijere)' : ''}</td><td>${kN(B.rv)}</td><td>${kN(q.rp)}</td><td>${kN(q.rw)}</td><td><b>${kN(q.r)}</b></td></tr>`).join('') + '</tbody></table>');
     chk('Bulones: corte del más cargado', Rb, B.rv, 'φr<sub>nv</sub>', `0,75 · F<sub>nv</sub> · A<sub>b</sub> = 0,75 · ${n0(B.Fnv)} · ${n0(B.Ab)}`);
     chk('Grupo de bulones: resistencia efectiva con excentricidad', M.hypot(V, N), ri.reduce((t, q) => t + q.r, 0) / psi, 'φR<sub>n</sub>', '(C/n) · Σ mín(corte ; aplastamiento y desgarramiento de la chapa ; ídem del alma) de cada bulón');
-    const lc = M.min(leh - B.dh / 2, 1e9); if (N > 0) chk('Desgarramiento horizontal por el axial', N / n, M.min(bear(tp, pm.fu, lc, B.db), bear(b.tw, bm.fu, lc, B.db)), 'φr<sub>n</sub>', `l<sub>c</sub> = l<sub>eh</sub> − d<sub>h</sub>/2 = ${n1(lc)} mm`);
-    S('Chapa', 'corte, bloque de corte y flexión'); ref('AISC 360-22 J4.2, J4.3 y J4.5 · Manual AISC Parte 10');
-    const Agv = L * tp, Anv = (L - n * B.dn) * tp, Vy = 1.0 * 0.6 * pm.fy * Agv, Vr = 0.75 * 0.6 * pm.fu * Anv;
+    const lc = M.min(M.min(leh, lehb) - B.dh / 2, 1e9); if (N > 0) chk('Desgarramiento horizontal por el axial', N / n, M.min(bear(tp, pm.fu, leh - B.dh / 2, B.db), bear(b.tw, bm.fu, lehb - B.dh / 2, B.db)), 'φr<sub>n</sub>', `l<sub>c</sub> = l<sub>eh</sub> − d<sub>h</sub>/2 = ${n1(lc)} mm`);
+    } else {
+    S('Soldadura chapa – alma de la viga', 'filete en todo el perímetro de contacto (reemplaza a los bulones)'); ref('AISC 360-22 J2.2b, J2.4 (Tabla J2.4), J4.2 · Manual AISC Parte 8 (grupo de soldadura, método elástico)');
+    const wb = +v.wb, hw = L, Lw = 2 * (bw + hw), Jw = M.pow(bw + hw, 3) / 6, fv = V / Lw + Mo * (bw / 2) / Jw, fh = N / Lw + Mo * (hw / 2) / Jw, fr = M.hypot(fv, fh);
+    note('El cordón rodea la zona donde la chapa y el alma de la viga se superponen: borde libre de la chapa, sus dos bordes horizontales y el extremo del alma de la viga sobre la chapa. Es un rectángulo b × h.');
+    eq('b', 'a + l<sub>eh</sub> − luz (superposición chapa – alma)', `${n0(a)} + ${n0(leh)} − ${n0(gap)}`, `${n0(bw)} mm`);
+    eq('h', 'alto de la chapa L', '', `${n0(hw)} mm`);
+    eq('L<sub>w</sub>', '2·(b + h)', `2·(${n0(bw)} + ${n0(hw)})`, `${n0(Lw)} mm`);
+    eq('e', 'luz + b/2: del apoyo al baricentro del cordón', `${n0(gap)} + ${n0(bw)}/2`, `${n1(e)} mm`);
+    eq('J', '(b + h)³/6, momento polar por mm de garganta', '', `${n0(Jw / 1e3)}·10³ mm³`);
+    eq('f<sub>v</sub>', 'V/L<sub>w</sub> + V·e·(b/2)/J', `${n0(V / Lw)} + ${n0(Mo * bw / 2 / Jw)}`, `${n0(fv)} N/mm`);
+    eq('f<sub>h</sub>', 'N/L<sub>w</sub> + V·e·(h/2)/J', `${n0(N / Lw)} + ${n0(Mo * hw / 2 / Jw)}`, `${n0(fh)} N/mm`);
+    eq('f', '√(f<sub>v</sub>² + f<sub>h</sub>²) en la esquina más cargada', '', `${n0(fr)} N/mm`);
+    const tthin = M.min(b.tw, tp), wmin = tthin <= 6 ? 3 : tthin <= 13 ? 5 : tthin <= 19 ? 6 : 8;
+    rule('Soldadura: cateto mínimo', wb >= wmin - 0.01, `w = ${n0(wb)} mm ≥ ${wmin} mm (Tabla J2.4, parte más delgada ${n1(tthin)} mm)`);
+    rule('Soldadura: cateto máximo en el extremo del alma', wb <= b.tw + 0.01, `w = ${n0(wb)} mm ≤ t<sub>w</sub> = ${n1(b.tw)} mm con el cordón del extremo del alma a garganta completa (J2.2b, indicarlo en el plano); sin esa indicación el máximo es t<sub>w</sub> − 2 = ${n1(b.tw - 2)} mm`);
+    chk('Soldadura chapa – alma de la viga', fr, weld1(wb, v.fexx, 0), 'φr<sub>n</sub>', `0,75 · 0,6·F<sub>EXX</sub> · 0,707·w = 0,75 · 0,6 · ${FEXX[v.fexx]} · 0,707 · ${n0(wb)} (por mm, sin el aumento por ángulo)`, 'Nmm');
+    chk('Alma de la viga junto al cordón', fr, M.min(0.75 * 0.6 * bm.fu, 1.0 * 0.6 * bm.fy) * b.tw, 'φr<sub>n</sub>', `mín(0,75·0,6·F<sub>u</sub> ; 1,00·0,6·F<sub>y</sub>) · t<sub>w</sub>: metal base por mm (J4.2)`, 'Nmm');
+    note('Método elástico (Manual AISC Parte 8): conservador frente al del centro instantáneo. La unión soldada no gira como la abulonada; en el modelo global se sigue tomando como articulada porque la chapa que sale fuera de las alas es corta y flexible frente a la viga.');
+    }
+    S('Chapa', weld ? 'corte y flexión (sin agujeros)' : 'corte, bloque de corte y flexión'); ref('AISC 360-22 J4.2, J4.3 y J4.5 · Manual AISC Parte 10');
+    if (pfl) note('Sección que se verifica: la del borde de las alas de la viga principal, con el alto L de la parte que sale.');
+    const Agv = L * tp, Anv = weld ? Agv : (L - n * B.dn) * tp, Vy = 1.0 * 0.6 * pm.fy * Agv, Vr = 0.75 * 0.6 * pm.fu * Anv;
     chk('Chapa: fluencia por corte', V, Vy, 'φV<sub>n</sub> fluencia', `1,00 · 0,6 · F<sub>y</sub> · L · t<sub>p</sub>`);
-    chk('Chapa: rotura por corte', V, Vr, 'φV<sub>n</sub> rotura', `0,75 · 0,6 · F<sub>u</sub> · (L − n·d′) · t<sub>p</sub>, d′ = ${n1(B.dn)} mm`);
-    chk('Chapa: bloque de corte', V, blk((L - lev) * tp, ((L - lev) - (n - 0.5) * B.dn) * tp, (leh - 0.5 * B.dn) * tp, pm.fy, pm.fu), 'φR<sub>n</sub> bloque', '0,75 · [mín(0,6·F<sub>u</sub>·A<sub>nv</sub> ; 0,6·F<sub>y</sub>·A<sub>gv</sub>) + F<sub>u</sub>·A<sub>nt</sub>]');
+    chk('Chapa: rotura por corte', V, Vr, 'φV<sub>n</sub> rotura', weld ? '0,75 · 0,6 · F<sub>u</sub> · L · t<sub>p</sub> (sin agujeros)' : `0,75 · 0,6 · F<sub>u</sub> · (L − n·d′) · t<sub>p</sub>, d′ = ${n1(B.dn)} mm`);
+    if (!weld) chk('Chapa: bloque de corte', V, blk((L - lev) * tp, ((L - lev) - (n - 0.5) * B.dn) * tp, (leh - 0.5 * B.dn) * tp, pm.fy, pm.fu), 'φR<sub>n</sub> bloque', '0,75 · [mín(0,6·F<sub>u</sub>·A<sub>nv</sub> ; 0,6·F<sub>y</sub>·A<sub>gv</sub>) + F<sub>u</sub>·A<sub>nt</sub>]');
     const My = 0.9 * pm.fy * tp * L * L / 4, Zn = tp / 4 * (L * L - s * s * n * (n * n - 1) * B.dn / L), Mr = 0.75 * pm.fu * Zn;
     chk('Chapa: flexión (fluencia)', Mo, My, 'φM<sub>n</sub>', `0,90 · F<sub>y</sub> · t<sub>p</sub>·L²/4, con M = V·e = ${kNm(Mo)} kN·m`, 'kNm');
-    chk('Chapa: flexión (rotura en la sección neta)', Mo, Mr, 'φM<sub>n</sub> neta', '0,75 · F<sub>u</sub> · Z<sub>neto</sub>', 'kNm');
+    if (!weld) chk('Chapa: flexión (rotura en la sección neta)', Mo, Mr, 'φM<sub>n</sub> neta', '0,75 · F<sub>u</sub> · Z<sub>neto</sub>', 'kNm');
     { const u = M.pow(V / Vy, 2) + M.pow(Mo / My, 2); eq('interacción', '(V<sub>u</sub>/φV<sub>n</sub>)² + (M<sub>u</sub>/φM<sub>n</sub>)² ≤ 1', `${n2(M.pow(V / Vy, 2))} + ${n2(M.pow(Mo / My, 2))}`, `${n2(u)}`, u <= 1.0001); R.checks.push({ n: 'Chapa: corte + flexión', u, d: n2(u) + ' ≤ 1' }); }
-    S('Soldadura chapa – apoyo', 'dos filetes a todo el largo'); ref('AISC 360-22 J2.4 · Manual AISC Parte 10 (cateto ≥ 5/8 del espesor de la chapa)');
-    rule('Soldadura: cateto mínimo 5/8·t', w >= 0.625 * tp - 0.01, `w = ${n0(w)} mm ≥ 5/8 · t<sub>p</sub> = ${n1(0.625 * tp)} mm: el cordón desarrolla la chapa y admite el giro`);
-    { const th = M.atan2(N, V); chk('Soldadura chapa – apoyo', M.hypot(V, N), 2 * weld1(w, v.fexx, th) * L, 'φR<sub>n</sub>', `2 · 0,75 · 0,6·F<sub>EXX</sub> · 0,707·w · L · (1 + 0,5·sen<sup>1,5</sup>θ)`); }
-    const ts = v.sface === 'f' ? sp.tf : sp.tw, tmin = 0.6 * FEXX[v.fexx] * 0.7071 * w / (0.6 * sm.fu);
-    chk(`Apoyo: espesor del ${v.sface === 'f' ? 'ala' : 'alma'} frente a la soldadura`, tmin, ts, 't', `t<sub>mín</sub> = 0,6·F<sub>EXX</sub>·0,707·w / (0,6·F<sub>u</sub>): rotura del metal base junto a cada filete (J4.2)`, 'mm');
+    S('Soldadura chapa – apoyo', pfl ? 'al alma y a las dos alas de la viga principal' : 'dos filetes a todo el largo'); ref('AISC 360-22 J2.4 y J4.2 · Manual AISC Parte 10 (el cordón tiene que desarrollar la chapa)');
+    if (pfl) { const cl = 20, Lwe = sp.d - 2 * sp.tf - 2 * cl, Lfl = M.max(xs - cl, 0), Lws = Lwe + 2 * Lfl, Rw = 2 * weld1(w, v.fexx, 0) * Lws, Vpl = 0.6 * pm.fy * L * tp;
+      eq('L<sub>w</sub>', 'alma (d − 2·t<sub>f</sub> − 2·20) + 2 alas ((b<sub>f</sub> − t<sub>w</sub>)/2 − 20), por cada cara de la chapa; 20 mm de recorte en los rincones', `${n0(Lwe)} + 2·${n0(Lfl)}`, `${n0(Lws)} mm`);
+      rule('Soldadura: desarrolla la chapa', Rw >= Vpl - 1, `2 · 0,75·0,6·F<sub>EXX</sub>·0,707·w · L<sub>w</sub> = ${kN(Rw)} kN ≥ 0,6·F<sub>y</sub>·L·t<sub>p</sub> = ${kN(Vpl)} kN: la chapa fluye antes que el cordón`);
+      chk('Soldadura chapa – alma del apoyo (corte)', M.hypot(V, N), 2 * weld1(w, v.fexx, 0) * Lwe, 'φR<sub>n</sub>', `2 · 0,75 · 0,6·F<sub>EXX</sub> · 0,707·w · ${n0(Lwe)} mm (sólo los filetes del alma)`);
+      const Ms = V * (a + xs), Hf = Ms / (sp.d - sp.tf);
+      eq('H<sub>ala</sub>', 'V·(a + (b<sub>f</sub> − t<sub>w</sub>)/2) / (d − t<sub>f</sub>): el par lo toman los cordones de las alas', `${kN(V)}·${n0(a + xs)} / ${n0(sp.d - sp.tf)}`, `${kN(Hf)} kN`);
+      chk('Soldadura chapa – alas del apoyo (par)', Hf, 2 * weld1(w, v.fexx, 0) * Lfl, 'φR<sub>n</sub>', `2 · 0,75 · 0,6·F<sub>EXX</sub> · 0,707·w · ${n0(Lfl)} mm en cada ala`); }
+    else { rule('Soldadura: cateto mínimo 5/8·t', w >= 0.625 * tp - 0.01, `w = ${n0(w)} mm ≥ 5/8 · t<sub>p</sub> = ${n1(0.625 * tp)} mm: el cordón desarrolla la chapa y admite el giro`);
+      { const th = M.atan2(N, V); chk('Soldadura chapa – apoyo', M.hypot(V, N), 2 * weld1(w, v.fexx, th) * L, 'φR<sub>n</sub>', `2 · 0,75 · 0,6·F<sub>EXX</sub> · 0,707·w · L · (1 + 0,5·sen<sup>1,5</sup>θ)`); } }
+    const ts = v.sface === 'f' && !VCx ? sp.tf : sp.tw, tmin = lados * 0.6 * FEXX[v.fexx] * 0.7071 * w / (0.6 * sm.fu);
+    chk(`Apoyo: espesor del ${v.sface === 'f' && !VCx ? 'ala' : 'alma'} frente a la soldadura`, tmin, ts, 't', `t<sub>mín</sub> = ${lados === 2 ? '2 · ' : ''}0,6·F<sub>EXX</sub>·0,707·w / (0,6·F<sub>u</sub>): rotura del metal base junto a cada filete (J4.2)${lados === 2 ? '; × 2 porque llegan chapas de los dos lados del alma (Manual AISC Parte 10)' : ''}`, 'mm');
+    if (VCx && lados === 1 && pfl) note('Del otro lado del alma va la placa rigidizadora (alma a alas), alineada con la chapa: impide que el alma de la viga principal se doble por la chapa que llega de un solo lado.');
     S('Alma de la viga', cope ? 'sección destijerada' : 'corte'); ref('AISC 360-22 G2.1, J4.2, J4.3 · Manual AISC Parte 9 (vigas destijeradas)');
     chk('Viga: fluencia por corte del alma', V, 1.0 * 0.6 * bm.fy * ho * b.tw, 'φV<sub>n</sub>', `1,00 · 0,6 · F<sub>y</sub> · ${n0(ho)} · t<sub>w</sub>`);
     if (cope) { chk('Viga: rotura por corte en la sección neta', V, 0.75 * 0.6 * bm.fu * (ho - n * B.dn) * b.tw, 'φV<sub>n</sub> rotura', '0,75 · 0,6 · F<sub>u</sub> · (h<sub>o</sub> − n·d′) · t<sub>w</sub>');
@@ -3201,10 +3240,26 @@ const X2 = (() => {
       const hw = ho - b.tf, A = hw * b.tw + b.bf * b.tf, yb = (b.bf * b.tf * b.tf / 2 + hw * b.tw * (b.tf + hw / 2)) / A, I = b.bf * M.pow(b.tf, 3) / 12 + b.bf * b.tf * M.pow(yb - b.tf / 2, 2) + b.tw * M.pow(hw, 3) / 12 + hw * b.tw * M.pow(b.tf + hw / 2 - yb, 2), Sn = I / (ho - yb), ec = +v.copeL + 12;
       chk('Viga: flexión de la sección destijerada', V * ec, 0.9 * bm.fy * Sn, 'φM<sub>n</sub>', `0,90 · F<sub>y</sub> · S<sub>neto</sub> (T remanente, S = ${n0(Sn / 1e3)} cm³) con e = largo del destijere + 12 mm`, 'kNm');
       if (+v.copeL > 2 * b.d || cope > b.d / 2) R.warns.push('El destijere supera c ≤ 2·d o d<sub>c</sub> ≤ d/2: hay que verificar el pandeo local del alma destijerada (Manual AISC Parte 9), no incluido.'); else note('Pandeo local del alma destijerada: no se verifica acá; con c ≤ 2·d y d<sub>c</sub> ≤ d/2 normalmente no gobierna en perfiles compactos.'); }
-    note('No se verifica acá: la torsión ni el pandeo lateral de la viga, ni la flexión local del alma del apoyo cuando la chapa llega de un solo lado (en almas esbeltas conviene chapa de ambos lados o rigidizador).');
-    const X = 250, top = 40, sc = M.min(1, 200 / b.d), dd = b.d * sc; let g = '';
-    if (k === 'VC') g += rc(150, top - 8, 70, 7, 'steel', .8) + rc(150, top + dd + 1, 70, 7, 'steel', .8) + rc(181, top - 1, 8, dd + 2, 'steel', .7) + tx(185, top - 14, sp.n, { s: 10 });
-    else g += rc(150, 10, 39, dd + 70, 'steel', .5) + tx(169, dd + 96, sp.n, { s: 10 });
+    note('No se verifica acá: la torsión ni el pandeo lateral de la viga' + (pfl ? '.' : ', ni la flexión local del alma del apoyo cuando la chapa llega de un solo lado (en almas esbeltas conviene chapa de ambos lados o rigidizador).'));
+    let g = '';
+    if (VCx) {   // ----- vista lateral a escala: viga principal en corte, chapa y viga que apoya
+      const sc = M.min(0.8, 220 / M.max(b.d, sp.d)), top = 46, two = lados === 2, gx = two ? 260 : 150, Wd = two ? 520 : 480, sd = sp.d * sc, X = x => gx + x * sc, yS = top, yB = top + cope * sc;
+      const xsE = pfl ? xs : 0, xT = sp.tw / 2, xb0 = xT + xsE + gap, xp1 = xT + xsE + a + leh, y0 = top + (b.d - L) / 2 * sc + cope * sc / 2;
+      const side = sg => { const Xs = x => gx + sg * x * sc, xl = (p, q) => M.min(Xs(p), Xs(q)), ww = (p, q) => M.abs(Xs(q) - Xs(p));
+        const xE = M.max(xb0, (sg > 0 ? Wd - 70 - gx : gx - 10) / sc);
+        let t = rc(xl(xb0, xE), yB, ww(xb0, xE), b.tf * sc, 'steel', .85) + rc(xl(xb0, xE), top + b.d * sc - b.tf * sc, ww(xb0, xE), b.tf * sc, 'steel', .85) + rc(xl(xb0, xE), yB + b.tf * sc, ww(xb0, xE), (b.d - cope - 2 * b.tf) * sc, 'steel', .18);
+        if (pfl) t += rc(xl(xT, xT + xs), yS + sp.tf * sc, ww(xT, xT + xs), (sp.d - 2 * sp.tf) * sc, 'plate', .45, 'plate');
+        t += rc(xl(xT + xsE, xp1), y0, ww(xT + xsE, xp1), L * sc, 'plate', .5, 'plate');
+        if (weld) t += `<rect x="${xl(xb0, xp1)}" y="${y0}" width="${ww(xb0, xp1)}" height="${L * sc}" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="5 3"/>`;
+        else for (let i = 0; i < n; i++) t += bo(Xs(xT + xsE + a), y0 + (lev + i * s) * sc, 3.6);
+        return t; };
+      g += side(1); if (two) g += side(-1); else if (pfl) g += rc(X(-sp.tw / 2 - xs), yS + sp.tf * sc, xs * sc, (sp.d - 2 * sp.tf) * sc, 'plate', .3, 'plate') + tx(X(-sp.tw / 2 - xs / 2), yS + sd + 30, 'placa rigidizadora', { s: 9.5 });
+      g += rc(X(-sp.bf / 2), yS, sp.bf * sc, sp.tf * sc, 'steel', .9) + rc(X(-sp.bf / 2), yS + sd - sp.tf * sc, sp.bf * sc, sp.tf * sc, 'steel', .9) + rc(X(-sp.tw / 2), yS, sp.tw * sc, sd, 'steel', .9) + tx(gx, yS - 16, sp.n + ' (principal)', { s: 10 });
+      g += arr(Wd - 50, top + 20, Wd - 50, top + b.d * sc - 20) + tx(Wd - 38, top + b.d * sc / 2, 'V<tspan baseline-shift="sub" font-size="8">u</tspan>', { c: 'bad', a: 'start', b: 1 }) + tx(Wd - 120, top + b.d * sc + 22, b.n, { s: 10 });
+      g += tx(X(xT + xsE + a / 2), y0 - 6, 'a', { c: 'accent', b: 1 }) + tx(X(xT + xsE + gap / 2), top + b.d * sc + 14, `${n0(gap)}`, { s: 9.5, c: 'text' }) + tx(X(xT + xsE), y0 + L * sc + 16, weld ? `chapa ${n1(tp)} · filete ${n0(+v.wb)} mm en todo el perímetro` : `chapa ${n1(tp)} · ${n} ${B.nm}`, { a: 'start', s: 10, c: 'text' });
+      R.fig = svg(Wd, sd + 96, g); return R; }
+    const X = 250, top = 40, sc = M.min(1, 200 / b.d), dd = b.d * sc;
+    g += rc(150, 10, 39, dd + 70, 'steel', .5) + tx(169, dd + 96, sp.n, { s: 10 });
     const y0 = top + (dd - L * sc) / 2 + cope * sc / 2;
     g += rc(189, y0, (a + leh) * sc + 6, L * sc, 'plate', .5, 'plate') + rc(X - 30, top + cope * sc, 260, 6 * (cope ? 0 : 1), 'steel', .85) + rc(X - 30, top + dd - 6, 260, 6, 'steel', .85) + rc(X - 30, top + cope * sc, 260, dd - cope * sc - 6, 'steel', .2);
     for (let i = 0; i < n; i++) g += bo(189 + a * sc, y0 + (lev + i * s) * sc, 3.6);
@@ -3439,8 +3494,9 @@ const X2 = (() => {
     return `<svg id="${id}" viewBox="0 0 ${Wp.toFixed(0)} ${Hp.toFixed(0)}" style="width:100%;max-width:${(Wp * 1.3).toFixed(0)}px;display:block;margin:0 auto">${s}</svg>`; }
   let femT = 0, X2F = null;
   function femModels(k, v) { const B = boltP(v), out = [];
-    if (ENG[k] === 'SH') { const n = +v.n, L = (n - 1) * +v.s + 2 * +v.lev, wd = +v.a + +v.leh, V = M.abs(v.Vu) * 1e3, N = M.abs(v.Nu) * 1e3, lo = []; for (let i = 0; i < n; i++) lo.push({ x: +v.a, y: +v.lev + i * +v.s, fx: N / n, fy: V / n });
-      out.push({ t: 'Chapa simple', poly: [[0, 0], [wd, 0], [wd, L], [0, L]], th: +v.tp, fy: STEEL[v.pmat].fy, loads: lo, fixed: [{ a: [0, 0], b: [0, L], name: 'apoyo', weld: 1 }], w: +v.w, fexx: v.fexx, db: B.db, note: 'Borde izquierdo soldado al apoyo; cada bulón empuja con V/n (y N/n). La chapa trabaja como ménsula corta: corte + flexión V·a.' }); }
+    if (ENG[k] === 'SH') { const n = +v.n, L = (n - 1) * +v.s + 2 * +v.lev, wd = +v.a + +v.leh, V = M.abs(v.Vu) * 1e3, N = M.abs(v.Nu) * 1e3, lo = []; const sw = k === 'VC' && v.vcon === 's', gp = v.gap != null && v.gap !== '' ? +v.gap : 12, xw = sw ? (gp + wd) / 2 : +v.a;
+      if (sw) for (let i = 0; i < 5; i++) lo.push({ x: xw, y: L * (i + 0.5) / 5, fx: N / 5, fy: V / 5 }); else for (let i = 0; i < n; i++) lo.push({ x: +v.a, y: +v.lev + i * +v.s, fx: N / n, fy: V / n });
+      out.push({ t: 'Chapa simple', poly: [[0, 0], [wd, 0], [wd, L], [0, L]], th: +v.tp, fy: STEEL[v.pmat].fy, loads: lo, fixed: [{ a: [0, 0], b: [0, L], name: 'apoyo', weld: 1 }], w: +v.w, fexx: v.fexx, db: B.db, note: sw ? 'Borde izquierdo soldado al apoyo; el corte entra repartido en la zona soldada a la viga (baricentro del cordón). La chapa trabaja como ménsula corta.' : 'Borde izquierdo soldado al apoyo; cada bulón empuja con V/n (y N/n). La chapa trabaja como ménsula corta: corte + flexión V·a.' }); }
     else if (ENG[k] === 'CJ') { const b = prof(v.bprof), Mu = M.abs(v.Mu) * 1e6, V = M.abs(v.Vu) * 1e3, N = M.abs(+v.Nu) * 1e3, Af = b.bf * b.tf, Ff = Mu / (b.d - b.tf) + N * Af / b.A, Nw = N * (b.A - 2 * Af) / b.A, nf = +v.nf, nw = +v.nw, nc = +v.ncw, sw = +v.sw, ew = +v.ew, g0 = +v.g0, lo = [], lo2 = [];
       const hw = (nw - 1) * sw + 2 * ew, ww = g0 / 2 + ew + (nc - 1) * sw + ew; for (let i = 0; i < nw; i++) for (let j = 0; j < nc; j++) lo.push({ x: g0 / 2 + ew + j * sw, y: ew + i * sw, fx: Nw / (nw * nc), fy: V / (nw * nc) });
       out.push({ t: 'Cubrejuntas de alma (las dos juntas)', poly: [[0, 0], [ww, 0], [ww, hw], [0, hw]], th: 2 * +v.twp, fy: STEEL[v.pmat].fy, loads: lo, fixed: [{ a: [0, 0], b: [0, hw], name: 'centro del empalme' }], db: B.db, note: 'Media chapa: el borde izquierdo es el centro del empalme (sección que pasa el corte al otro tramo).' });
@@ -3592,11 +3648,15 @@ const X2 = (() => {
     const Ix = (p, x1, x2, yTop, c) => { Bx(x1, x2, yTop - p.tf, yTop, -p.bf / 2, p.bf / 2, c); Bx(x1, x2, yTop - p.d, yTop - p.d + p.tf, -p.bf / 2, p.bf / 2, c); Bx(x1, x2, yTop - p.d + p.tf, yTop - p.tf, -p.tw / 2, p.tw / 2, c); }; // perfil I a lo largo de x
     const Iy = (p, y1, y2, xFace, c) => { Bx(xFace - p.tf, xFace, y1, y2, -p.bf / 2, p.bf / 2, c); Bx(xFace - p.d, xFace - p.d + p.tf, y1, y2, -p.bf / 2, p.bf / 2, c); Bx(xFace - p.d + p.tf, xFace - p.tf, y1, y2, -p.tw / 2, p.tw / 2, c); }; // columna: ala en x = xFace
     const B = ENG[k] === 'TU' ? null : boltP(v);
-    if (ENG[k] === 'SH') { const b = prof(v.bprof), sp = prof(v.sprof), n = +v.n, L = (n - 1) * +v.s + 2 * +v.lev, cope = k === 'VC' ? +v.cope : 0, cl = cope ? +v.copeL : 0, yT = -cope - (b.d - cope - L) / 2, x0 = 12;
+    if (ENG[k] === 'SH') { const b = prof(v.bprof), sp = prof(v.sprof), n = +v.n, L = (n - 1) * +v.s + 2 * +v.lev, cope = k === 'VC' ? +v.cope : 0, cl = cope ? +v.copeL : 0, yT = -cope - (b.d - cope - L) / 2, pf = k === 'VC' && +v.pfl === 1, xsf = pf ? (sp.bf - sp.tw) / 2 : 0, gp = k === 'VC' && v.gap != null && v.gap !== '' ? +v.gap : 12, x0 = pf ? xsf + gp : 12, sw = k === 'VC' && v.vcon === 's', two = k === 'VC' && +v.lados === 2;
       if (k === 'VC') { const yS = M.min(0, 0) + (cope ? 0 : 0); Bx(-sp.tw, 0, yS - sp.d + sp.tf, yS - sp.tf + (cope ? 0 : 0), -500, 500, cC); Bx(-sp.tw / 2 - sp.bf / 2, -sp.tw / 2 + sp.bf / 2, yS - sp.tf, yS, -500, 500, cC); Bx(-sp.tw / 2 - sp.bf / 2, -sp.tw / 2 + sp.bf / 2, yS - sp.d, yS - sp.d + sp.tf, -500, 500, cC); }
       else if (v.sface === 'f') Iy(sp, -b.d - 350, 350, 0, cC); else { Bx(-sp.tw, 0, -b.d - 350, 350, -(sp.d / 2 - sp.tf), sp.d / 2 - sp.tf, cC); [-1, 1].forEach(sg => Bx(-sp.tw / 2 - sp.bf / 2, -sp.tw / 2 + sp.bf / 2, -b.d - 350, 350, sg * (sp.d / 2 - sp.tf), sg * sp.d / 2, cC)); }
       Bx(x0 + cl, 900, -b.tf, 0, -b.bf / 2, b.bf / 2, cS); Bx(x0, 900, -b.d, -b.d + b.tf, -b.bf / 2, b.bf / 2, cS); Bx(x0 + cl, 900, -b.d + b.tf, -b.tf, -b.tw / 2, b.tw / 2, cS); if (cl) Bx(x0, x0 + cl, -b.d + b.tf, -cope, -b.tw / 2, b.tw / 2, cS);
-      Bx(0, +v.a + +v.leh, yT - L, yT, b.tw / 2, b.tw / 2 + +v.tp, cP); for (let i = 0; i < n; i++) bolt(+v.a, yT - +v.lev - i * +v.s, -b.tw / 2, b.tw / 2 + +v.tp, B.db); }
+      Bx(xsf, xsf + +v.a + +v.leh, yT - L, yT, b.tw / 2, b.tw / 2 + +v.tp, cP); if (!sw) for (let i = 0; i < n; i++) bolt(xsf + +v.a, yT - +v.lev - i * +v.s, -b.tw / 2, b.tw / 2 + +v.tp, B.db);
+      if (pf) Bx(0, xsf, -sp.d + sp.tf, -sp.tf, b.tw / 2, b.tw / 2 + +v.tp, cP);
+      if (k === 'VC' && two) { const mx = x => -sp.tw - x; Bx(mx(900), mx(x0), -b.tf, 0, -b.bf / 2, b.bf / 2, cS); Bx(mx(900), mx(x0), -b.d, -b.d + b.tf, -b.bf / 2, b.bf / 2, cS); Bx(mx(900), mx(x0), -b.d + b.tf, -b.tf, -b.tw / 2, b.tw / 2, cS);
+        Bx(mx(xsf + +v.a + +v.leh), mx(xsf), yT - L, yT, b.tw / 2, b.tw / 2 + +v.tp, cP); if (pf) Bx(mx(xsf), mx(0), -sp.d + sp.tf, -sp.tf, b.tw / 2, b.tw / 2 + +v.tp, cP); if (!sw) for (let i = 0; i < n; i++) bolt(mx(xsf + +v.a), yT - +v.lev - i * +v.s, -b.tw / 2, b.tw / 2 + +v.tp, B.db); }
+      else if (pf) Bx(-sp.tw - xsf, -sp.tw, -sp.d + sp.tf, -sp.tf, b.tw / 2, b.tw / 2 + +v.tp, cP); }
     else if (ENG[k] === 'CJ') { const b = prof(v.bprof), g0 = +v.g0, nf = +v.nf, nw = +v.nw, nc = +v.ncw, sw = +v.sw, ew = +v.ew, lf = g0 / 2 + 2 * +v.ef + (nf - 1) * +v.sf, hw = (nw - 1) * sw + 2 * ew, ww = g0 / 2 + 2 * ew + (nc - 1) * sw;
       Ix(b, -lf - 450, -g0 / 2, 0, cS); Ix(b, g0 / 2, lf + 450, 0, cS); Bx(-lf, lf, 0, +v.tfp, -(+v.bfp) / 2, +v.bfp / 2, cP); Bx(-lf, lf, -b.d - +v.tfp, -b.d, -(+v.bfp) / 2, +v.bfp / 2, cP);
       [-1, 1].forEach(sg => Bx(-ww, ww, -b.d / 2 - hw / 2, -b.d / 2 + hw / 2, sg * b.tw / 2, sg * (b.tw / 2 + +v.twp), cP));
