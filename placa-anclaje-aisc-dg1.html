@@ -293,7 +293,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <div class="fld"><label>Diámetro d<sub>a</sub><small>mm</small></label><select id="da"></select></div>
     <div class="fld"><label>Resistencia del acero del anclaje</label><select id="steelM"><option value="aci">ACI 318-19 §17 (A<sub>se</sub>·f<sub>uta</sub>)</option><option value="aisc">DG1 2ª ed.: AISC 360-05 (0,75·F<sub>u</sub>·A<sub>b</sub>; 0,40·F<sub>u</sub>·A<sub>b</sub>; J3.7) + ACI 318-02</option></select></div>
     <div class="fld"><label>Zona roscada</label><select id="thr"><option value="1">Sí (A<sub>se</sub> por rosca)</option><option value="0">No (barra soldada, A<sub>se</sub>=A<sub>g</sub>)</option></select></div>
-    <div class="fld"><label>Tipo de anclaje en el hormigón</label><select id="atype"><option value="H">Con cabeza / tuerca + arandela</option><option value="J">Con gancho (L o J)</option></select></div>
+    <div class="fld"><label>Tipo de anclaje en el hormigón</label><select id="atype"><option value="H">Con cabeza / tuerca + arandela</option><option value="J">Con gancho (L o J)</option><option value="A">Químico (adhesivo, postinstalado)</option></select></div>
+    <div id="fAdh">
+      <div class="fld"><label>Valores de adherencia<small>de dónde salen τ<sub>cr</sub> y τ<sub>uncr</sub></small></label><select id="adhSrc"><option value="aci-ext">Reglamento ACI 318 · exterior, húmedo (mínimos, conservador)</option><option value="aci-int">Reglamento ACI 318 · interior seco (mínimos, conservador)</option><option value="man">Producto: cargar los valores del informe (ESR / ETA)</option></select></div>
+      <div class="fld"><label>τ<sub>cr</sub> adherencia, hormigón fisurado<small>MPa, característica</small></label><input id="tcr" type="number" step="0.1"></div>
+      <div class="fld"><label>τ<sub>uncr</sub> adherencia, hormigón no fisurado<small>MPa, característica</small></label><input id="tunc" type="number" step="0.1"></div>
+      <div class="fld"><label>k<sub>c</sub> del cono<small>7 para postinstalados (ACI 318 §17.6.2.2.1), salvo que el informe dé otro</small></label><input id="kcc" type="number" step="0.1"></div>
+      <div class="fld"><label>Categoría del anclaje<small>según el informe del producto (ACI 355.4); define φ</small></label><select id="acat"><option value="1">1 · baja sensibilidad de instalación</option><option value="2">2 · media</option><option value="3">3 · alta</option></select></div>
+      <div class="fld"><label>d<sub>0</sub> diámetro de la perforación<small>mm</small></label><input id="d0" type="number" step="1"></div>
+      <div class="fld"><label>Tracción permanente<small>% de la tracción que actúa en forma sostenida (peso propio, empujes)</small></label><input id="fsus" type="number" step="5" min="0" max="100"></div>
+      <div class="hint" id="adhHint"></div>
+    </div>
     <div class="fld" id="fhead"><label>Cabeza del anclaje<small>lo que apoya contra el hormigón en el fondo</small></label><select id="head"><option value="nut">Tuerca hexagonal pesada</option><option value="plate">Placa de acero + tuerca</option></select></div>
     <div id="fheadPl">
       <div class="fld"><label>Placa de cabeza: lado a<small>mm</small></label><input id="hpa" type="number" step="5" min="0"></div>
@@ -720,6 +730,68 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 </details>
 
     <!-- ===================== 7 ===================== -->
+    <details class="fcard" id="f-adh"><summary><span class="fn">6b</span> Anclajes químicos (adhesivos) <small>ACI 318-19 §17.6.5 · ACI 355.4 · informes ESR / ETA</small></summary>
+      <p>Un anclaje químico es una barra roscada (o una barra de armadura) colocada en una <b>perforación hecha en el hormigón endurecido</b> y pegada con una resina (epoxi, viniléster o híbrida). No tiene cabeza: la tracción pasa al hormigón por <b>adherencia</b> a lo largo de la profundidad de empotramiento h<sub>ef</sub>, a través del anillo de resina que rodea la barra. Por eso el ACI lo trata distinto de un anclaje colado en obra: aparece un modo de falla nuevo (la adherencia) y desaparece el arrancamiento por aplastamiento bajo la cabeza.</p>
+      <svg viewBox="0 0 660 230" class="fsvg wide" style="max-width:760px">
+        <rect x="20" y="60" width="250" height="150" fill="#e7e0d8" stroke="#a8a29e"/><rect x="128" y="60" width="34" height="120" fill="#fde68a" stroke="#b45309" stroke-dasharray="3 2"/><rect x="137" y="30" width="16" height="150" fill="#dc2626"/>
+        <path d="M120,80 v-10 m-3,5 l3,-5 l3,5 M120,110 v-10 m-3,5 l3,-5 l3,5 M120,140 v-10 m-3,5 l3,-5 l3,5 M120,170 v-10 m-3,5 l3,-5 l3,5 M170,80 v-10 m-3,5 l3,-5 l3,5 M170,110 v-10 m-3,5 l3,-5 l3,5 M170,140 v-10 m-3,5 l3,-5 l3,5 M170,170 v-10 m-3,5 l3,-5 l3,5" stroke="#b45309" stroke-width="1.4" fill="none"/>
+        <path d="M145,26 V8" stroke="#dc2626" stroke-width="3"/><path d="M139,16 l6,-10 l6,10" fill="#dc2626"/><text x="158" y="18" font-size="11" style="fill:#dc2626;font-weight:700">N</text>
+        <line x1="40" y1="60" x2="40" y2="180" stroke="#475569"/><text x="44" y="124" font-size="11" style="fill:#17212b">h<tspan font-size="8" dy="3">ef</tspan></text>
+        <text x="182" y="120" font-size="11" style="fill:#b45309;font-weight:700">τ (adherencia)</text><text x="145" y="200" text-anchor="middle" font-size="10.5" style="fill:#64748b">barra d · perforación d₀ · resina</text>
+        <text x="145" y="226" text-anchor="middle" font-size="11" style="fill:#17212b;font-weight:700">N<tspan font-size="8" dy="3">ba</tspan><tspan dy="-3"> = λ·τ·π·d·h</tspan><tspan font-size="8" dy="3">ef</tspan></text>
+        <g transform="translate(300,0)">
+          <text x="170" y="20" text-anchor="middle" font-size="11.5" style="fill:#17212b;font-weight:700">Los cuatro modos de falla en tracción</text>
+          <rect x="0" y="40" width="80" height="120" fill="#e7e0d8" stroke="#a8a29e"/><rect x="36" y="40" width="8" height="90" fill="#dc2626"/><line x1="30" y1="70" x2="50" y2="66" stroke="#111" stroke-width="3"/><text x="40" y="178" text-anchor="middle" font-size="10" style="fill:#17212b">1 · acero</text>
+          <rect x="90" y="40" width="80" height="120" fill="#e7e0d8" stroke="#a8a29e"/><polygon points="102,40 158,40 140,62 120,62" fill="#f59e0b" fill-opacity=".45" stroke="#b45309"/><rect x="126" y="40" width="8" height="90" fill="#dc2626"/><rect x="122" y="62" width="16" height="68" fill="#fde68a" stroke="#b45309" stroke-dasharray="2 2" fill-opacity=".7"/><text x="130" y="178" text-anchor="middle" font-size="10" style="fill:#17212b">2 · adherencia</text><text x="130" y="192" text-anchor="middle" font-size="9" style="fill:#64748b">(cono chico + deslizamiento)</text>
+          <rect x="180" y="40" width="80" height="120" fill="#e7e0d8" stroke="#a8a29e"/><polygon points="184,40 256,40 220,130" fill="#f59e0b" fill-opacity=".35" stroke="#b45309" stroke-dasharray="4 3"/><rect x="216" y="40" width="8" height="90" fill="#dc2626"/><text x="220" y="178" text-anchor="middle" font-size="10" style="fill:#17212b">3 · cono</text><text x="220" y="192" text-anchor="middle" font-size="9" style="fill:#64748b">(k<tspan font-size="7" dy="2">c</tspan><tspan dy="-2"> = 7)</tspan></text>
+          <rect x="270" y="40" width="80" height="120" fill="#e7e0d8" stroke="#a8a29e"/><rect x="306" y="40" width="8" height="90" fill="#dc2626"/><path d="M310,70 L290,50 M310,90 L345,110 M310,110 L290,140" stroke="#111" stroke-width="1.5"/><text x="310" y="178" text-anchor="middle" font-size="10" style="fill:#17212b">4 · hendimiento</text><text x="310" y="192" text-anchor="middle" font-size="9" style="fill:#64748b">(bordes y h<tspan font-size="7" dy="2">a</tspan><tspan dy="-2"> mínimos)</tspan></text>
+        </g></svg>
+      <h4>1 · Adherencia de un anclaje aislado</h4>
+      <p>La resistencia básica es la tensión de adherencia por la superficie lateral de la barra empotrada: <b>N<sub>ba</sub> = λ<sub>a</sub> · τ · π · d<sub>a</sub> · h<sub>ef</sub></b> (ACI 318-19 ec. 17.6.5.2.1). Se usa τ<sub>cr</sub> si el hormigón puede estar fisurado (lo normal en un pedestal con tracción) y τ<sub>uncr</sub> sólo si se demuestra que no se fisura en servicio.</p>
+      <h4>2 · Área de influencia y efecto de grupo</h4>
+      <svg viewBox="0 0 560 220" class="fsvg wide" style="max-width:640px">
+        <rect x="20" y="30" width="520" height="170" fill="#e7e0d8" stroke="#a8a29e"/><line x1="500" y1="30" x2="500" y2="200" stroke="#17212b" stroke-width="3"/><text x="506" y="120" font-size="10.5" style="fill:#64748b">borde</text>
+        <rect x="120" y="60" width="120" height="120" fill="none" stroke="#64748b" stroke-dasharray="6 4"/><text x="180" y="196" text-anchor="middle" font-size="10" style="fill:#64748b">cono: 1,5·h<tspan font-size="7" dy="2">ef</tspan><tspan dy="-2"> a cada lado</tspan></text>
+        <rect x="320" y="70" width="180" height="100" fill="#f59e0b" fill-opacity=".25" stroke="#b45309" stroke-dasharray="5 3"/><rect x="290" y="70" width="100" height="100" fill="none" stroke="#f59e0b" stroke-opacity=".7"/><rect x="380" y="70" width="100" height="100" fill="none" stroke="#f59e0b" stroke-opacity=".7"/><circle cx="340" cy="120" r="5" fill="#dc2626"/><circle cx="430" cy="120" r="5" fill="#dc2626"/>
+        <line x1="430" y1="182" x2="480" y2="182" stroke="#475569"/><text x="455" y="194" text-anchor="middle" font-size="10" style="fill:#17212b">c<tspan font-size="7" dy="2">Na</tspan></text><text x="395" y="60" text-anchor="middle" font-size="10.5" style="fill:#b45309;font-weight:700">A<tspan font-size="7" dy="2">Na</tspan><tspan dy="-2"> (recortada por el borde)</tspan></text>
+        <circle cx="180" cy="120" r="5" fill="#dc2626"/><text x="180" y="50" text-anchor="middle" font-size="10.5" style="fill:#64748b">mismo anclaje, cono de hormigón</text></svg>
+      <p>Cada anclaje «moviliza» un cuadrado de lado 2·c<sub>Na</sub>, con <b>c<sub>Na</sub> = 10 · d<sub>a</sub> · √(τ<sub>uncr</sub> / 7,6)</b> (ec. 17.6.5.1.2b, en mm y MPa). Si dos anclajes están a menos de 2·c<sub>Na</sub> sus cuadrados se superponen y el grupo resiste menos que la suma; si hay un borde a menos de c<sub>Na</sub>, el cuadrado se recorta. Igual que el cono, pero con c<sub>Na</sub> en lugar de 1,5·h<sub>ef</sub>:</p>
+      <p style="text-align:center"><b>N<sub>ag</sub> = (A<sub>Na</sub>/A<sub>Nao</sub>) · ψ<sub>ec,Na</sub> · ψ<sub>ed,Na</sub> · ψ<sub>cp,Na</sub> · N<sub>ba</sub></b>, con A<sub>Nao</sub> = (2·c<sub>Na</sub>)²</p>
+      <ul>
+        <li><b>ψ<sub>ed,Na</sub></b> (borde): 1 si c<sub>a,mín</sub> ≥ c<sub>Na</sub>; si no, 0,7 + 0,3·c<sub>a,mín</sub>/c<sub>Na</sub>.</li>
+        <li><b>ψ<sub>ec,Na</sub></b> (excentricidad): 1/(1 + e′<sub>N</sub>/c<sub>Na</sub>) cuando los anclajes del grupo tienen fuerzas distintas (momento, filas intermedias).</li>
+        <li><b>ψ<sub>cp,Na</sub></b> (hendimiento, sólo hormigón no fisurado sin armadura suplementaria): máx(c<sub>a,mín</sub>; c<sub>Na</sub>)/c<sub>ac</sub> ≤ 1, con c<sub>ac</sub> = 2·h<sub>ef</sub> si el producto no da otro valor (§17.9.5).</li>
+      </ul>
+      <p>La planilla verifica el <b>grupo</b> traccionado con su fuerza total y, además, el <b>anclaje más cargado</b> con su propia área (el de la esquina de la fila extrema, recortada por los dos bordes que tiene cerca).</p>
+      <h4>3 · Factor φ: categoría del anclaje</h4>
+      <table class="rt"><thead><tr><th>Categoría (del informe ACI 355.4)</th><th>Qué significa</th><th>φ condición B (sin armadura)</th><th>φ condición A (armadura suplementaria)</th></tr></thead><tbody>
+        <tr><td>1</td><td>baja sensibilidad a errores de instalación (limpieza, humedad)</td><td>0,65</td><td>0,75</td></tr>
+        <tr><td>2</td><td>sensibilidad media</td><td>0,55</td><td>0,65</td></tr>
+        <tr><td>3</td><td>alta sensibilidad</td><td>0,45</td><td>0,55</td></tr></tbody></table>
+      <h4>4 · De dónde sale τ: producto o reglamento</h4>
+      <p>τ<sub>cr</sub> y τ<sub>uncr</sub> son <b>propiedades del producto</b> (resina + barra + forma de perforar y limpiar). Se obtienen de ensayos según ACI 355.4 y figuran en el informe del fabricante (ICC-ES ESR) o en la evaluación técnica europea (ETA, EN 1992-4). Dependen del diámetro, la profundidad, la temperatura de servicio y si la perforación está seca, húmeda o con agua. <b>Siempre que el producto esté definido, hay que usar sus valores.</b></p>
+      <p>Si todavía no se eligió el producto, ACI 318-19 permite diseñar con <b>valores mínimos</b> (Tabla 17.6.5.2.5). Son deliberadamente bajos para que cualquier producto aprobado los cumpla: el resultado queda <b>del lado seguro, pero suele dar anclajes más largos o más gruesos</b> que los necesarios.</p>
+      <table class="rt"><thead><tr><th>Ambiente de instalación y servicio</th><th>Humedad del hormigón</th><th>Temperatura máxima en servicio</th><th>τ<sub>cr</sub></th><th>τ<sub>uncr</sub></th></tr></thead><tbody>
+        <tr><td>Exterior</td><td>seco a totalmente saturado</td><td>79 °C</td><td>1,4 MPa</td><td>4,5 MPa</td></tr>
+        <tr><td>Interior</td><td>seco</td><td>43 °C</td><td>2,1 MPa</td><td>7,0 MPa</td></tr></tbody></table>
+      <p class="fnote">Con tracción permanente, estos valores se multiplican por 0,4 (nota de la tabla). Además, para usar los mínimos el anclaje tiene que estar aprobado según ACI 355.4, instalado según las instrucciones del fabricante, con h<sub>ef</sub> entre 4·d<sub>a</sub> y 20·d<sub>a</sub> y f′<sub>c</sub> ≤ 55 MPa en el cálculo.</p>
+      <h4>5 · Lo que cambia en los otros modos</h4>
+      <ul>
+        <li><b>Cono de hormigón:</b> mismo método que en un anclaje colado, pero con <b>k<sub>c</sub> = 7</b> (en lugar de 10) porque la superficie de falla es menos favorable en un anclaje postinstalado (§17.6.2.2.1); el producto puede justificar un valor mayor.</li>
+        <li><b>Arrancamiento (pullout) y descascaramiento lateral:</b> no aplican: no hay cabeza que apoye contra el hormigón.</li>
+        <li><b>Desprendimiento por palanca en corte:</b> V<sub>cp</sub> = k<sub>cp</sub> · mín(N<sub>cb</sub> ; N<sub>a</sub>): la adherencia también puede gobernar (§17.7.3.1).</li>
+        <li><b>Acero y corte:</b> igual que siempre, con la barra roscada que se use (F1554, A193 B7, ISO 8.8, etc.).</li>
+        <li><b>Tracción permanente (§17.5.2.2):</b> las resinas tienen fluencia lenta; la parte sostenida de la tracción por anclaje no puede superar <b>0,55·φ·N<sub>ba</sub></b>.</li>
+      </ul>
+      <h4>6 · Detalles constructivos</h4>
+      <ul>
+        <li>4·d<sub>a</sub> ≤ h<sub>ef</sub> ≤ 20·d<sub>a</sub> (§17.3.4).</li>
+        <li>Espesor del hormigón h<sub>a</sub> ≥ h<sub>ef</sub> + máx(30 mm; 2·d<sub>0</sub>) para no perforar de lado a lado (§17.9.4).</li>
+        <li>Distancias mínimas a bordes y entre anclajes, limpieza de la perforación, tiempo de curado y rango de temperatura: según el informe del producto.</li>
+        <li>Instalación por personal capacitado; inspección continua cuando el anclaje es horizontal o hacia arriba con tracción permanente (ACI 318 §26.13).</li>
+      </ul>
+    </details>
+
     <details class="fcard" id="f-corte"><summary><span class="fn">7</span> Transferencia del corte <small>DG1 §3.5 · ACI 318-19 §17.7</small></summary>
       <div class="fgrid">
         <div>
@@ -909,7 +981,7 @@ const MAT = { F36:{n:'ASTM F1554 Gr.36',fy:248,fu:400}, F55:{n:'ASTM F1554 Gr.55
 // diámetro nominal (mm) → paso de rosca gruesa ISO (mm)
 const DIAS = [[12,1.75],[16,2],[19.05,2.54],[20,2.5],[22,2.5],[22.225,2.822],[24,3],[25.4,3.175],[27,3],[28.575,3.629],[30,3.5],[31.75,3.629],[33,3.5],[36,4],[38.1,4.233],[42,4.5],[48,5],[50.8,5.644],[56,5.5],[64,6]];
 const PRESETS = {
-  base:{alay:'2',nB:'2',aB:50,gB:150,head:'nut',hpa:100,hpb:100,hpt:19.05,hpfy:235,nbt:0,dbt:12,nbv:0,dbv:8,llv:0,mdir:'N',vdir:'N',stfb:'0',sts:12.7,shs:150,sfy:'235',sw:6,reinf:'0',Ast:0,Asv:0,fyr:420,crot:'0',cinf:'0',Pu:600,Mu:90,Vu:60,ctype:'W',d:308,bf:305,tf:15.4,tw:9.9,N:500,B:500,Fy:250,tp:0,fc:25,N2:700,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:400,eh:90,nrow:'2',aN:60,g:380,fric:'1',mu:0.55,grout:'1',nV:'all',pRows:'100,190,280',Dw:50.8,pAuto:'1',pm:'dg1',dwAuto:'1',steelM:'aci',tbeff:'45',Fyc:345,aw:8,lug:'none',lb:230,ld:40,lG:50,lt:0,lw:8,lc:240,lBp:500},
+  base:{adhSrc:'aci-ext',tcr:1.4,tunc:4.5,kcc:7,acat:'2',d0:28,fsus:0,alay:'2',nB:'2',aB:50,gB:150,head:'nut',hpa:100,hpb:100,hpt:19.05,hpfy:235,nbt:0,dbt:12,nbv:0,dbv:8,llv:0,mdir:'N',vdir:'N',stfb:'0',sts:12.7,shs:150,sfy:'235',sw:6,reinf:'0',Ast:0,Asv:0,fyr:420,crot:'0',cinf:'0',Pu:600,Mu:90,Vu:60,ctype:'W',d:308,bf:305,tf:15.4,tw:9.9,N:500,B:500,Fy:250,tp:0,fc:25,N2:700,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:400,eh:90,nrow:'2',aN:60,g:380,fric:'1',mu:0.55,grout:'1',nV:'all',pRows:'100,190,280',Dw:50.8,pAuto:'1',pm:'dg1',dwAuto:'1',steelM:'aci',tbeff:'45',Fyc:345,aw:8,lug:'none',lb:230,ld:40,lG:50,lt:0,lw:8,lc:240,lBp:500},
   dg46:{Pu:1672.5,Mu:106.2,Vu:0,ctype:'W',d:322.6,bf:309.9,tf:22.9,tw:14.0,N:482.6,B:482.6,Fy:248.2,tp:0,fc:27.58,N2:482.6,B2:482.6,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:19.05,thr:'1',atype:'H',hef:305,eh:60,nrow:'2',aN:50,g:380,fric:'1',mu:0.55,grout:'1',nV:'all'},
   dg41:{Pu:3113.8,Mu:0,Vu:0,ctype:'W',d:322.6,bf:309.9,tf:22.9,tw:14.0,N:558.8,B:508,Fy:248.2,tp:44.45,fc:20.68,N2:558.8,B2:508,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:19.05,thr:'1',atype:'H',hef:305,eh:60,nrow:'2',aN:50,g:400,fric:'1',mu:0.55,grout:'1',nV:'all'},
   uplift:{Pu:-120,Mu:10,Vu:15,ctype:'W',d:257,bf:204,tf:15.7,tw:8.9,N:400,B:350,Fy:250,tp:25.4,fc:25,N2:800,B2:700,ha:900,cracked:'1',lam:1,phic:0.65,mat:'F36',da:24,thr:'1',atype:'H',hef:500,eh:80,nrow:'2',aN:50,g:250,fric:'1',mu:0.55,grout:'1',nV:'all'},
@@ -1036,8 +1108,8 @@ const sqrt = Math.sqrt, min = Math.min, max = Math.max, PI = Math.PI;
       setVals(o); run(); } catch (err) { alert('Archivo no válido'); } e.target.value = ''; }); };
   run();
 })();
-function setVals(o) { o = Object.assign({ alay: '2', nB: '2', aB: 50, gB: 150, head: 'nut', hpa: 100, hpb: 100, hpt: 19.05, hpfy: 235, nbt: 0, dbt: 12, nbv: 0, dbv: 8, llv: 0, mdir: 'N', vdir: 'N', stfb: '0', sts: 12.7, shs: 150, sfy: '235', sw: 6, crot: '0', cinf: '0', reinf: '0', Ast: 0, Asv: 0, fyr: 420 }, o); if (o.AsU !== 'cm2') { o.Ast = (+o.Ast || 0) / 100; o.Asv = (+o.Asv || 0) / 100; } IDS.forEach(k => { if (o[k] !== undefined && $(k)) $(k).value = o[k]; }); }
-function getVals() { const o = {}; IDS.forEach(k => { const el = $(k); o[k] = el.tagName === 'SELECT' && isNaN(+el.value) ? el.value : (el.type === 'number' || !isNaN(+el.value) ? +el.value : el.value); }); o.ctype = $('ctype').value; o.AsU = 'cm2'; o.alay = $('alay').value; o.nB = $('nB').value; o.reinf = $('reinf').value; o.stfb = $('stfb').value; o.mat = $('mat').value; o.nV = $('nV').value; o.cracked = $('cracked').value; o.thr = $('thr').value; o.atype = $('atype').value; o.fric = $('fric').value; o.grout = $('grout').value; o.nrow = $('nrow').value; o.pRows = $('pRows').value; o.pAuto = $('pAuto').value; o.pm = $('pm').value; o.dwAuto = $('dwAuto').value; o.steelM = $('steelM').value; o.tbeff = $('tbeff').value; o.lug = $('lug').value; return o; }
+function setVals(o) { o = Object.assign({ adhSrc: 'aci-ext', tcr: 1.4, tunc: 4.5, kcc: 7, acat: '2', d0: 28, fsus: 0, alay: '2', nB: '2', aB: 50, gB: 150, head: 'nut', hpa: 100, hpb: 100, hpt: 19.05, hpfy: 235, nbt: 0, dbt: 12, nbv: 0, dbv: 8, llv: 0, mdir: 'N', vdir: 'N', stfb: '0', sts: 12.7, shs: 150, sfy: '235', sw: 6, crot: '0', cinf: '0', reinf: '0', Ast: 0, Asv: 0, fyr: 420 }, o); if (o.AsU !== 'cm2') { o.Ast = (+o.Ast || 0) / 100; o.Asv = (+o.Asv || 0) / 100; } IDS.forEach(k => { if (o[k] !== undefined && $(k)) $(k).value = o[k]; }); }
+function getVals() { const o = {}; IDS.forEach(k => { const el = $(k); o[k] = el.tagName === 'SELECT' && isNaN(+el.value) ? el.value : (el.type === 'number' || !isNaN(+el.value) ? +el.value : el.value); }); o.ctype = $('ctype').value; o.AsU = 'cm2'; o.alay = $('alay').value; o.nB = $('nB').value; o.adhSrc = $('adhSrc').value; o.acat = $('acat').value; o.reinf = $('reinf').value; o.stfb = $('stfb').value; o.mat = $('mat').value; o.nV = $('nV').value; o.cracked = $('cracked').value; o.thr = $('thr').value; o.atype = $('atype').value; o.fric = $('fric').value; o.grout = $('grout').value; o.nrow = $('nrow').value; o.pRows = $('pRows').value; o.pAuto = $('pAuto').value; o.pm = $('pm').value; o.dwAuto = $('dwAuto').value; o.steelM = $('steelM').value; o.tbeff = $('tbeff').value; o.lug = $('lug').value; return o; }
 
 
 /* ===================== Franja de placa (viga por unidad de ancho) =====================
@@ -1087,6 +1159,11 @@ function stripSolve(L, sups, dl, pl, EI) {
 /* Momento en dirección B: se resuelve el mismo problema girado 90° (N↔B, pedestal, columna y anclajes).
    Los anclajes intermedios de cada fila (más de 2 por fila) quedan sobre el eje de giro o cerca: no se cuentan. */
 function ldBar(db, v) { const fy = +v.fyr || 420, fc = +v.fc || 25, lam = +v.lam || 1; return Math.max(300, fy / ((db <= 19 ? 2.1 : 1.7) * lam * Math.sqrt(fc)) * db); }
+/* adhesivo: τ_cr, τ_uncr [MPa] y k_c según la fuente elegida (ACI 318-19 Tabla 17.6.5.2.5 o producto) */
+function adhData(v) { const src = v.adhSrc || 'aci-ext';
+  if (src === 'aci-ext') return { aci: 1, tcr: 1.4, tunc: 4.5, kc: 7, env: 'exterior, hormigón seco a saturado, temperatura máxima en servicio 79 °C', name: 'valores mínimos de ACI 318 (exterior)' };
+  if (src === 'aci-int') return { aci: 1, tcr: 2.1, tunc: 7.0, kc: 7, env: 'interior, hormigón seco, temperatura máxima en servicio 43 °C', name: 'valores mínimos de ACI 318 (interior seco)' };
+  return { aci: 0, tcr: +v.tcr || 0, tunc: +v.tunc || 0, kc: +v.kcc || 7, env: '', name: 'valores del producto (informe ESR / ETA)' }; }
 /* posiciones de todos los anclajes [x, y] desde el centro de la placa (x en la dirección N) */
 function ancList(v) { const N = +v.N, B = +v.B, nr = +v.nrow || 1, g = nr > 1 ? +v.g : 0, f = N / 2 - (+v.aN), L = [];
   [-f, f].forEach(x => { for (let i = 0; i < nr; i++) L.push([x, nr > 1 ? -g / 2 + i * g / (nr - 1) : 0]); });
@@ -1515,6 +1592,9 @@ function calc(v) {
   // acero
   const aisc = v.steelM === 'aisc';
   const phiNsa = aisc ? 0.75 * 0.75 * mat.fu * Ag : 0.75 * Ase * futa;
+  // anclaje químico: datos de adherencia (ACI 318-19 §17.6.5)
+  const adh = v.atype === 'A', AD = adh ? adhData(v) : null, kcA = adh ? (AD.kc || 7) : 10;
+  if (adh && AD.aci && +v.fsus > 0) { AD.tcr *= 0.4; AD.tunc *= 0.4; AD.sus04 = 1; }
   // arrancamiento (grupo traccionado)
   function breakout(rows, hefIn) {
     let hefE = hefIn;
@@ -1532,7 +1612,7 @@ function calc(v) {
     const camin = min(cN, cBt, rows === 2 ? cN : cBackE);
     const psied = camin >= 1.5 * hefE ? 1 : 0.7 + 0.3 * camin / (1.5 * hefE);
     const psic = cracked ? 1.0 : (v.atype === 'H' ? 1.25 : 1.4);
-    const Nb = hefE < 280 ? 10 * lam * sqrt(fc) * hefE ** 1.5 : 3.9 * lam * sqrt(fc) * hefE ** (5 / 3);
+    const Nb = adh ? kcA * lam * sqrt(fc) * hefE ** 1.5 : hefE < 280 ? 10 * lam * sqrt(fc) * hefE ** 1.5 : 3.9 * lam * sqrt(fc) * hefE ** (5 / 3);
     const eNp = mrk ? Math.abs(mrk.xT - mrk.xm) : 0, psiec = 1 / (1 + 2 * eNp / (3 * hefE));
     if (mrk && eNp > 0.5) note += (note ? ' · ' : '') + `Grupo de ${mrk.k} filas traccionadas con fuerzas distintas: ψ<sub>ec,N</sub> = 1/(1 + 2·e′<sub>N</sub>/(3·h<sub>ef</sub>)) = ${n3(psiec)}, con e′<sub>N</sub> = ${n1(eNp)} mm (ACI 17.6.2.3); va incluido en N<sub>cbg</sub>`;
     const Ncbg = min(ANc / ANco, (rows === 2 ? (MR ? MR.nA : ntot) : mrk ? mrk.nA : nrow) * 1) * psiec * psied * psic * Nb;
@@ -1549,7 +1629,20 @@ function calc(v) {
   let Np, NpTxt;
   if (v.atype === 'H') { Np = 8 * Abrg * fc * psicP; NpTxt = { f: 'ψ<sub>c,P</sub> · 8 · A<sub>brg</sub> · f′<sub>c</sub>', s: `${n1(psicP)} · 8 · ${n0(Abrg)} mm² · ${n1(fc)} MPa` }; }
   else { const eh = min(max(v.eh, 3 * da), 4.5 * da); Np = 0.9 * fc * eh * da * psicP; NpTxt = { f: 'ψ<sub>c,P</sub> · 0,9 · f′<sub>c</sub> · e<sub>h</sub> · d<sub>a</sub>   (3d<sub>a</sub> ≤ e<sub>h</sub> ≤ 4,5d<sub>a</sub>)', s: `${n1(psicP)} · 0,9 · ${n1(fc)} MPa · ${n0(eh)} mm · ${n1(da)} mm` }; }
-  const phiNpn = 0.70 * Np;
+  let phiNpn = 0.70 * Np;
+  // adherencia del adhesivo (reemplaza al arrancamiento por la cabeza): ACI 318-19 §17.6.5
+  function bond(boX, rows) { const tA = boX.tA, cNa = 10 * da * sqrt(AD.tunc / 7.6), cl = c => min(c, cNa);
+    const xs = tA.map(q => q[0]), ys = tA.map(q => q[1]), xMax = max(...xs), xMin = min(...xs), yMax = max(...ys), yMin = min(...ys);
+    const cR = v.N2 / 2 - xMax, cL = v.N2 / 2 + xMin, cT = v.B2 / 2 - yMax, cBo = v.B2 / 2 + yMin;
+    const ANa = (cl(cL) + (xMax - xMin) + cl(cR)) * (cl(cBo) + (yMax - yMin) + cl(cT)), ANao = 4 * cNa * cNa;
+    const camin = min(cR, cL, cT, cBo), psied = camin >= cNa ? 1 : 0.7 + 0.3 * camin / cNa, cac = 2 * hef, psicp = cracked ? 1 : min(1, camin >= cac ? 1 : max(camin, cNa) / cac);
+    const tau = cracked ? AD.tcr : AD.tunc, Nba = lam * tau * PI * da * hef, mrk = rows !== 2 && MR && MR.info && !MR.info.all ? MR.info : null, eNp = mrk ? Math.abs(mrk.xT - mrk.xm) : 0, psiec = 1 / (1 + eNp / cNa);
+    const Nag = min(ANa / ANao, tA.length) * psiec * psied * psicp * Nba;
+    // anclaje más cargado (esquina de la fila extrema): su propia área, recortada por los dos bordes que tiene cerca
+    const c1 = min(cR, cT), ANa1 = (cNa + cl(cR)) * (cNa + cl(cT)), psied1 = c1 >= cNa ? 1 : 0.7 + 0.3 * c1 / cNa, psicp1 = cracked ? 1 : min(1, c1 >= cac ? 1 : max(c1, cNa) / cac), Na1 = ANa1 / ANao * psied1 * psicp1 * Nba;
+    return { cNa, ANa, ANao, camin, psied, psicp, psiec, eNp, tau, Nba, Nag, nA: tA.length, cac, cL, cR, cT, cBo, xMin, xMax, yMin, yMax, tA, Na1, ANa1 }; }
+  const phiAtab = { 1: [0.75, 0.65], 2: [0.65, 0.55], 3: [0.55, 0.45] }, phiA = adh ? phiAtab[+v.acat || 2][RF === '1' ? 0 : 1] : 0, BD = adh ? bond(bo, max(tensionRows, 1)) : null;
+  if (adh) { phiNpn = Infinity; R.adh = { AD, BD, phiA, kcA }; }
   // descascaramiento lateral
   let phiNsb = Infinity, sbTxt = null;
   if (v.atype === 'H' && hef > 2.5 * min(cN, cB)) {
@@ -1567,7 +1660,7 @@ function calc(v) {
     eqs4.push({ l: 'φN<sub>sa</sub>', f: aisc ? 'φ · 0,75 · F<sub>u</sub> · A<sub>b</sub>   (φ = 0,75; A<sub>b</sub> = área bruta nominal)' : 'φ · A<sub>se,N</sub> · f<sub>uta</sub>   (φ = 0,75)', s: aisc ? `0,75 · 0,75 · ${mat.fu} MPa · ${n0(Ag)} mm²` : `0,75 · ${n0(Ase)} mm² · ${n0(futa)} MPa`, r: `${n1(phiNsa / 1e3)} kN ≥ ${n1(NuaRod / 1e3)} → ${phiNsa >= NuaRod ? 'verifica' : 'NO verifica'}`, ok: phiNsa >= NuaRod });
     eqs4.push({ ref: 'Arrancamiento del hormigón (cono) · ACI 17.6.2' });
     if (bo.note) eqs4.push({ note: bo.note });
-    eqs4.push({ l: 'N<sub>b</sub>', f: bo.hefE < 280 ? 'k<sub>c</sub> · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>1,5</sup>   (k<sub>c</sub> = 10, preinstalado)' : '3,9 · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>5/3</sup>', s: bo.hefE < 280 ? `10 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^1,5` : `3,9 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^(5/3)`, r: `${n1(bo.Nb / 1e3)} kN` });
+    eqs4.push(adh ? { l: 'N<sub>b</sub>', f: `k<sub>c</sub> · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>1,5</sup>   (k<sub>c</sub> = ${n1(kcA)}, postinstalado, §17.6.2.2.1)`, s: `${n1(kcA)} · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^1,5`, r: `${n1(bo.Nb / 1e3)} kN` } : { l: 'N<sub>b</sub>', f: bo.hefE < 280 ? 'k<sub>c</sub> · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>1,5</sup>   (k<sub>c</sub> = 10, preinstalado)' : '3,9 · λ<sub>a</sub> · √f′<sub>c</sub> · h<sub>ef</sub><sup>5/3</sup>', s: bo.hefE < 280 ? `10 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^1,5` : `3,9 · ${n2(lam)} · √(${n1(fc)} MPa) · (${n0(bo.hefE)} mm)^(5/3)`, r: `${n1(bo.Nb / 1e3)} kN` });
     eqs4.push({ l: 'A<sub>Nc</sub>', f: '(c<sub>1</sub> + s<sub>tot</sub> + c<sub>2</sub>) · (c<sub>3</sub> + s<sub>N</sub> + c<sub>4</sub>),  c ≤ 1,5·h<sub>ef</sub>', s: `(${n0(bo.L1)} mm + ${n0(bo.ySp)} mm + ${n0(bo.L2)} mm) · (${n0(bo.F1)} mm + ${n0(bo.depth)} mm + ${n0(bo.F2)} mm)`, r: `${n0(bo.ANc)} mm²` });
     eqs4.push({ l: 'A<sub>Nco</sub>', f: '9 · h<sub>ef</sub>²', s: `9 · (${n0(bo.hefE)} mm)²`, r: `${n0(bo.ANco)} mm²` });
     eqs4.push({ l: 'ψ<sub>ed,N</sub>', f: '0,7 + 0,3 · c<sub>a,mín</sub> / (1,5·h<sub>ef</sub>) ≤ 1', s: `c<sub>a,mín</sub> = ${n0(bo.camin)} mm`, r: n3(bo.psied) });
@@ -1577,10 +1670,10 @@ function calc(v) {
     if (ArT) eqs4.push({ l: 'φN<sub>n,arm</sub>', f: 'φ · A<sub>s</sub> · f<sub>y</sub>   (φ = 0,75, ACI 318 §17.5.2.1)', s: `0,75 · ${n2(v.Ast)} cm² · 100 · ${n0(fyr)} MPa`, r: `${n1(phiNcbg / 1e3)} kN ≥ ${n1(NuaGroup / 1e3)} (grupo) → ${phiNcbg >= NuaGroup ? 'verifica' : 'NO verifica'}`, ok: phiNcbg >= NuaGroup });
     if (ArT) eqs4.push({ note: `Sólo vale si las barras están <b>ancladas a ambos lados</b> de la superficie de falla: arriba con gancho o longitud de anclaje desde el plano de falla, abajo empalmadas con la armadura del pedestal o con su longitud de anclaje (ACI 318 R17.5.2.1). Como referencia, el cono de hormigón sin armadura daría φN<sub>cbg</sub> = ${n1(0.70 * bo.Ncbg / 1e3)} kN.` });
     if (!ArT) eqs4.push({ l: 'φN<sub>cbg</sub>', f: `φ · (A<sub>Nc</sub>/A<sub>Nco</sub>) · ψ<sub>ed,N</sub> · ψ<sub>c,N</sub> · ψ<sub>cp,N</sub> · N<sub>b</sub>   (φ = ${n2(phiB)})`, s: `${n2(phiB)} · ${n3(bo.ANc / bo.ANco)} · ${n3(bo.psied)} · ${n2(bo.psic)} · 1,0 · ${n1(bo.Nb / 1e3)} kN`, r: `${n1(phiNcbg / 1e3)} kN ≥ ${n1(NuaGroup / 1e3)} (grupo) → ${phiNcbg >= NuaGroup ? 'verifica' : 'NO verifica'}`, ok: phiNcbg >= NuaGroup });
-    eqs4.push({ ref: 'Arrancamiento del anclaje (pullout) · ACI 17.6.3' });
+    if (!adh) eqs4.push({ ref: 'Arrancamiento del anclaje (pullout) · ACI 17.6.3' });
     if (headPl) eqs4.push({ l: 'A<sub>brg</sub>', f: 'placa de cabeza: a · b − A<sub>g</sub>   (área neta que apoya contra el hormigón)', s: `${n0(v.hpa)} mm · ${n0(v.hpb)} mm − ${n0(Ag)} mm²`, r: `${n0(Abrg)} mm²` });
     else if (v.atype === 'H') eqs4.push({ l: 'A<sub>brg</sub>', f: 'tuerca hexagonal pesada: 0,866·F² − A<sub>g</sub>,  F = 1,5·d<sub>a</sub> + 3,2', s: `0,866 · (${n1(Fnut)} mm)² − ${n0(Ag)} mm²`, r: `${n0(Abrg)} mm²` });
-    eqs4.push({ l: 'φN<sub>pn</sub>', f: 'φ · ' + NpTxt.f + '   (φ = 0,70)', s: '0,70 · ' + NpTxt.s, r: `${n1(phiNpn / 1e3)} kN ≥ ${n1(NuaRod / 1e3)} → ${phiNpn >= NuaRod ? 'verifica' : 'NO verifica'}`, ok: phiNpn >= NuaRod });
+    if (!adh) eqs4.push({ l: 'φN<sub>pn</sub>', f: 'φ · ' + NpTxt.f + '   (φ = 0,70)', s: '0,70 · ' + NpTxt.s, r: `${n1(phiNpn / 1e3)} kN ≥ ${n1(NuaRod / 1e3)} → ${phiNpn >= NuaRod ? 'verifica' : 'NO verifica'}`, ok: phiNpn >= NuaRod });
     if (headPl) { // la placa de cabeza trabaja como voladizo desde la cara de la tuerca, cargada por la presión del hormigón
       const pH = NuaRod / Abrg, mH = max(0, (max(v.hpa, v.hpb) - Fnut) / 2), fyH = +v.hpfy || 235, tH = +v.hpt || 0, tReqH = mH * sqrt(2 * pH / (0.9 * fyH)), pMax = 0.70 * psicP * 8 * fc;
       R.head = { a: +v.hpa, b: +v.hpb, t: tH, F: Fnut, m: mH, p: pH, tReq: tReqH, fy: fyH, pMax };
@@ -1593,14 +1686,35 @@ function calc(v) {
     if (sbTxt) { eqs4.push({ ref: 'Descascaramiento lateral · ACI 17.6.4' }); eqs4.push({ l: 'φN<sub>sb</sub>', f: 'φ · 13 · c<sub>a1</sub> · √A<sub>brg</sub> · λ<sub>a</sub> · √f′<sub>c</sub>   (h<sub>ef</sub> > 2,5·c<sub>a1</sub>)', s: `${n2(phiB)} · 13 · ${n0(sbTxt.ca1)} mm · √(${n0(Abrg)} mm²) · ${n2(lam)} · √(${n1(fc)} MPa)`, r: `${n1(phiNsb / 1e3)} kN ≥ ${n1(NuaRod / 1e3)} → ${phiNsb >= NuaRod ? 'verifica' : 'NO verifica'}`, ok: phiNsb >= NuaRod }); }
     R.checks.push({ n: 'Anclaje · acero a tracción', u: NuaRod / phiNsa, d: `${n1(NuaRod / 1e3)} / ${n1(phiNsa / 1e3)} kN`, step: 'anc' });
     R.checks.push({ n: ArT ? 'Anclaje · armadura de anclaje (reemplaza el cono)' : 'Anclaje · cono de hormigón (grupo)' + (RF === '1' ? ' · Condición A' : ''), u: NuaGroup / phiNcbg, d: `${n1(NuaGroup / 1e3)} / ${n1(phiNcbg / 1e3)} kN`, step: 'anc' });
-    R.checks.push({ n: 'Anclaje · arrancamiento (pullout)', u: NuaRod / phiNpn, d: `${n1(NuaRod / 1e3)} / ${n1(phiNpn / 1e3)} kN`, step: 'anc' });
+    if (!adh) R.checks.push({ n: 'Anclaje · arrancamiento (pullout)', u: NuaRod / phiNpn, d: `${n1(NuaRod / 1e3)} / ${n1(phiNpn / 1e3)} kN`, step: 'anc' });
+    if (adh) { const b = BD, phiNag = phiA * b.Nag, phiNa1 = phiA * b.Na1, NuaS = (+v.fsus || 0) / 100 * NuaRod, susCap = 0.55 * phiA * b.Nba, cond = RF === '1' ? 'A' : 'B';
+      R.adh.phiNag = phiNag;
+      eqs4.push({ ref: 'Adherencia del anclaje químico · ACI 17.6.5' });
+      if (AD.aci) eqs4.push({ note: `<b>Valores mínimos del reglamento</b> (ACI 318-19 Tabla 17.6.5.2.5, ${AD.env}). Son <b>conservadores</b>: sirven mientras no esté definido el producto. Con el producto elegido, cargá los valores de su informe (ESR o ETA) en la pestaña Anclajes.${AD.sus04 ? ' Como hay tracción permanente, τ se multiplicó por 0,4 (nota de la Tabla 17.6.5.2.5).' : ''}` });
+      else eqs4.push({ note: 'Valores de adherencia del producto, cargados a mano del informe de evaluación (ESR según ACI 355.4 o ETA). Verificá que correspondan al diámetro, la profundidad, el rango de temperatura y la condición de la perforación de la obra.' });
+      eqs4.push({ l: 'τ', f: cracked ? 'τ<sub>cr</sub>   (hormigón fisurado)' : 'τ<sub>uncr</sub>   (hormigón no fisurado)', s: `τ<sub>cr</sub> = ${n2(AD.tcr)} MPa · τ<sub>uncr</sub> = ${n2(AD.tunc)} MPa`, r: `${n2(b.tau)} MPa` });
+      eqs4.push({ l: 'c<sub>Na</sub>', f: '10 · d<sub>a</sub> · √(τ<sub>uncr</sub> / 7,6)   (radio de influencia de cada anclaje)', s: `10 · ${n1(da)} mm · √(${n2(AD.tunc)} MPa / 7,6)`, r: `${n0(b.cNa)} mm` });
+      eqs4.push({ l: 'N<sub>ba</sub>', f: 'λ<sub>a</sub> · τ · π · d<sub>a</sub> · h<sub>ef</sub>   (adherencia de un anclaje aislado)', s: `${n2(lam)} · ${n2(b.tau)} MPa · π · ${n1(da)} mm · ${n0(hef)} mm`, r: `${n1(b.Nba / 1e3)} kN` });
+      eqs4.push({ l: 'A<sub>Na</sub>', f: '(c<sub>izq</sub> + s<sub>N</sub> + c<sub>der</sub>) · (c<sub>inf</sub> + s<sub>B</sub> + c<sub>sup</sub>),  c ≤ c<sub>Na</sub>', s: `(${n0(min(b.cL, b.cNa))} mm + ${n0(b.xMax - b.xMin)} mm + ${n0(min(b.cR, b.cNa))} mm) · (${n0(min(b.cBo, b.cNa))} mm + ${n0(b.yMax - b.yMin)} mm + ${n0(min(b.cT, b.cNa))} mm)`, r: `${n0(b.ANa)} mm²  (${b.nA} anclajes traccionados)` });
+      eqs4.push({ l: 'A<sub>Nao</sub>', f: '(2 · c<sub>Na</sub>)²', s: `(2 · ${n0(b.cNa)} mm)²`, r: `${n0(b.ANao)} mm²` });
+      eqs4.push({ l: 'ψ<sub>ed,Na</sub>', f: '0,7 + 0,3 · c<sub>a,mín</sub> / c<sub>Na</sub> ≤ 1', s: `c<sub>a,mín</sub> = ${n0(b.camin)} mm`, r: n3(b.psied) });
+      eqs4.push({ l: 'ψ<sub>cp,Na</sub>', f: cracked ? '1,0 (hormigón fisurado)' : 'máx(c<sub>a,mín</sub> ; c<sub>Na</sub>) / c<sub>ac</sub> ≤ 1,  c<sub>ac</sub> = 2·h<sub>ef</sub> (§17.9.5)', s: cracked ? '' : `c<sub>ac</sub> = ${n0(b.cac)} mm`, r: n3(b.psicp) });
+      if (b.eNp > 0.5) eqs4.push({ l: 'ψ<sub>ec,Na</sub>', f: '1 / (1 + e′<sub>N</sub> / c<sub>Na</sub>)   (filas con fuerzas distintas)', s: `e′<sub>N</sub> = ${n1(b.eNp)} mm`, r: n3(b.psiec) });
+      eqs4.push({ l: 'φ', f: 'Tabla 17.5.3 (adherencia): categoría ' + (v.acat || '2') + ', condición ' + cond, s: '', r: n2(phiA) });
+      eqs4.push({ l: 'φN<sub>ag</sub>', f: 'φ · (A<sub>Na</sub>/A<sub>Nao</sub>) · ψ<sub>ec,Na</sub> · ψ<sub>ed,Na</sub> · ψ<sub>cp,Na</sub> · N<sub>ba</sub>', s: `${n2(phiA)} · ${n3(b.ANa / b.ANao)} · ${n3(b.psiec)} · ${n3(b.psied)} · ${n3(b.psicp)} · ${n1(b.Nba / 1e3)} kN`, r: `${n1(phiNag / 1e3)} kN ≥ ${n1(NuaGroup / 1e3)} (grupo) → ${phiNag >= NuaGroup ? 'verifica' : 'NO verifica'}`, ok: phiNag >= NuaGroup });
+      eqs4.push({ l: 'φN<sub>a</sub>', f: 'anclaje más cargado, con su propia área de influencia (esquina)', s: '', r: `${n1(phiNa1 / 1e3)} kN ≥ ${n1(NuaRod / 1e3)} → ${phiNa1 >= NuaRod ? 'verifica' : 'NO verifica'}`, ok: phiNa1 >= NuaRod });
+      if (NuaS > 0) eqs4.push({ l: 'N<sub>ua,s</sub>', f: '≤ 0,55 · φ · N<sub>ba</sub>   (tracción permanente, §17.5.2.2)', s: `${n0(+v.fsus)} % · ${n1(NuaRod / 1e3)} kN`, r: `${n1(NuaS / 1e3)} kN ≤ ${n1(susCap / 1e3)} kN → ${NuaS <= susCap ? 'verifica' : 'NO verifica'}`, ok: NuaS <= susCap });
+      R.checks.push({ n: 'Anclaje químico · adherencia del grupo', u: NuaGroup / phiNag, d: `${n1(NuaGroup / 1e3)} / ${n1(phiNag / 1e3)} kN`, step: 'anc' });
+      R.checks.push({ n: 'Anclaje químico · adherencia del anclaje más cargado', u: NuaRod / phiNa1, d: `${n1(NuaRod / 1e3)} / ${n1(phiNa1 / 1e3)} kN`, step: 'anc' });
+      if (NuaS > 0) R.checks.push({ n: 'Anclaje químico · tracción permanente', u: NuaS / susCap, d: `${n1(NuaS / 1e3)} / ${n1(susCap / 1e3)} kN`, step: 'anc' });
+      R.zAdh = max(NuaGroup / phiNag, NuaRod / phiNa1); }
     if (sbTxt) R.checks.push({ n: 'Anclaje · descascaramiento lateral', u: NuaRod / phiNsb, d: `${n1(NuaRod / 1e3)} / ${n1(phiNsb / 1e3)} kN`, step: 'anc' });
   } else {
     eqs4.push({ note: 'No hay tracción en los anclajes: se dimensionan por montaje (mínimo 4 anclajes según OSHA / DG1 §2.7) y por corte.' });
   }
   R.bo = bo; R.NuaGroup = NuaGroup; R.NuaRod = NuaRod; R.phiNsa = phiNsa; R.phiNcbg = phiNcbg; R.phiNpn = phiNpn; R.Abrg = Abrg;
   R.steps.push({ id: 'anc', t: 'Anclajes a tracción', sub: 'DG1 §3.2 · ACI 318 §17.6 (= CIRSOC 201-2025 Cap. 17)', eqs: eqs4 });
-  const zN = nT ? max(NuaRod / phiNsa, NuaGroup / phiNcbg, NuaRod / phiNpn, sbTxt ? NuaRod / phiNsb : 0) : 0;
+  const zN = nT ? max(NuaRod / phiNsa, NuaGroup / phiNcbg, adh ? (R.zAdh || 0) : NuaRod / phiNpn, sbTxt ? NuaRod / phiNsb : 0) : 0;
 
   /* ---- 5. Corte ---- */
   const eqs5 = [];
@@ -1633,7 +1747,7 @@ function calc(v) {
     // desprendimiento por palanca (pryout) con el grupo completo
     const boAll = breakout(2, hef);
     const kcp = hef < 65 ? 1 : 2;
-    const phiVcpg = 0.70 * kcp * boAll.Ncbg;
+    const bdAll = adh ? bond(boAll, 2) : null, NcpBase = adh ? min(boAll.Ncbg, bdAll.Nag) : boAll.Ncbg, phiVcpg = 0.70 * kcp * NcpBase;
     eqs5.push({ ref: aisc ? 'Acero · AISC 360-05 J3 (DG1 Ej. 4.10 y 4.11)' : 'Acero · ACI 17.7.1' });
     eqs5.push({ l: 'V<sub>ua</sub>', f: 'V<sub>u</sub> / n<sub>anclajes que toman corte</sub>', s: `${n1(Vu / 1e3)} kN / ${nVa}`, r: `${n1(VuA / 1e3)} kN` });
     eqs5.push({ l: 'φV<sub>sa</sub>', f: aisc ? 'φ · 0,40 · F<sub>u</sub> · A<sub>b</sub>   (φ = 0,75; rosca en el plano de corte)' : 'φ · 0,6 · A<sub>se,V</sub> · f<sub>uta</sub> · (0,8 si hay grout)   (φ = 0,65)', s: aisc ? `0,75 · 0,40 · ${mat.fu} MPa · ${n0(Ag)} mm²` : `0,65 · 0,6 · ${n0(Ase)} mm² · ${n0(futa)} MPa${v.grout === '1' ? ' · 0,8' : ''}`, r: `${n1(phiVsa / 1e3)} kN ≥ ${n1(VuA / 1e3)} → ${phiVsa >= VuA ? 'verifica' : 'NO verifica'}`, ok: phiVsa >= VuA });
@@ -1647,7 +1761,7 @@ function calc(v) {
     if (ArV) eqs5.push({ l: 'φV<sub>n,arm</sub>', f: 'φ · A<sub>s</sub> · f<sub>y</sub>   (φ = 0,75)', s: `0,75 · ${n2(v.Asv)} cm² · 100 · ${n0(fyr)} MPa`, r: `${n1(phiVcbg / 1e3)} kN ≥ ${n1(Vu / 1e3)} → ${phiVcbg >= Vu ? 'verifica' : 'NO verifica'}`, ok: phiVcbg >= Vu }); else
     eqs5.push({ l: 'φV<sub>cbg</sub>', f: `φ · (A<sub>Vc</sub>/A<sub>Vco</sub>) · ψ<sub>ed,V</sub> · ψ<sub>c,V</sub> · ψ<sub>h,V</sub> · V<sub>b</sub>   (φ = ${n2(phiB)}${RF === '1' ? ', Condición A' : ''})`, s: 'se supone todo el corte en la fila más cercana al borde (conservador)', r: `${n1(phiVcbg / 1e3)} kN ≥ ${n1(Vu / 1e3)} → ${phiVcbg >= Vu ? 'verifica' : 'NO verifica'}`, ok: phiVcbg >= Vu });
     eqs5.push({ ref: 'Desprendimiento por palanca (pryout) · ACI 17.7.3' });
-    eqs5.push({ l: 'φV<sub>cpg</sub>', f: 'φ · k<sub>cp</sub> · N<sub>cbg</sub>   (k<sub>cp</sub> = 2 si h<sub>ef</sub> ≥ 65 mm; φ = 0,70)', s: `0,70 · ${kcp} · ${n1(boAll.Ncbg / 1e3)} kN`, r: `${n1(phiVcpg / 1e3)} kN ≥ ${n1(Vu / 1e3)} → ${phiVcpg >= Vu ? 'verifica' : 'NO verifica'}`, ok: phiVcpg >= Vu });
+    eqs5.push({ l: 'φV<sub>cpg</sub>', f: 'φ · k<sub>cp</sub> · N<sub>cbg</sub>   (k<sub>cp</sub> = 2 si h<sub>ef</sub> ≥ 65 mm; φ = 0,70)', s: `0,70 · ${kcp} · ${n1(NcpBase / 1e3)} kN${adh ? ' (el menor entre cono y adherencia del grupo, §17.7.3.1)' : ''}`, r: `${n1(phiVcpg / 1e3)} kN ≥ ${n1(Vu / 1e3)} → ${phiVcpg >= Vu ? 'verifica' : 'NO verifica'}`, ok: phiVcpg >= Vu });
     if (phiVcbg < Vu && !ArV) eqs5.push({ note: 'Si el arrancamiento del borde no verifica, se puede usar <b>armadura de anclaje</b> (pestaña Hormigón → «Armadura en el hormigón») (horquillas / estribos del pedestal que crucen la superficie de falla, ACI 17.5.2.1) o una <b>llave de corte</b> soldada bajo la placa (DG1 §3.5.2).' });
     R.checks.push({ n: 'Corte · acero de anclajes', u: VuA / phiVsa, d: `${n1(VuA / 1e3)} / ${n1(phiVsa / 1e3)} kN`, step: 'corte' });
     R.checks.push({ n: ArV ? 'Corte · armadura de anclaje (reemplaza la cuña)' : 'Corte · arrancamiento del borde' + (RF === '1' ? ' · Condición A' : ''), u: Vu / phiVcbg, d: `${n1(Vu / 1e3)} / ${n1(phiVcbg / 1e3)} kN`, step: 'corte' });
@@ -1718,6 +1832,13 @@ function calc(v) {
   eqs7.push({ l: 'Agujero en placa', f: 'agujero agrandado (DG1 Tabla 2.3, aprox.)', s: '', r: `≈ Ø${n0(holeOver)} mm con arandela de placa` });
   eqs7.push({ l: 'Distancia a borde de placa', f: 'a ≥ 1,5·d<sub>a</sub> recomendado', s: `a = ${n0(v.aN)} mm`, r: v.aN >= 1.5 * da ? 'ok' : 'escasa', ok: v.aN >= 1.5 * da });
   eqs7.push({ l: 'Recubrimiento lateral', f: 'c<sub>a,mín</sub> ≥ 6·d<sub>a</sub> (anclajes pretensados) / 75 mm', s: `c<sub>a,mín</sub> = ${n0(min(cN, cB))} mm`, r: min(cN, cB) >= 75 ? 'ok' : 'escaso', ok: min(cN, cB) >= 75 });
+  if (adh) { const d0 = +v.d0 || (da + 4), hmin = hef + max(30, 2 * d0), okH = hef >= 4 * da && hef <= 20 * da, okA = +v.ha >= hmin || v._inf;
+    eqs7.push({ ref: 'Anclaje químico · límites de ACI 318-19 §17.3.4 y §17.9.4' });
+    eqs7.push({ l: 'h<sub>ef</sub>', f: '4·d<sub>a</sub> ≤ h<sub>ef</sub> ≤ 20·d<sub>a</sub>', s: `${n0(4 * da)} mm ≤ ${n0(hef)} mm ≤ ${n0(20 * da)} mm`, r: okH ? 'ok' : 'fuera de rango', ok: okH });
+    eqs7.push({ l: 'h<sub>a</sub>', f: '≥ h<sub>ef</sub> + máx(30 mm ; 2·d<sub>0</sub>)   (espesor mínimo del hormigón)', s: v._inf ? 'masa infinita' : `${n0(hef)} mm + máx(30 ; 2 · ${n0(d0)}) mm = ${n0(hmin)} mm`, r: v._inf ? 'ok' : `${n0(v.ha)} mm → ${okA ? 'ok' : 'escaso'}`, ok: okA });
+    eqs7.push({ note: 'Distancias mínimas a bordes y entre anclajes, tiempo de curado, limpieza de la perforación y rango de temperatura: según el informe del producto (ESR / ETA). ACI 318 §26.13 pide inspección continua de la instalación cuando el anclaje es horizontal o inclinado hacia arriba y toma tracción permanente.' });
+    if (!okH) R.warns.push(`Anclaje químico: h<sub>ef</sub> = ${n0(hef)} mm está fuera del rango 4·d<sub>a</sub> a 20·d<sub>a</sub> (${n0(4 * da)} a ${n0(20 * da)} mm) que admite ACI 318 §17.3.4.`);
+    if (!okA) R.warns.push(`Anclaje químico: el hormigón tiene ${n0(v.ha)} mm de espesor y necesita al menos h<sub>ef</sub> + máx(30 mm; 2·d<sub>0</sub>) = ${n0(hmin)} mm (§17.9.4).`); }
   R.steps.push({ id: 'det', t: 'Detalles constructivos', sub: 'DG1 §2.6–2.8', eqs: eqs7 });
 
   R.zN = zN; R.zV = zV; R.Vu = Vu; R.useFric = useFric; R.Pu = Pu; R.Mu = Mu;
@@ -2002,6 +2123,9 @@ function run(ev) {
   $('ld').innerHTML = t === 'C' ? 'D diámetro exterior<small>mm</small>' : t === 'R' ? 'd altura del tubo<small>mm (dirección N)</small>' : 'd altura<small>mm (dirección N)</small>';
   $('lbf').innerHTML = t === 'R' ? 'b ancho del tubo<small>mm (dirección B)</small>' : 'b<sub>f</sub> ancho de ala<small>mm (dirección B)</small>';
   $('ltf').innerHTML = t === 'W' ? 't<sub>f</sub> espesor de ala<small>mm</small>' : 't espesor de pared<small>mm</small>';
+  { const isA = $('atype').value === 'A', src = $('adhSrc').value; $('fAdh').style.display = isA ? '' : 'none';
+    if (isA) { const D = adhData({ adhSrc: src, tcr: $('tcr').value, tunc: $('tunc').value, kcc: $('kcc').value, da: $('da').value }); ['tcr', 'tunc', 'kcc'].forEach(id => { $(id).disabled = src !== 'man'; }); if (src !== 'man') { $('tcr').value = D.tcr; $('tunc').value = D.tunc; $('kcc').value = D.kc; }
+      $('adhHint').innerHTML = D.aci ? `<b>Valores mínimos del reglamento</b> (ACI 318-19 Tabla 17.6.5.2.5, ${D.env}): son <b>conservadores</b> y sirven cuando todavía no se eligió el producto. Con un producto definido, elegí «Producto» y cargá τ<sub>cr</sub>, τ<sub>uncr</sub>, k<sub>c</sub> y la categoría de su informe (ICC-ES ESR según ACI 355.4, o ETA).` : 'Valores del producto: copialos del informe de evaluación (ESR o ETA) para el diámetro, la profundidad, el rango de temperatura y la condición de la perforación (seca, húmeda, con agua) de la obra.'; } }
   $('fehook').style.display = v.atype === 'J' ? '' : 'none'; $('fLay4').style.display = $('alay').value === '4' ? '' : 'none'; $('fhead').style.display = v.atype === 'H' ? '' : 'none'; $('fheadPl').style.display = v.atype === 'H' && v.head === 'plate' ? '' : 'none';
   $('lugF').style.display = v.lug === 'lug' ? '' : 'none';
   const isP = t === 'P';
@@ -2122,6 +2246,29 @@ var MF = (() => {
     b += T(cx, 30, 'Cabeza: tuerca hexagonal pesada', { s: 11, b: 1 }) + `<polygon points="${hx(cx, F * k / Math.sqrt(3))}" fill="${C.cone}" fill-opacity=".5" stroke="#7f1d1d"/><circle cx="${cx}" cy="${cy}" r="${da * k / 2}" fill="${C.rod}"/>`;
     b += dH(cx - F * k / 2, cx + F * k / 2, cy + F * k / 2 + 22, `F = 1,5·d + 3,2 = ${f0(F, 1)}`) + T(cx, 196, `A<tspan font-size="8" dy="3">brg</tspan><tspan dy="-3"> = 0,866·F² − A</tspan><tspan font-size="8" dy="3">g</tspan><tspan dy="-3"> = ${f0(R.Abrg || 0)} mm² (naranja)</tspan>`, { s: 10.5 });
     return svg(560, 206, b); }
+  // 3b) adherencia del anclaje químico
+  function bondFig(v, R) { const A = R.adh; if (!A || !A.BD) return ''; const b = A.BD, da = +v.da, d0 = +v.d0 || da + 4, hef = +v.hef; let s = '';
+    // elevación: barra, resina, τ a lo largo de h_ef
+    const k = Math.min(150 / hef, 2), x0 = 150, y0 = 84, yh = y0 + hef * k, wr = Math.max(8, da * k * 1.4), wh = Math.max(wr + 8, d0 * k * 1.4);
+    s += T(150, 18, 'Elevación: la resina transmite la tracción por adherencia', { s: 11, b: 1 }) + `<rect x="20" y="${y0}" width="260" height="${hef * k + 36}" fill="${C.conc}" stroke="${C.concS}"/>`;
+    s += `<rect x="${x0 - wh / 2}" y="${y0}" width="${wh}" height="${hef * k}" fill="#fde68a" stroke="#b45309" stroke-dasharray="3 2"/><rect x="${x0 - wr / 2}" y="${y0 - 26}" width="${wr}" height="${hef * k + 26}" fill="${C.rod}"/>`;
+    for (let i = 0; i < 6; i++) { const yy = y0 + hef * k * (i + .5) / 6; s += `<path d="M${x0 - wh / 2 - 2},${yy + 6} V${yy - 6} m-3,5 l3,-5 l3,5 M${x0 + wh / 2 + 2},${yy + 6} V${yy - 6} m-3,5 l3,-5 l3,5" stroke="#b45309" stroke-width="1.3" fill="none"/>`; }
+    s += `<path d="M${x0},${y0 - 30} V${y0 - 48}" stroke="${C.rod}" stroke-width="3"/><path d="M${x0 - 6},${y0 - 40} l6,-10 l6,10" fill="${C.rod}"/>` + T(x0 + 10, y0 - 38, `N<tspan font-size="8" dy="3">ua</tspan><tspan dy="-3"> = ${f0((R.NuaRod || 0) / 1e3, 1)} kN</tspan>`, { a: 'start', b: 1, c: C.rod });
+    s += dV(46, y0, yh, `h<tspan font-size="8" dy="3">ef</tspan><tspan dy="-3"> = ${f0(hef)}</tspan>`, null, true) + T(x0 + wh / 2 + 8, y0 + hef * k * .45, `τ = ${f0(b.tau, 2)} MPa`, { a: 'start', s: 10.5, c: '#b45309', b: 1 });
+    s += dH(x0 - wh / 2, x0 + wh / 2, yh + 16, `d<tspan font-size="8" dy="3">0</tspan><tspan dy="-3"> = ${f0(d0)}</tspan>`) + T(x0, yh + 32, `barra d = ${f0(da, 1)} mm · resina en el anillo`, { s: 10, c: C.mut });
+    s += T(150, yh + 52, `N<tspan font-size="8" dy="3">ba</tspan><tspan dy="-3"> = λ·τ·π·d·h</tspan><tspan font-size="8" dy="3">ef</tspan><tspan dy="-3"> = ${f0(b.Nba / 1e3, 1)} kN por anclaje</tspan>`, { s: 10.5, b: 1 });
+    // planta: áreas de influencia c_Na de los anclajes traccionados y bordes
+    const ws = b.xMax - b.xMin + 2 * b.cNa, hs = b.yMax - b.yMin + 2 * b.cNa, kp = Math.min(240 / ws, 200 / hs), px = 330, py = 46, X = x => px + 20 + (x - b.xMin + b.cNa) * kp, Y = y => py + (b.yMax + b.cNa - y) * kp;
+    s += T(px + 150, 18, 'Planta: área de influencia A<tspan font-size="8" dy="3">Na</tspan><tspan dy="-3"> (c</tspan><tspan font-size="8" dy="3">Na</tspan><tspan dy="-3"> alrededor de cada anclaje)</tspan>', { s: 11, b: 1 });
+    const xa = b.xMin - Math.min(b.cL, b.cNa), xb = b.xMax + Math.min(b.cR, b.cNa), ya = b.yMin - Math.min(b.cBo, b.cNa), yb = b.yMax + Math.min(b.cT, b.cNa);
+    s += `<rect x="${X(b.xMin - b.cNa)}" y="${Y(b.yMax + b.cNa)}" width="${ws * kp}" height="${hs * kp}" fill="none" stroke="#94a3b8" stroke-dasharray="3 3"/>`;
+    s += `<rect x="${X(xa)}" y="${Y(yb)}" width="${(xb - xa) * kp}" height="${(yb - ya) * kp}" fill="#f59e0b" fill-opacity=".22" stroke="#b45309" stroke-dasharray="5 3"/>`;
+    [[b.cR < b.cNa, 'x', b.xMax + b.cR], [b.cL < b.cNa, 'x', b.xMin - b.cL], [b.cT < b.cNa, 'y', b.yMax + b.cT], [b.cBo < b.cNa, 'y', b.yMin - b.cBo]].forEach(([on, ax, q]) => { if (!on) return; s += ax === 'x' ? `<line x1="${X(q)}" y1="${Y(b.yMax + b.cNa) - 6}" x2="${X(q)}" y2="${Y(b.yMin - b.cNa) + 6}" stroke="${C.txt}" stroke-width="2.5"/>` : `<line x1="${X(b.xMin - b.cNa) - 6}" y1="${Y(q)}" x2="${X(b.xMax + b.cNa) + 6}" y2="${Y(q)}" stroke="${C.txt}" stroke-width="2.5"/>`; });
+    b.tA.forEach(([x, y]) => { s += `<rect x="${X(x - b.cNa)}" y="${Y(y + b.cNa)}" width="${2 * b.cNa * kp}" height="${2 * b.cNa * kp}" fill="none" stroke="#f59e0b" stroke-opacity=".55"/><circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="${C.rod}"/>`; });
+    const yd = Y(b.yMin - b.cNa) + 16; s += dH(X(b.xMax), X(b.xMax + b.cNa), yd, `c<tspan font-size="8" dy="3">Na</tspan><tspan dy="-3"> = ${f0(b.cNa)}</tspan>`);
+    s += T(px + 150, yd + 24, `A<tspan font-size="8" dy="3">Na</tspan><tspan dy="-3"> = ${f0(b.ANa)} mm² · A</tspan><tspan font-size="8" dy="3">Nao</tspan><tspan dy="-3"> = (2·c</tspan><tspan font-size="8" dy="3">Na</tspan><tspan dy="-3">)² = ${f0(b.ANao)} mm²</tspan>`, { s: 10.5 });
+    s += T(px + 150, yd + 40, 'naranja: área que trabaja · línea negra: borde del pedestal que la recorta', { s: 10, c: C.mut });
+    const H = Math.max(yh + 64, yd + 50); return svg(660, H, s); }
   // 4) descascaramiento lateral
   function blow(v, R) { const ca1 = R.edge ? Math.min(R.edge.cN, R.edge.cB) : 0, hef = +v.hef; let b = '';
     b += `<rect x="20" y="30" width="300" height="180" fill="${C.conc}" stroke="${C.concS}"/><line x1="320" y1="30" x2="320" y2="210" stroke="${C.txt}" stroke-width="2.5"/>` + T(326, 120, 'borde', { a: 'start', s: 10.5, c: C.mut });
@@ -2158,7 +2305,7 @@ var MF = (() => {
     b += dV(x0 + 18, y0, yh, `h<tspan font-size="8" dy="3">ef</tspan><tspan dy="-3"> = ${f0(hef)}</tspan>`) + T(x0 - r / 2, yh + 22, 'el anclaje gira y arranca un cono del lado opuesto al corte', { s: 10.5, c: C.mut });
     b += T(200, yh + 40, `φV<tspan font-size="8" dy="3">cpg</tspan><tspan dy="-3"> = φ · k</tspan><tspan font-size="8" dy="3">cp</tspan><tspan dy="-3"> · N</tspan><tspan font-size="8" dy="3">cbg</tspan><tspan dy="-3"> (k</tspan><tspan font-size="8" dy="3">cp</tspan><tspan dy="-3"> = ${hef >= 65 ? 2 : 1})</tspan>`, { s: 10.5 });
     return svg(400, yh + 52, b); }
-  return function (ref, v, R) { try { if (/Resistencia del acero/.test(ref)) return steel(v, R); if (/Arrancamiento del hormigón \(cono\)/.test(ref)) return cone(v, R); if (/pullout\) · ACI 17\.6\.3/.test(ref)) return pullout(v, R);
+  return function (ref, v, R) { try { if (/Resistencia del acero/.test(ref)) return steel(v, R); if (/Arrancamiento del hormigón \(cono\)/.test(ref)) return cone(v, R); if (/pullout\) · ACI 17\.6\.3/.test(ref)) return pullout(v, R); if (/Adherencia del anclaje químico/.test(ref)) return bondFig(v, R);
       if (/Descascaramiento lateral/.test(ref)) return blow(v, R); if (/^Acero · /.test(ref)) return shSteel(v, R); if (/Arrancamiento del borde por corte/.test(ref)) return wedge(v, R); if (/Desprendimiento por palanca/.test(ref)) return pry(v, R); } catch (e) { console.warn(e); } return ''; };
 })();
 /* ===== armadura de anclaje: esquemas a escala del cono (elevación) y de la cuña de corte (planta), con la franja donde cuentan las barras ===== */
