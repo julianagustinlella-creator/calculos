@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pilote lateral</title>
+<meta name="claude:search" content="Calculadora de pilotes y pozos con carga horizontal: Winkler, Broms y Blum, con diagrama de interacción, cuantía y estribos de hormigón armado. Se cargan suelo, pilote y cargas y se ven al instante el esquema del pilote deformado, un semáforo de verificaciones y los gráficos de cada método. Parecido a una hoja de cálculo geotécnica o a LPILE simplificado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -10,6 +11,7 @@
   --soil:#B08447; --soil-bg:#EFE5D4; --accent:#2B5C7E; --accent-bg:#E1EBF2;
   --ok:#2E7D4F; --ok-bg:#E1F1E6; --bad:#B23A2E; --bad-bg:#F6E1DE; --warn:#9A6A00; --warn-bg:#F7EDD2;
   --c2:#8A4F9E; --grid:#E6E9E2;
+  --hero:#3b2a19; --hero-ink:#fbf3e6; --hero-mut:#e0cfb5; --hero-line:#5c4630; --hero-field:#4a3622; --sand:#e3b26a;
   --sans:"IBM Plex Sans",system-ui,sans-serif; --cond:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -34,70 +36,98 @@ fieldset.sol{background:var(--accent-bg);border-radius:8px;padding:10px 10px 6px
 fieldset.sol legend{color:var(--accent);float:left;width:100%}
 .solsum{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12.5px;margin:6px 0;line-height:1.6}
 .solsum b{font-family:var(--mono);font-weight:500}
-.what{background:var(--accent-bg);border-radius:6px;padding:9px 12px;margin:8px 0 12px;font-size:13px;max-width:90ch}
+.what{background:var(--accent-bg);border-radius:10px;padding:12px 14px;margin:10px 0 14px;font-size:14.5px;max-width:95ch}
 .what b{color:var(--accent)}
 .card .w{font-size:11.5px;color:var(--muted);margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
 .exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .exp input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:13px var(--sans);width:220px;max-width:100%}
-.btn{border:1px solid var(--accent);background:var(--accent);color:var(--panel);border-radius:6px;padding:6px 12px;font:500 13px var(--sans);cursor:pointer}
-.btn.sec{background:var(--panel);color:var(--accent)}
-#expmsg{font-size:12px;color:var(--muted);width:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;padding:20px 16px 40px}
+.btn{border:0;background:var(--sand);color:#2a1d0e;border-radius:8px;padding:10px 14px;min-height:42px;font:600 14.5px var(--sans);cursor:pointer}
+.btn.sec{background:transparent;color:var(--hero-ink);border:1px solid var(--hero-line)}
+#expmsg{font-size:13px;color:var(--hero-mut);width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;overflow-x:clip}
 h1,h2,h3{font-family:var(--cond);font-weight:600;text-wrap:balance;margin:0}
-h1{font-size:26px;letter-spacing:.2px} h2{font-size:19px} h3{font-size:15px}
-.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05} h2{font-size:22px} h3{font-size:16px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw) 48px}
+*{min-width:0}
+.hero{background:var(--hero);color:var(--hero-ink);margin:0 calc(-1*max(16px,3vw)) 22px;padding:28px max(16px,3vw) 26px}
+.hero-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;max-width:1320px;margin:0 auto}
+@media (max-width:900px){.hero-g{grid-template-columns:1fr}}
+.hero h1{color:var(--hero-ink)}
+.hero p.sub{margin:10px 0 18px;max-width:60ch;color:var(--hero-mut);font-size:16px}
+.howto{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.howto li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px;color:var(--hero-mut)}
+.howto li b{color:var(--hero-ink);display:block;font-size:15.5px}
+.howto .nb{width:34px;height:34px;border-radius:50%;background:var(--sand);color:#2a1d0e;display:grid;place-items:center;font:600 16px var(--cond)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{padding:10px 12px;border:1px solid var(--hero-line);border-radius:8px;background:var(--hero-field);color:var(--hero-ink);font:15px var(--sans);flex:1 1 220px}
+.figbox{background:var(--hero-field);border:1px solid var(--hero-line);border-radius:14px;padding:12px}
+.figbox svg{display:block;width:100%;height:auto}
+.figbox svg text{fill:var(--hero-mut);font-size:11px}
+.checks{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.checks li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:13.5px;background:var(--hero-field);border:1px solid var(--hero-line);color:var(--hero-ink);cursor:pointer}
+.checks li i,.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block;background:var(--muted)}
+.checks li.ok i,.dot.ok{background:#3fb56f}.checks li.bad i,.dot.bad{background:#ef5a48}
+.checks li span{margin-left:auto;font:500 13px var(--mono)}
+details.theory{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:10px 0 16px}
+details.theory>summary{cursor:pointer;padding:12px 14px;font:600 15px var(--cond);color:var(--accent);list-style:none}
+details.theory>summary::before{content:"+ ";}details.theory[open]>summary::before{content:"− ";}
+details.theory .tb{padding:0 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:760px){details.theory .tb{grid-template-columns:1fr}}
+details.theory svg{width:100%;height:auto;display:block;background:var(--panel);border-radius:8px;border:1px solid var(--line)}
+details.theory p{margin:0 0 8px}
 header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
 header.top p{margin:4px 0 0;color:var(--muted);max-width:70ch}
-.units{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.units button{border:0;background:var(--panel);color:var(--ink);padding:6px 14px;font:500 13px var(--sans);cursor:pointer}
-.units button.on{background:var(--accent);color:var(--panel)}
-.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.units{display:flex;border:1px solid var(--hero-line);border-radius:8px;overflow:hidden}
+.units button{border:0;background:transparent;color:var(--hero-ink);padding:10px 14px;min-height:42px;font:500 14px var(--sans);cursor:pointer}
+.units button.on{background:var(--sand);color:#2a1d0e}
+.layout{display:grid;grid-template-columns:370px minmax(0,1fr);gap:22px;align-items:start}
 @media (max-width:900px){.layout{grid-template-columns:1fr}}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 @media (max-width:900px){aside{position:static;max-height:none}}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 4px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0 8px}
 fieldset:first-of-type{border-top:0;padding-top:0}
-legend{font:600 11px var(--cond);letter-spacing:1px;text-transform:uppercase;color:var(--soil);padding:0 0 6px}
-.f{display:grid;grid-template-columns:1fr 92px 46px;align-items:center;gap:6px;margin:5px 0}
-.f label{font-size:13px;color:var(--ink)}
-.f input,.f select{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:13px var(--mono);text-align:right}
+legend{font:600 17px var(--cond);color:var(--ink);padding:0 0 8px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 104px 48px;align-items:center;gap:8px;margin:7px 0}
+.f label{font-size:14px;color:var(--ink);line-height:1.25}
+.f input,.f select{width:100%;padding:8px 8px;min-height:40px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:15px var(--mono);text-align:right}
 .f select{text-align:left;font-family:var(--sans)}
-.f .u{font:11px var(--mono);color:var(--muted)}
+.f .u{font:12px var(--mono);color:var(--muted)}
 .f input:focus,.f select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:4px 0 8px}
-.seg button{border:0;background:var(--bg);color:var(--ink);padding:6px;font:500 13px var(--sans);cursor:pointer}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:6px 0 10px}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:10px 6px;min-height:42px;font:500 14px var(--sans);cursor:pointer}
 .seg button.on{background:var(--soil);color:#fff}
-.hint{font-size:11.5px;color:var(--muted);margin:2px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 8px;line-height:1.45}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.card .k{font:600 11px var(--cond);letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
-.card .v{font:500 22px var(--mono);font-variant-numeric:tabular-nums;margin-top:2px}
-.card .s{font-size:12px;color:var(--muted)}
-.pill{display:inline-block;font:600 11px var(--cond);letter-spacing:.6px;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .k{font:600 14px var(--cond);color:var(--muted)}
+.card .v{font:500 26px var(--mono);font-variant-numeric:tabular-nums;margin-top:2px}
+.card .s{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font:600 12.5px var(--cond);padding:2px 9px;border-radius:20px}
 .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.info{background:var(--accent-bg);color:var(--accent)}
-nav.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
-nav.tabs button{border:0;background:none;color:var(--muted);padding:8px 12px;font:600 14px var(--cond);letter-spacing:.3px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-nav.tabs button.on{color:var(--ink);border-bottom-color:var(--soil)}
-section.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+nav.tabs button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;min-height:44px;border-radius:24px;font:600 15px var(--cond);cursor:pointer;text-align:left}
+nav.tabs button small{font:400 12.5px var(--sans);color:var(--muted)}
+nav.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}nav.tabs button.on small{color:var(--bg);opacity:.75}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px);margin-bottom:16px}
 section.panel>h2{margin-bottom:4px}
 .lead{color:var(--muted);margin:0 0 12px;max-width:80ch}
 .plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.plot{border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg)}
+.plot{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
 .plot svg{display:block;width:100%;height:auto}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:760px){.two{grid-template-columns:1fr}}
-table{border-collapse:collapse;width:100%;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{font:600 12px var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+th{font:600 13.5px var(--cond);color:var(--muted)}
 td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.gov td{background:var(--accent-bg)}
 .tw{overflow-x:auto}
 .eq{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px 10px;margin:8px 0;white-space:pre-wrap;overflow-x:auto}
 .note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--soil);padding:4px 10px;margin:10px 0;border-radius:0}
-.reco{background:var(--soil-bg);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.reco{background:var(--soil-bg);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14.5px}
 .reco h3{margin-bottom:4px}
 .reco ul{margin:6px 0 0;padding-left:18px}
-svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+svg text{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
 .layc{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:6px}
 .layc .lh{display:flex;align-items:center;gap:8px;font-size:12px}.layc .lh span{color:var(--muted);font-family:var(--mono);flex:1}
 .layc .lh button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
@@ -109,16 +139,24 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
 </style>
 
 <div class="wrap">
-<header class="top">
+<header class="hero"><div class="hero-g">
   <div>
-    <h1>Pilote cargado lateralmente</h1>
-    <p>Winkler (Matlock-Reese / Davisson-Gill), Broms y Blum según Das, <i>Fundamentos de Ingeniería de Cimentaciones</i>, §11.16. Cambiá cualquier dato y todo se recalcula.</p>
+    <h1>Pilote con carga lateral</h1>
+    <p class="sub">Verificá un pilote o pozo empujado de costado: cuánto se mueve, si el suelo lo aguanta, si está bien enterrado y si su armadura resiste. Todo se recalcula al cambiar un dato.</p>
+    <ol class="howto">
+      <li><span class="nb">1</span><div><b>Cargá las solicitaciones</b>La fuerza horizontal en la cabeza, a qué altura actúa y si la cabeza puede girar.</div></li>
+      <li><span class="nb">2</span><div><b>Describí el suelo y el pilote</b>Tipo de suelo, largo, diámetro o sección, hormigón. Cada dato tiene su ayuda.</div></li>
+      <li><span class="nb">3</span><div><b>Mirá el semáforo y abrí cada pestaña</b>Cada verificación explica qué controla, con su teoría y sus gráficos.</div></li>
+    </ol>
+    <div class="tools"><input id="obra" placeholder="Obra / designación del pilote"><button class="btn" id="bdoc">Exportar memoria Word</button><button class="btn sec" id="bcopy">Copiar memoria</button>
+      <div class="units" role="group" aria-label="Unidades"><button id="u-t" class="on">t · m</button><button id="u-kN">kN · m</button></div>
+      <span id="expmsg"></span></div>
   </div>
-  <div class="exp"><input id="obra" placeholder="Obra / designación del pilote"><button class="btn" id="bdoc">Exportar memoria Word</button><button class="btn sec" id="bcopy">Copiar memoria</button><span id="expmsg"></span></div>
-  <div class="units" role="group" aria-label="Unidades">
-    <button id="u-t" class="on">t · m</button><button id="u-kN">kN · m</button>
+  <div>
+    <div class="figbox"><svg id="heroSk" viewBox="0 0 460 330" role="img" aria-label="Esquema del pilote con su deformada"></svg></div>
+    <ul class="checks" id="checks"></ul>
   </div>
-</header>
+</div></header>
 
 <div class="layout">
 <aside>
@@ -208,18 +246,29 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
   <div class="cards" id="cards"></div>
   <div class="reco" id="reco"></div>
   <nav class="tabs" role="tablist">
-    <button data-t="w" class="on">Winkler (elástico)</button>
-    <button data-t="b">Broms (carga última)</button>
-    <button data-t="bl">Blum (empotramiento)</button>
-    <button data-t="g">Cuándo usar cada método</button>
-    <button data-t="s">Sección H°A° (interacción)</button>
+    <button data-t="w" class="on"><i class="dot" id="d-w"></i><span>Deformación y momentos <small>Winkler</small></span></button>
+    <button data-t="b"><i class="dot" id="d-b"></i><span>Resistencia del suelo <small>Broms</small></span></button>
+    <button data-t="bl"><i class="dot" id="d-bl"></i><span>Empotramiento <small>Blum</small></span></button>
+    <button data-t="s"><i class="dot" id="d-s"></i><span>Armadura del pilote <small>H°A°</small></span></button>
+    <button data-t="g"><span>Qué método usar <small>guía</small></span></button>
   </nav>
 
   <div id="t-w">
     <section class="panel">
       <h2>Viga sobre fundación elástica de Winkler</h2>
       <p class="what"><b>Qué verifica:</b> el comportamiento del pilote en régimen elástico. Calcula cuánto se desplaza y gira la cabeza (verificación de servicio contra el desplazamiento admisible) y los diagramas de momento, corte y reacción del suelo en toda la longitud. Con Hu salen Mu y Vu para armar la sección.</p>
-      <p class="lead">Resuelve EpIp·x'''' + k·x = 0 (ec. 11.84) por diferencias finitas con 120 tramos. En arena k = nh·z (Matlock-Reese), en arcilla k = K·D constante (Davisson-Gill). Vale para pilotes rígidos, intermedios o largos, con cabeza libre o restringida. Diagramas con la carga de servicio Qg.</p>
+<details class="theory"><summary>Teoría y fórmulas</summary><div class="tb">
+<svg viewBox="0 0 320 240" role="img" aria-label="Modelo de Winkler"><rect x="0" y="40" width="320" height="200" fill="var(--soil-bg)"/><line x1="0" x2="320" y1="40" y2="40" stroke="var(--soil)" stroke-width="2"/>
+<rect x="150" y="20" width="20" height="200" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M98 30 L148 30" stroke="var(--accent)" stroke-width="3"/><path d="M148 30 l-9 -5 v10z" fill="var(--accent)"/><text x="98" y="22" style="fill:var(--accent)">H</text>
+<g stroke="var(--soil)" stroke-width="1.6" fill="none"><path d="M170 60 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l8 0"/><line x1="206" x2="206" y1="54" y2="66"/><path d="M170 92 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l15 0"/><line x1="213" x2="213" y1="86" y2="98"/><path d="M170 124 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l22 0"/><line x1="220" x2="220" y1="118" y2="130"/><path d="M170 156 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l29 0"/><line x1="227" x2="227" y1="150" y2="162"/><path d="M170 188 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l36 0"/><line x1="234" x2="234" y1="182" y2="194"/><path d="M170 220 l6 0 l4 -5 l6 10 l6 -10 l6 10 l4 -5 l43 0"/><line x1="241" x2="241" y1="214" y2="226"/></g>
+<text x="210" y="56">resortes k = nh·z</text><text x="210" y="236">(más rígidos abajo)</text><text x="6" y="236">pilote = viga de rigidez EpIp</text></svg>
+<div><p>El suelo se reemplaza por <b>resortes independientes</b> (hipótesis de Winkler) y el pilote por una <b>viga</b> que se apoya en ellos. Resolver la ecuación de la viga da el desplazamiento, el giro, el momento y el corte en toda la longitud.</p>
+<div class="eq">EpIp · d⁴x/dz⁴ + k(z) · x = 0      (Das, ec. 11.84)
+arena:   k = nh · z      → Matlock y Reese
+arcilla: k = K · D       → Davisson y Gill
+T = (EpIp / nh)^(1/5)     longitud característica</div>
+<p>Se resuelve por diferencias finitas con 120 tramos, así que vale para pilotes cortos, intermedios o largos. Es un modelo <b>elástico</b>: sirve para el desplazamiento de servicio y para el momento de diseño, no para la carga de rotura (eso es Broms).</p></div></div></details>
       <div class="plots" id="wplots"></div>
       <div class="two" style="margin-top:14px">
         <div class="tw"><table id="wtab"></table></div>
@@ -236,7 +285,19 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
     <section class="panel">
       <h2>Método de Broms: resistencia lateral última</h2>
       <p class="what"><b>Qué verifica:</b> la falla por carga lateral. Calcula la carga horizontal Qu que agota el empuje pasivo del suelo (pilote corto) o que forma rótulas plásticas en el pilote (pilote largo), y comprueba que Qu / H ≥ FS geotécnico. Es la verificación de seguridad del suelo frente al vuelco o desplazamiento del pilote.</p>
-      <p class="lead">Supone que el suelo alcanza su resistencia pasiva: 3·Kp·γ·z·D en arena, y 9·cu·D por debajo de 1,5D en arcilla. Revisa pilote corto (falla del suelo) e intermedio/largo (fluye el pilote con My). Gobierna el menor Qu. Las ecuaciones son las analíticas con las que se construyen los ábacos de las figuras 11.31 a 11.33.</p>
+<details class="theory"><summary>Teoría y fórmulas</summary><div class="tb">
+<svg viewBox="0 0 320 240" role="img" aria-label="Mecanismos de Broms"><rect x="0" y="40" width="320" height="200" fill="var(--soil-bg)"/><line x1="0" x2="320" y1="40" y2="40" stroke="var(--soil)" stroke-width="2"/>
+<g transform="rotate(-6 80 40)"><rect x="72" y="22" width="16" height="190" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/></g>
+<polygon points="90,40 90,205 150,205" fill="var(--bad)" fill-opacity=".22" stroke="var(--bad)"/><text x="40" y="232">corto: falla el suelo</text>
+<path d="M30 30 L70 30" stroke="var(--accent)" stroke-width="3"/><path d="M70 30 l-9 -5 v10z" fill="var(--accent)"/>
+<rect x="232" y="22" width="16" height="190" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><polygon points="250,40 250,110 280,110" fill="var(--bad)" fill-opacity=".22" stroke="var(--bad)"/>
+<circle cx="240" cy="110" r="7" fill="none" stroke="var(--bad)" stroke-width="2.4"/><text x="200" y="232">largo: rótula plástica</text>
+<path d="M190 30 L230 30" stroke="var(--accent)" stroke-width="3"/><path d="M230 30 l-9 -5 v10z" fill="var(--accent)"/></svg>
+<div><p>Broms busca la <b>carga de rotura Qu</b>: aumenta H hasta que algo cede. Si el pilote es fuerte, cede el <b>suelo</b> y el pilote gira entero (corto). Si es débil, se forma una <b>rótula plástica</b> en el pilote con My (largo). Gobierna el menor Qu.</p>
+<div class="eq">arena:   presión pasiva = 3 · Kp · γ · z · D,   Kp = tan²(45 + φ/2)
+arcilla: reacción = 9 · cu · D  (debajo de 1,5D)
+verificación:  Qu / H ≥ FS geotécnico</div>
+<p>Las fórmulas son las analíticas con que se construyen los ábacos 11.31 a 11.33 del Das. "Corto" y "largo" acá no son la clasificación por rigidez: dicen qué se rompe primero.</p></div></div></details>
       <div class="two">
         <div>
           <div class="tw"><table id="btab"></table></div>
@@ -256,7 +317,19 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
     <section class="panel">
       <h2>Método de Blum: empotramiento necesario</h2>
       <p class="what"><b>Qué verifica:</b> que la longitud enterrada alcance. Busca la profundidad t con la que el pasivo delante del pilote y la contrafuerza en la punta equilibran H. Si L ≥ t, el pilote tiene empotramiento suficiente. Es un control independiente de Broms para pilotes cortos en suelo granular.</p>
-      <p class="lead">Método clásico alemán para pilotes y tablestacas en suelo granular. El pilote gira como cuerpo rígido. Delante actúa el pasivo γ·Kp·z·b'/ηp hasta el punto de giro t₀, y debajo de t₀ el contraempuje se reemplaza por una fuerza concentrada C. Se impone momento nulo en t₀ y se alarga 20 %: t = 1,2·t₀. Sirve para <b>dimensionar</b> L; Broms sirve para <b>verificar</b> un L dado.</p>
+<details class="theory"><summary>Teoría y fórmulas</summary><div class="tb">
+<svg viewBox="0 0 320 240" role="img" aria-label="Esquema de Blum"><rect x="0" y="40" width="320" height="200" fill="var(--soil-bg)"/><line x1="0" x2="320" y1="40" y2="40" stroke="var(--soil)" stroke-width="2"/>
+<rect x="130" y="16" width="18" height="196" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M80 24 L128 24" stroke="var(--accent)" stroke-width="3"/><path d="M128 24 l-9 -5 v10z" fill="var(--accent)"/><text x="80" y="16" style="fill:var(--accent)">H</text>
+<polygon points="150,40 150,170 220,170" fill="var(--soil)" fill-opacity=".35" stroke="var(--soil)"/><text x="190" y="120">pasivo / ηp</text>
+<line x1="100" x2="190" y1="170" y2="170" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="196" y="174">t₀ punto de giro</text>
+<path d="M90 188 L128 188" stroke="var(--bad)" stroke-width="3"/><path d="M128 188 l-9 -5 v10z" fill="var(--bad)"/><text x="40" y="192" style="fill:var(--bad)">C</text>
+<line x1="160" x2="160" y1="40" y2="212" stroke="var(--muted)"/><text x="166" y="208">t = 1,2·t₀</text></svg>
+<div><p>Método clásico para <b>dimensionar</b> cuánto enterrar un poste, pozo o tablestaca en suelo granular. El pilote gira como cuerpo rígido alrededor de t₀; delante trabaja el empuje pasivo reducido por ηp, y debajo del giro el contraempuje se reemplaza por una fuerza C.</p>
+<div class="eq">momento nulo en t₀:   H·(e + t₀) = γ·Kp·b'·t₀³ / (6·ηp)
+empotramiento:        t = 1,2 · t₀
+ancho de cálculo:     b' = n · D   (n = 3 pilote aislado)</div>
+<p>Si L ≥ t, el pilote está bien enterrado. Es opcional: si Broms ya cumple con tu L, Blum no agrega una verificación nueva.</p></div></div></details>
       <div class="two">
         <div>
           <div class="tw"><table id="bltab"></table></div>
@@ -317,7 +390,19 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
     <section class="panel">
       <h2>Sección de hormigón armado: diagrama de interacción N–M</h2>
       <p class="what"><b>Qué verifica:</b> la resistencia estructural del pilote. Para cada combinación (Nu, Mu) comprueba que el punto caiga dentro del diagrama de interacción de diseño φPn–φMn, es decir que la sección resista flexo-compresión o flexo-tracción. También verifica la cuantía mínima de armadura longitudinal y la separación de estribos del IC 103-II (6.6.2) y el corte Vu ≤ φVc.</p>
-      <p class="lead">Sección circular (diámetro D, barras en la periferia) o rectangular (b × h, barras en el perímetro; flexión con H en la dirección de h). Compatibilidad de deformaciones: εcu = 0,003, bloque de Whitney 0,85f'c con β1, acero elastoplástico. El factor φ se elige abajo: IC 103-II usa φ = 0,90 constante para flexión con o sin axial (tabla 1.2, combinaciones con sismo) o φ = 1,00 si las solicitaciones salen del diseño por capacidad; CIRSOC 201 usa φ variable entre 0,65 (estribos) o 0,75 (zuncho) y 0,90 según la deformación εt de la barra más traccionada. El f'c es el del panel izquierdo. Compresión positiva.</p>
+<details class="theory"><summary>Teoría y fórmulas</summary><div class="tb">
+<svg viewBox="0 0 320 240" role="img" aria-label="Diagrama de interacción"><line x1="40" x2="300" y1="150" y2="150" stroke="var(--muted)"/><line x1="40" x2="40" y1="14" y2="226" stroke="var(--muted)"/>
+<path d="M40 24 C 150 30, 250 90, 250 140 C 250 175, 180 205, 40 220" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="2.4"/>
+<circle cx="150" cy="120" r="6" fill="var(--ok)"/><text x="160" y="116" style="fill:var(--ok)">dentro: cumple</text>
+<circle cx="262" cy="70" r="6" fill="var(--bad)"/><text x="196" y="62" style="fill:var(--bad)">fuera: no cumple</text>
+<text x="46" y="20">N compresión</text><text x="46" y="236">N tracción</text><text x="268" y="146">M</text></svg>
+<div><p>La sección resiste combinaciones de <b>axial N y momento M</b>. El diagrama de interacción es la frontera de lo que resiste: cada combinación (Nu, Mu) tiene que caer <b>adentro</b>.</p>
+<div class="eq">compatibilidad: εcu = 0,003, bloque 0,85·f'c·β1, acero elastoplástico
+φ:  IC 103-II tabla 1.2 → 0,90 (o 1,00 por capacidad)
+    CIRSOC 201 → 0,65/0,75 a 0,90 según εt
+cuantía mínima:  IC 103-II art. 6.6.2.1
+estribos:        IC 103-II art. 6.6.2.3, cap. 2 o cap. 7</div>
+<p>Sección circular (barras en la periferia) o rectangular (barras en el perímetro, H en la dirección de h). El f'c es el del panel de datos. Compresión positiva.</p></div></div></details>
       <div class="two">
         <div>
           <div class="f"><label for="fy">fy del acero</label><input id="fy" type="number" step="10" value="420"><span class="u">MPa</span></div>
@@ -361,7 +446,7 @@ svg .ttl{font-family:var(--cond);font-size:12px;font-weight:600;fill:var(--ink)}
 </div>
 
 <script>
-const G=9.80665;
+const G=10;
 let U='t', soil='arena', head='libre', loadMode='ult', hinge='si', duct='lim', shape='circ';
 const defs={gam:16.67,phi:30,nh:6000,cu:50,K:15000,L:2.5,D:0.9,fc:21,Eu:'',Iu:'',crk:1,My:245,Q:29.4,e:0,xadm:15,FS:1.5,gf:1,fb:3,etap:1.2};
 const dims={gam:'F/m3',nh:'F/m3',K:'F/m3',cu:'F/m2',My:'F·m',Q:'F'};
@@ -825,6 +910,41 @@ function drawStirrupsRect(p,sec,fc,fy,db,cov,dst){
   $('sttab').innerHTML='<tr><th>Verificación</th><th>Valor</th></tr>'+rows.map(r=>r[1]===''?`<tr><td colspan="2" style="background:var(--bg)">${r[0]}</td></tr>`:row(r)).join('');
   stirSketch(p,z1,z2,s1,s2,s3,pl,lim);
 }
+
+// ---------- esquema principal + semáforo ----------
+function drawHero(){
+  const L=LAST,p=L.p,w=L.w,rc=L.rc||{};if(!p||!w)return;
+  const W=460,H=330,gy=96,bot=300,ph=bot-gy,cx=200,dpx=Math.max(16,Math.min(46,p.D/p.L*ph*1.4)),Y=z=>gy+z/p.L*ph;
+  const sand=css('--sand')||'#e3b26a',ink=css('--hero-ink'),mut=css('--hero-mut'),acc='#7fc4ff',bad='#ef5a48';
+  let g=`<defs><pattern id="hp" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L10 0" stroke="${sand}" stroke-opacity=".25"/></pattern></defs>`;
+  g+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="${sand}" fill-opacity=".16"/><rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="url(#hp)"/><line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="${sand}" stroke-width="2.5"/>`;
+  const soilTxt=soil==='arena'?`Arena · φ = ${fmt(p.phi,0)}° · nh = ${fmt(fF(p.nh),0)} ${uF()}/m³`:soil==='arcilla'?`Arcilla · cu = ${fmt(fF(p.cu))} ${uF()}/m²`:'Suelo estratificado';
+  g+=`<text x="10" y="${H-10}">${soilTxt}</text>`;
+  const xs=w.x.map(v=>v*1000),xm=Math.max(...xs.map(Math.abs),1e-9),sc=46/xm;
+  if(head==='libre'){const ey=gy-Math.min(60,p.e/p.L*ph+(p.e>0?14:0));g+=`<rect x="${cx-9}" y="${gy-64}" width="18" height="${64}" fill="${mut}" fill-opacity=".35" stroke="${ink}" stroke-opacity=".6"/>`;
+    g+=`<line x1="${cx-130}" x2="${cx-dpx/2-4}" y1="${ey}" y2="${ey}" stroke="${acc}" stroke-width="3.5"/><path d="M${cx-dpx/2-4} ${ey} l-12 -7 v14z" fill="${acc}"/><text x="${cx-130}" y="${ey-8}" style="fill:${acc};font-size:13px;font-weight:600">H = ${fmt(fF(p.gf*p.Q),1)} ${uF()}</text>`;
+    if(p.e>0)g+=`<text x="${cx+30}" y="${(ey+gy)/2}">e = ${fmt(p.e)} m</text>`}
+  else{g+=`<rect x="${cx-70}" y="${gy-30}" width="140" height="30" fill="${mut}" fill-opacity=".35" stroke="${ink}" stroke-opacity=".6"/><text x="${cx}" y="${gy-12}" text-anchor="middle" style="fill:${ink}">cabezal (no gira)</text>`;
+    g+=`<line x1="${cx-150}" x2="${cx-72}" y1="${gy-15}" y2="${gy-15}" stroke="${acc}" stroke-width="3.5"/><path d="M${cx-72} ${gy-15} l-12 -7 v14z" fill="${acc}"/><text x="${cx-150}" y="${gy-24}" style="fill:${acc};font-size:13px;font-weight:600">H = ${fmt(fF(p.gf*p.Q),1)} ${uF()}</text>`}
+  g+=`<rect x="${cx-dpx/2}" y="${gy}" width="${dpx}" height="${ph}" fill="${ink}" fill-opacity=".1" stroke="${ink}" stroke-opacity=".45" stroke-dasharray="4 3"/>`;
+  const pts=w.z.map((z,i)=>`${(cx+xs[i]*sc).toFixed(1)},${Y(z).toFixed(1)}`);
+  g+=`<polygon points="${cx-dpx/2+xs[0]*sc},${gy} ${w.z.map((z,i)=>`${(cx-dpx/2+xs[i]*sc).toFixed(1)},${Y(z).toFixed(1)}`).join(' ')} ${w.z.slice().reverse().map((z,k)=>{const i=w.z.length-1-k;return `${(cx+dpx/2+xs[i]*sc).toFixed(1)},${Y(z).toFixed(1)}`}).join(' ')}" fill="#cfd6db" stroke="${ink}" stroke-width="1.5"/>`;
+  g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${acc}" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+  g+=`<text x="${cx+dpx/2+xs[0]*sc+8}" y="${gy+16}" style="fill:${ink};font-size:12.5px">x = ${fmt(L.x0*1000,1)} mm</text>`;
+  if(DES.zMu>0&&DES.zMu<=p.L){const yM=Y(DES.zMu);g+=`<circle cx="${cx}" cy="${yM}" r="9" fill="none" stroke="${bad}" stroke-width="2.5"/><line x1="${cx+12}" x2="${cx+60}" y1="${yM}" y2="${yM}" stroke="${bad}"/><text x="${cx+64}" y="${yM-3}" style="fill:${bad};font-weight:600;font-size:12.5px">M máx ${fmt(fF(DES.Mu),1)} ${uM()}</text><text x="${cx+64}" y="${yM+11}">a ${fmt(DES.zMu)} m</text>`}
+  g+=`<line x1="${cx-90}" x2="${cx-90}" y1="${gy}" y2="${bot}" stroke="${mut}"/><path d="M${cx-94} ${gy} h8 M${cx-94} ${bot} h8" stroke="${mut}"/><text x="${cx-96}" y="${(gy+bot)/2}" text-anchor="end">L = ${fmt(p.L)} m</text>`;
+  g+=`<text x="${cx}" y="${bot+16}" text-anchor="middle">${shape==='rect'?fmt(p.D*100,0)+' × '+fmt(p.hs*100,0)+' cm':'Ø '+fmt(p.D*100,0)+' cm'} · ${L.cls.toLowerCase()}</text>`;
+  g+=`<text x="${W-8}" y="18" text-anchor="end" style="font-size:11px">deformada exagerada</text>`;
+  $('heroSk').innerHTML=g;
+  // semáforo
+  const res=rc.res||[],flex=res.length?res.every(c=>c.ratio<=1):null,st=$('sttab')?!$('sttab').querySelector('.pill.bad'):null;
+  const C=[['Desplazamiento',Math.abs(L.x0)<=p.xadm,fmt(L.x0*1000,1)+' mm','w'],['Suelo (Broms)',L.br.gov/p.Q>=p.FS,'FS '+fmt(L.br.gov/p.Q,2),'b'],['Empotramiento',p.L>=L.bl.t,'t '+fmt(L.bl.t)+' m','bl'],
+    ['Flexión N–M',flex,res.length?fmt(Math.max(...res.map(c=>c.ratio))*100,0)+' %':'—','s'],['Cuantía',L.rho?L.rho.rhoOK:null,L.rho?fmt(rc.sec.rho*100,2)+' %':'—','s'],['Estribos',st,'','s'],['Corte',rc.Vu!=null?rc.Vu<=rc.phiVc:null,rc.Vu!=null?fmt(rc.Vu/rc.phiVc*100,0)+' %':'—','s']];
+  $('checks').innerHTML=C.map(c=>`<li class="${c[1]==null?'':c[1]?'ok':'bad'}" data-go="${c[3]}"><i></i>${c[0]}<span>${c[2]}</span></li>`).join('');
+  $('checks').querySelectorAll('li').forEach(li=>li.onclick=()=>{document.querySelector(`nav.tabs button[data-t="${li.dataset.go}"]`).click();document.querySelector('nav.tabs').scrollIntoView({behavior:'smooth'})});
+  const set=(id,v)=>{const d=$(id);if(d)d.className='dot '+(v==null?'':v?'ok':'bad')};
+  set('d-w',C[0][1]);set('d-b',C[1][1]);set('d-bl',C[2][1]);set('d-s',[C[3][1],C[4][1],C[5][1],C[6][1]].every(v=>v!==false));
+}
 // ---------- main ----------
 const CW=['Rigidez del pilote frente al suelo: define qué método aplica.','Servicio: cuánto se corre la cabeza con H (Winkler).','Momento para armar la sección: el mayor entre Winkler (elástico) y el reparto plástico de Broms, ambos con Hu.','Falla del suelo o del pilote por carga lateral (Broms).','Dos controles por separado: que el suelo no falle (Broms) y que la cabeza no se corra más que el admisible. Gobierna el mayor %; menos de 100 % cumple.','Longitud enterrada necesaria por equilibrio (Blum).'];
 function row(c){return '<tr>'+c.map((x,i)=>i?`<td class="n">${x}</td>`:`<td>${x}</td>`).join('')+'</tr>'}
@@ -932,6 +1052,7 @@ function calc(){
   $('blplots').innerHTML=profile('Pasivo neto',uq(),zb,pb.map(fF),c4,bl.t0,(X,Y)=>`<text x="${X(0)+4}" y="${Y(bl.t0)-6}" style="fill:${css('--bad')}">C = ${fmt(fF(bl.C),1)} ${uF()} en t₀</text>`)+profile('Momento (Blum)',uM(),zb,mb.map(fF),c2,bl.t0);
   LAST={p,T,R,rel,ch,cls,w,br,bd,bl,Mabs,iM,x0,Qadm,hasVu};
   drawRC(p,Mabs,Math.max(...w.V.map(Math.abs)));
+  drawHero();
 }
 
 // ---------- memoria de cálculo (Word) ----------
