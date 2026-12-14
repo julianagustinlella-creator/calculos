@@ -1961,7 +1961,7 @@ function renderSteps(R) {
 /* ===================== Entrada / salida ===================== */
 function setSel(el, val) { el.value = val; if (el.value !== String(val) && isFinite(+val)) { const o = [...el.options].filter(x => isFinite(+x.value) && x.value !== ''); if (o.length) el.value = o.reduce((p, q) => Math.abs(+q.value - +val) < Math.abs(+p.value - +val) ? q : p).value; } }
 const LOADK = ['Mu', 'Nu', 'Vu', 'cM2', 'cVc'];
-function setVals(o) { o = Object.assign({}, o); if (o.wcs === undefined && o.wst !== undefined) o.wcs = o.wst; if (o.cplug === undefined) o.cplug = '0'; if (o.jtype === undefined || (!['VC', 'VK', 'CJ', 'DG', 'DV', 'RT', 'TU', 'BP'].includes(o.jtype) && (o.conn === 'emp') !== ['EV', 'CU', 'EC'].includes(o.jtype))) o.jtype = ''; if (o.slope === undefined) o.slope = 0; if (o.smat === undefined && o.pmat !== undefined) o.smat = o.pmat; if (o.csmat === undefined && o.cmat !== undefined) o.csmat = o.cmat; IDS.forEach(k => { const el = $(k); if (o[k] === undefined || !el) return; if (el.tagName === 'SELECT') setSel(el, o[k]); else el.value = LOADK.includes(k) && UF !== 1 && o[k] !== '' && isFinite(+o[k]) ? Math.round(+o[k] / UF * 1000) / 1000 : o[k]; }); }
+function setVals(o) { o = Object.assign({}, o); if (o.wcs === undefined && o.wst !== undefined) o.wcs = o.wst; if (o.cplug === undefined) o.cplug = '0'; if (o.jtype === undefined || (!['VC', 'VK', 'CJ', 'DG', 'DV', 'RT', 'TU', 'VT', 'BP'].includes(o.jtype) && (o.conn === 'emp') !== ['EV', 'CU', 'EC'].includes(o.jtype))) o.jtype = ''; if (o.slope === undefined) o.slope = 0; if (o.smat === undefined && o.pmat !== undefined) o.smat = o.pmat; if (o.csmat === undefined && o.cmat !== undefined) o.csmat = o.cmat; IDS.forEach(k => { const el = $(k); if (o[k] === undefined || !el) return; if (el.tagName === 'SELECT') setSel(el, o[k]); else el.value = LOADK.includes(k) && UF !== 1 && o[k] !== '' && isFinite(+o[k]) ? Math.round(+o[k] / UF * 1000) / 1000 : o[k]; }); }
 function getVals() { const o = {}; IDS.forEach(k => { const el = $(k); o[k] = el.type === 'number' ? +el.value : el.value; if (LOADK.includes(k)) o[k] = o[k] * UF; }); return o; }
 /* ===== Tipos de unión (galería del primer apartado) ===== */
 const TYPES = {
@@ -1979,6 +1979,7 @@ const TYPES = {
   DV: { ok: 1, x2: 1, q: ['Axial y ángulo de las diagonales', 'Sección de la diagonal y bulones', 'Cartela, viga y largo soldado'], n: 'Diagonales a una viga (V / K)', d: 'Una o dos diagonales que llegan con cartela al ala de una viga: fuerzas en la interfaz, fluencia y pandeo local del alma (J10), cartela (DG29).' },
   RT: { ok: 1, x2: 1, q: ['Axial y ángulo de la diagonal', 'Sección de la diagonal y bulones', 'Cartela, cordón y largo soldado'], n: 'Nudo de reticulado con cartela', d: 'Cordón, montante y diagonales de ángulos o UPN que se juntan en una cartela.' },
   TU: { ok: 1, x2: 1, q: ['Tipo de nudo: K, T/Y o X', 'Tubo del cordón y su uso', 'Tubo de la diagonal, ángulo, separación y axial'], n: 'Nudos de tubos (K, N, T, Y, X)', d: 'Uniones directas entre tubos: plastificación del cordón, punzonado, ancho efectivo (AISC 360 Cap. K).' },
+  VT: { ok: 1, x2: 1, q: ['M, V y N en la cara de la columna', 'Viga y columna de tubo circular (relleno o hueco)', 'Diafragma: rombo exterior, anillo exterior o pasante', 'Bulones de ala, cubreplacas y oreja del alma'], n: 'Viga a columna tubular — nudo rígido con diafragmas', d: 'Viga I abulonada en obra a los brazos de dos diafragmas soldados a una columna de tubo circular (alas, con cubreplaca opcional) y a una oreja soldada al tubo (alma). Diafragma exterior en rombo, cuyos bordes trabajan como tirantes; anillo exterior (fórmula del AIJ, CIDECT DG9) o diafragma pasante (AISC 360 J3, J4, J2).' },
   BP: { ok: 1, bp: 1, n: 'Placa base y anclajes', d: 'Placa base de columna con anclajes al hormigón: aplastamiento, espesor de placa, tracción y corte de anclajes, arrancamiento y desprendimiento del hormigón, llave de corte (AISC Design Guide 1 y ACI 318 Cap. 17). Los datos se cargan en el panel de la izquierda, como en las demás uniones.', q: ['Cargas P, M, V en la base', 'Columna: perfil y orientación (se puede girar 90°)', 'Placa y anclajes (ASTM F1554, A193 B7, ADN-420…)', 'Base de hormigón: medidas en planta y espesor, o masa infinita'] }
 };
 function tIcon(k) {
@@ -1999,6 +2000,7 @@ function tIcon(k) {
     DG: c(14, 4, 16, 72) + bm(30, 50, 86, 22) + pg('30,50 30,18 44,18 74,42 74,50') + ln(52, 30, 108, 4, 9) + bo(56, 28, 64, 24.5),
     DV: bm(4, 8, 112, 20) + pg('36,28 84,28 72,46 48,46') + ln(52, 40, 14, 76, 9) + ln(68, 40, 106, 76, 9) + bo(48, 44, 42, 50, 72, 44, 78, 50),
     RT: ln(4, 62, 116, 62, 10) + pg('36,57 84,57 76,30 44,30') + ln(60, 50, 60, 4, 8) + ln(52, 46, 16, 8, 8) + ln(68, 46, 104, 8, 8) + bo(60, 36, 50, 42, 70, 42, 46, 60, 74, 60),
+    VT: c(14, 4, 26, 72, .35) + pl(8, 20, 70, 4) + pl(8, 56, 70, 4) + bm(44, 24, 72, 32) + pl(40, 32, 18, 16) + bo(56, 22, 66, 22, 56, 58, 66, 58, 50, 36, 50, 44),
     TU: '<rect x="4" y="50" width="112" height="18" rx="3" fill="none" stroke="var(--steel)" stroke-width="3"/><path d="M38,50 L18,6 M52,50 L32,6 M68,50 L88,6 M82,50 L102,6" stroke="var(--steel)" stroke-width="3" fill="none"/>',
     BP: c(51, 2, 18, 44) + pl(26, 46, 68, 6) + '<rect x="10" y="52" width="100" height="26" fill="var(--muted)" fill-opacity=".25"/><path d="M36,40 V72 h5 M84,40 V72 h-5" stroke="var(--accent)" stroke-width="2.6" fill="none"/>'
   };
@@ -3105,6 +3107,7 @@ const X2 = (() => {
     optDiag = () => PROFX.L.map(p => ['L|' + p[0], p[0]]).concat(PROFX.UPN.map(p => ['U|' + p[0], p[0]])),
     tubN = (k, p) => k === 'TC' ? `Ø ${p[0]} × ${p[1]}` : k === 'TQ' ? `□ ${p[0]} × ${p[0]} × ${p[1]}` : `▭ ${p[0]} × ${p[1]} × ${p[2]}`,
     optTub = () => ['TC', 'TQ', 'TR'].flatMap(k => PROFX[k].map((p, i) => [k + '|' + i, tubN(k, p)]));
+  const optTC = () => PROFX.TC.map((p, i) => ['TC|' + i, tubN('TC', p)]), iTC = (D, t) => 'TC|' + M.max(0, PROFX.TC.findIndex(p => M.abs(p[0] - D) < 0.1 && M.abs(p[1] - t) < 0.05));
   const H = t => ({ h: t }), F = (id, l, s, def, o) => Object.assign({ id, l, s, def }, o || {});
   const fBolt = [H('Bulones'), F('bgr', 'Calidad', '', 'A325', { opt: optB }), F('bdia', 'Diámetro', '', 19.05, { opt: optD }), F('bthr', 'Rosca en el plano de corte', '', 'N', { opt: () => [['N', 'Incluida (N)'], ['X', 'Excluida (X)']] })];
   const SPEC = {
@@ -3129,12 +3132,22 @@ const X2 = (() => {
     TU: [H('Tipo de nudo'), F('kind', 'Configuración', '', 'K', { opt: () => [['K', 'K o N con separación (gap)'], ['T', 'T o Y (una diagonal)'], ['X', 'X (cruz: diagonales enfrentadas)']] }),
       H('Cordón'), F('chord', 'Tubo', '', 'TQ|40', { opt: optTub }), F('fy', 'F<sub>y</sub>', 'MPa', 317), F('cface', 'Cara del cordón donde llega la diagonal', '', 'c', { opt: () => [['c', 'comprimida'], ['t', 'traccionada']] }), F('U', 'Uso del cordón', '|P/(F<sub>c</sub>·A) + M/(F<sub>c</sub>·S)|, de 0 a 1', 0.5),
       H('Diagonal / montante'), F('br', 'Tubo', '', 'TQ|25', { opt: optTub }), F('fyb', 'F<sub>yb</sub>', 'MPa', 317), F('ang', 'Ángulo con el cordón', '°', 45), F('g', 'Separación entre diagonales (gap)', 'mm · sólo en K', 30),
-      F('Pu', 'P<sub>u</sub> axial de la diagonal', 'kN (valor absoluto; en K, la comprimida)', 120, { ld: 1 })]
+      F('Pu', 'P<sub>u</sub> axial de la diagonal', 'kN (valor absoluto; en K, la comprimida)', 120, { ld: 1 })],
+    DT: [H('Cargas mayoradas (LRFD) en la cara de la columna'), F('Mu', 'M<sub>u</sub>', 'kN·m', 399, { ld: 1 }), F('Vu', 'V<sub>u</sub>', 'kN', 359, { ld: 1 }), F('Nu', 'N<sub>u</sub> axial de la viga', 'kN · 0 si no hay', 0, { ld: 1 }), F('Pc', 'P<sub>u</sub> axial de la columna', 'kN · sólo diafragma pasante (CJP del tubo); 0 = no verificar', 0, { ld: 1 }),
+      H('Viga'), F('bprof', 'Perfil', '', 'W 460 x 60,0', { opt: optP }), F('bmat', 'Acero', '', 'A572', { opt: optS }),
+      H('Columna (tubo circular)'), F('chord', 'Tubo', '', iTC(406.4, 9.53), { opt: optTC }), F('fyc', 'F<sub>y</sub> del tubo', 'MPa', 235), F('fuc', 'F<sub>u</sub> del tubo', 'MPa', 370), F('fc', 'f′<sub>c</sub> del relleno', 'MPa · 0 = tubo hueco', 40),
+      H('Diafragmas (arriba y abajo)'), F('dtype', 'Tipo', '', 'D', { opt: () => [['D', 'Exterior en rombo (bordes como tirantes)'], ['A', 'Anillo exterior (AIJ / CIDECT DG9)'], ['R', 'Pasante (tubo cortado, CJP)']] }),
+      F('td', 'Espesor', 'mm', 22), F('dmat', 'Acero', '', 'F24', { opt: optS }), F('Bd', 'Lado del rombo', 'mm · cuadrado girado 45°, un vértice por viga', 680), F('Rr', 'Radio del anillo', 'mm, desde el eje del tubo', 279), F('dh0', 'Agujero central del pasante', 'mm (hormigonado)', 250),
+      F('ba', 'Ancho del brazo', 'mm', 220), F('ea', 'Borde del brazo', 'mm, de la última fila a la punta', 45), F('wd', 'Filete diafragma – tubo', 'ambas caras, todo alrededor (exteriores)', 12, { opt: optW }),
+      H('Unión de las alas'), F('gap', 'Luz viga – cara del tubo', 'mm', 25), F('nfr', 'Filas de bulones por ala', '2 bulones por fila', 5, { opt: () => optN(1, 10) }), F('sfr', 'Separación entre filas', 'mm', 70), F('e1', 'Primera fila al extremo de la viga', 'mm', 50), F('gf', 'Gramil', 'mm', 88),
+      F('tcp', 'Cubreplaca de ala: espesor', 'mm · 0 = sin cubreplaca', 19), F('bcp', 'Cubreplaca: ancho', 'mm', 140), F('Lcp', 'Cubreplaca: largo', 'mm', 450), F('wcp', 'Filete cubreplaca – ala', 'en los dos bordes', 6, { opt: optW }), F('pmat', 'Acero de cubreplaca y oreja', '', 'F24', { opt: optS }),
+      H('Unión del alma (oreja)'), F('tp', 'Espesor de la oreja', 'mm', 10), F('hp', 'Alto de la oreja', 'mm', 360), F('lp', 'Ancho de la oreja', 'mm, desde la cara del tubo', 120), F('nw', 'Bulones (una fila vertical)', '', 4, { opt: () => optN(2, 10) }), F('sw', 'Separación vertical', 'mm', 90), F('a', 'Cara del tubo – bulones', 'mm', 75), F('wpw', 'Filete oreja – tubo', 'ambas caras', 8, { opt: optW }),
+      ...fBolt, F('fexx', 'Electrodo', '', 'E70', { opt: optE })],
   };
-  const ENG = { VC: 'SH', VK: 'SH', CJ: 'CJ', DG: 'GU', DV: 'GU', RT: 'GU', TU: 'TU' };
+  const ENG = { VC: 'SH', VK: 'SH', CJ: 'CJ', DG: 'GU', DV: 'GU', RT: 'GU', TU: 'TU', VT: 'DT' };
   let st = {}, last = '', built = '', lastUF = 0;
   const flds = k => SPEC[ENG[k]].filter(f => !f.only || f.only.includes(k));
-  function defaults(k) { const o = {}; flds(k).forEach(f => { if (f.id) o[f.id] = f.def; }); if (k === 'VK') { o.sprof = 'W 310 x 97,0 (H)'; o.sface = 'f'; } if (k === 'DV') { o.two = 2; o.Pu = 200; o.w = 8; o.Lh = 500; } return o; }
+  function defaults(k) { const o = {}; flds(k).forEach(f => { if (f.id) o[f.id] = f.def; }); if (k === 'VK') { o.sprof = 'W 310 x 97,0 (H)'; o.sface = 'f'; } if (k === 'DV') { o.two = 2; o.Pu = 200; o.w = 8; o.Lh = 500; } if (k === 'VT') { o.bgr = '10.9'; o.bdia = 20; } return o; }
   function build(k) {
     const v = st[k] || (st[k] = defaults(k));
     $i('x2Form').innerHTML = `<div class="hint"><b>${TYPES[k].n}.</b> Cargá los datos; el esquema y las verificaciones están a la derecha.</div>` + flds(k).map(f => f.h ? `<div class="tgh">${f.h}</div>` :
@@ -3374,6 +3387,145 @@ const X2 = (() => {
     R.fig = svg(480, y0 + hc + (kd === 'X' ? 90 : 34), gg); return R;
   }
 
+  /* =========================== 5. VIGA A COLUMNA TUBULAR CON DIAFRAGMAS =========================== */
+  const gTC = id => { const [f, i] = String(id).split('|'), p = (PROFX[f] || PROFX.TC)[+i] || PROFX.TC[0]; return { D: p[0], t: p[1], n: tubN('TC', p) }; };
+  const wMin = t => t <= 6 ? 3 : t <= 13 ? 5 : t <= 19 ? 6 : 8;
+  function geomDT(v) { const c = gTC(v.chord), Rt = c.D / 2, n = +v.nfr, ba = +v.ba, rows = []; for (let i = 0; i < n; i++) rows.push(Rt + +v.gap + +v.e1 + i * +v.sfr); const Ra = rows[n - 1] + +v.ea;
+    let poly, cH = 0, xn = 0, ext; if (v.dtype === 'D') { cH = +v.Bd / M.SQRT2; xn = cH - ba / 2; poly = Ra > xn ? [[Ra, ba / 2], [xn, ba / 2], [0, cH], [-cH, 0], [0, -cH], [xn, -ba / 2], [Ra, -ba / 2]] : [[cH, 0], [0, cH], [-cH, 0], [0, -cH]]; ext = cH; }
+    else { const Rr = M.max(+v.Rr, ba / 2 + 1), x0 = M.sqrt(Rr * Rr - ba * ba / 4), a0 = M.asin(ba / 2 / Rr); poly = [[M.max(Ra, x0), ba / 2], [x0, ba / 2]]; for (let j = 1; j < 48; j++) { const a = a0 + (2 * M.PI - 2 * a0) * j / 48; poly.push([Rr * M.cos(a), Rr * M.sin(a)]); } poly.push([x0, -ba / 2], [M.max(Ra, x0), -ba / 2]); ext = Rr; }
+    return { c, Rt, rows, Ra, poly, cH, xn, ext }; }
+  function calcDT(v) {
+    const { R, S, eq, note, ref, chk, rule } = mk(), b = prof(v.bprof), bm = STEEL[v.bmat], dm = STEEL[v.dmat], pm = STEEL[v.pmat], B = boltP(v), G = geomDT(v), c = G.c, Rt = G.Rt, tc = c.t, fyc = +v.fyc, fuc = +v.fuc, ty = v.dtype;
+    const Mu = M.abs(v.Mu) * 1e6, V = M.abs(v.Vu) * 1e3, N = M.abs(+v.Nu) * 1e3, nfr = +v.nfr, nb = 2 * nfr, s = +v.sfr, e1 = +v.e1, gf = +v.gf, ea = +v.ea, ba = +v.ba, td = +v.td, tcp = +v.tcp, cp = tcp > 0, bcp = cp ? +v.bcp : 0, Lcp = +v.Lcp, wd = +v.wd, dh = B.dh, dn = B.dn, caps = [];
+    const cap = (n, u, Rn, f) => { caps.push({ n, Rn: Rn * f }); return u; };
+    const tyN = ty === 'D' ? 'exterior en rombo' : ty === 'A' ? 'anillo exterior' : 'pasante';
+    S('Fuerza en las alas', `${b.n} · columna ${c.n} · diafragma ${tyN}`); ref('Manual AISC Parte 12 (uniones de momento con chapas de ala): el momento lo toman las alas como un par de fuerzas; el alma toma el corte.');
+    const Ff = Mu / b.d + N / 2;
+    eq('F<sub>f</sub>', 'M<sub>u</sub>/d + |N<sub>u</sub>|/2', `${kNm(Mu)}·10³/${n0(b.d)} + ${kN(N)}/2`, `${kN(Ff)} kN por ala`);
+    note('Brazo de palanca = altura de la viga d: los diafragmas quedan por fuera de las alas y las cubreplacas, así que el brazo real es mayor (del lado seguro).');
+
+    S('Bulones de ala', `${nb} ${B.nm} por ala, simple corte`); ref('AISC 360-22 J3.3, J3.4 (Tabla J3.4M), J3.7 y J3.11');
+    const eMin = edgeMin(B.db), edA = (ba - gf) / 2, edF = (b.bf - gf) / 2, edC = cp ? (bcp - gf) / 2 : 1e9;
+    rule('Separación entre filas y gramil', s >= 2.667 * B.db - 0.01 && gf >= 2.667 * B.db - 0.01, `s = ${n0(s)} mm, g = ${n0(gf)} mm ≥ 2⅔·d = ${n1(2.667 * B.db)} mm`);
+    rule('Distancias a bordes (ala, cubreplaca, brazo)', M.min(e1, ea, edA, edF, edC) >= eMin - 0.01, `mín(e<sub>1</sub> ${n0(e1)}; brazo ${n0(ea)} y ${n1(edA)}; ala ${n1(edF)}${cp ? `; cubreplaca ${n1(edC)}` : ''}) = ${n1(M.min(e1, ea, edA, edF, edC))} mm ≥ ${n0(eMin)} mm`);
+    cap('Corte de bulones de ala', chk('Ala: corte de bulones', Ff, nb * B.rv, 'φR<sub>n</sub>', `${nb} · 0,75 · F<sub>nv</sub> · A<sub>b</sub> = ${nb} · 0,75 · ${n0(B.Fnv)} · ${n1(B.Ab)}`), nb * B.rv, 1);
+    const brg = (t, Fu, le) => 2 * (bear(t, Fu, le - dh / 2, B.db) + (nfr - 1) * bear(t, Fu, s - dh, B.db));
+    const Rbf = brg(b.tf, bm.fu, e1) + (cp ? brg(tcp, pm.fu, e1) : 0);
+    cap('Aplastamiento en ala' + (cp ? ' + cubreplaca' : ''), chk('Ala' + (cp ? ' + cubreplaca' : '') + ': aplastamiento / desgarramiento', Ff, Rbf, 'φR<sub>n</sub>', `Σ 0,75·mín(2,4·d·t·F<sub>u</sub> ; 1,2·l<sub>c</sub>·t·F<sub>u</sub>), l<sub>c</sub> = ${n1(e1 - dh / 2)} (borde) y ${n1(s - dh)} mm, t = ${n1(b.tf)}${cp ? ' + ' + n1(tcp) : ''} mm`), Rbf, 1);
+    const Rba = brg(td, dm.fu, ea);
+    cap('Aplastamiento en el brazo', chk('Brazo del diafragma: aplastamiento / desgarramiento', Ff, Rba, 'φR<sub>n</sub>', `t = ${n1(td)} mm, l<sub>c</sub> = ${n1(ea - dh / 2)} (punta) y ${n1(s - dh)} mm`), Rba, 1);
+
+    S('Ala de la viga' + (cp ? ' y cubreplaca' : ''), 'tracción: fluencia, rotura neta y bloque de corte'); ref('AISC 360-22 J4.1 (U = 1), J4.3 y J2.4');
+    const Af = b.bf * b.tf, Acp = bcp * tcp, Lv = e1 + (nfr - 1) * s;
+    const bsh = (wdd, t, mt, L) => M.min(blk(2 * L * t, 2 * (L - (nfr - 0.5) * dn) * t, (gf - dn) * t, mt.fy, mt.fu), blk(2 * L * t, 2 * (L - (nfr - 0.5) * dn) * t, 2 * ((wdd - gf) / 2 - dn / 2) * t, mt.fy, mt.fu));
+    const Ry = 0.9 * (bm.fy * Af + (cp ? pm.fy * Acp : 0)), Rr2 = 0.75 * (bm.fu * (b.bf - 2 * dn) * b.tf + (cp ? pm.fu * (bcp - 2 * dn) * tcp : 0)), Rbs = bsh(b.bf, b.tf, bm, Lv) + (cp ? bsh(bcp, tcp, pm, Lv) : 0);
+    cap('Fluencia del ala' + (cp ? ' + cubreplaca' : ''), chk('Ala' + (cp ? ' + cubreplaca' : '') + ': fluencia', Ff, Ry, 'φR<sub>n</sub>', `0,90 · (${n0(bm.fy)} · ${n0(Af)}${cp ? ` + ${n0(pm.fy)} · ${n0(Acp)}` : ''})`), Ry, 1);
+    cap('Rotura del ala' + (cp ? ' + cubreplaca' : ''), chk('Ala' + (cp ? ' + cubreplaca' : '') + ': rotura en la sección neta', Ff, Rr2, 'φR<sub>n</sub>', `0,75 · (${n0(bm.fu)} · (${n0(b.bf)} − 2·${n0(dn)})·${n1(b.tf)}${cp ? ` + ${n0(pm.fu)} · (${n0(bcp)} − 2·${n0(dn)})·${n1(tcp)}` : ''})`), Rr2, 1);
+    cap('Bloque de corte en el ala', chk('Ala' + (cp ? ' + cubreplaca' : '') + ': bloque de corte', Ff, Rbs, 'φR<sub>n</sub>', `el menor entre el bloque central (tracción en el gramil) y los dos bloques de borde, L<sub>v</sub> = ${n0(Lv)} mm`), Rbs, 1);
+    if (cp) { const Fcp = Ff * Acp / (Acp + Af), wcp = +v.wcp;
+      eq('F<sub>cp</sub>', 'F<sub>f</sub> · A<sub>cp</sub>/(A<sub>cp</sub> + A<sub>f</sub>)', `${kN(Ff)} · ${n0(Acp)}/${n0(Acp + Af)}`, `${kN(Fcp)} kN que pasa por la cubreplaca`);
+      rule('Cubreplaca: cubre todas las filas', Lcp >= Lv + eMin - 0.01, `L = ${n0(Lcp)} mm ≥ ${n0(Lv)} + ${n0(eMin)} = ${n0(Lv + eMin)} mm`);
+      rule('Filete cubreplaca – ala: tamaño', wcp >= wMin(M.min(b.tf, tcp)) && wcp <= tcp - 2 + 0.01, `${n0(wMin(M.min(b.tf, tcp)))} mm ≤ w = ${n0(wcp)} mm ≤ t − 2 = ${n1(tcp - 2)} mm (J2.2b)`);
+      chk('Soldadura cubreplaca – ala', Fcp, 2 * Lcp * weld1(wcp, v.fexx), 'φR<sub>n</sub>', `2 filetes de ${n0(wcp)} mm × ${n0(Lcp)} mm · 0,75 · 0,6 · F<sub>EXX</sub> · 0,707·w`); }
+
+    S('Brazo del diafragma', `${n0(ba)} × ${n1(td)} mm, ${dm.n}`); ref('AISC 360-22 J4.1, J4.3 y J4.4');
+    const Ray = 0.9 * dm.fy * ba * td, Rar = 0.75 * dm.fu * (ba - 2 * dn) * td, Rab = bsh(ba, td, dm, ea + (nfr - 1) * s);
+    cap('Fluencia del brazo', chk('Brazo: fluencia', Ff, Ray, 'φR<sub>n</sub>', `0,90 · ${n0(dm.fy)} · ${n0(ba)} · ${n1(td)}`), Ray, 1);
+    cap('Rotura del brazo', chk('Brazo: rotura en la sección neta', Ff, Rar, 'φR<sub>n</sub>', `0,75 · ${n0(dm.fu)} · (${n0(ba)} − 2·${n0(dn)}) · ${n1(td)}`), Rar, 1);
+    cap('Bloque de corte en el brazo', chk('Brazo: bloque de corte', Ff, Rab, 'φR<sub>n</sub>', `L<sub>v</sub> = ${n0(ea + (nfr - 1) * s)} mm desde la punta`), Rab, 1);
+    if (ty === 'D') { const Rc = 0.9 * dm.fy * ba * td; cap('Ala comprimida: brazo como puntal', chk('Ala comprimida: brazo como puntal hacia el tubo', Ff, Rc, 'φP<sub>n</sub>', `0,90 · F<sub>y</sub> · b · t (abulonado al ala: no pandea, F<sub>cr</sub> = F<sub>y</sub>)`), Rc, 1); }
+
+    if (ty === 'D') {
+      S('Diafragma exterior en rombo', 'la fuerza del ala se reparte en los dos bordes a 45°, que abrazan el tubo como tirantes'); ref('Equilibrio del vértice (sin contar la pared del tubo ni el relleno: cota inferior) · AISC 360-22 D2 · J8 (apoyo sobre el hormigón)');
+      const wt = +v.Bd / 2 - Rt, T = Ff / M.SQRT2;
+      eq('w', 'B/2 − D/2 (ancho del borde en la tangencia con el tubo)', `${n0(+v.Bd)}/2 − ${n1(Rt)}`, `${n1(wt)} mm`);
+      eq('T', 'F<sub>f</sub>/√2', '', `${kN(T)} kN en cada borde`);
+      cap('Tirante del rombo (fluencia)', chk('Borde del rombo como tirante: fluencia', T, 0.9 * dm.fy * wt * td, 'φR<sub>n</sub>', `0,90 · ${n0(dm.fy)} · ${n1(wt)} · ${n1(td)}`), 0.9 * dm.fy * wt * td, M.SQRT2);
+      cap('Tirante del rombo (rotura)', chk('Borde del rombo como tirante: rotura', T, 0.75 * dm.fu * wt * td, 'φR<sub>n</sub>', `0,75 · ${n0(dm.fu)} · ${n1(wt)} · ${n1(td)} (sin agujeros en el borde)`), 0.75 * dm.fu * wt * td, M.SQRT2);
+      const de = M.min(...G.rows.map(x => x < G.xn ? (G.cH - x - gf / 2) / M.SQRT2 : edA));
+      rule('Agujeros: distancia al borde a 45° del rombo', de >= eMin - 0.01, `el rombo se angosta al ancho del brazo a ${n1(G.xn)} mm del eje; distancia normal mínima = ${n1(de)} mm ≥ ${n0(eMin)} mm`);
+      if (+v.fc > 0) { const A1 = (c.D - 2 * tc) * (td + 2 * wd + 2 * tc), Bn = 0.65 * 0.85 * +v.fc * A1 * 2;
+        cap('Apoyo del puntal sobre el relleno', chk('Ala comprimida: apoyo sobre el hormigón del relleno', Ff, Bn, 'φB<sub>n</sub>', `0,65 · 0,85 · f′<sub>c</sub> · A<sub>1</sub> · 2, A<sub>1</sub> = ${n1(c.D - 2 * tc)} · (${n1(td)} + 2·${n0(wd)} + 2·${n1(tc)}) = ${n0(A1)} mm² (reparto a 45° en la pared; √(A<sub>2</sub>/A<sub>1</sub>) = 2, hormigón confinado)`), Bn, 1); }
+      else R.warns.push('Tubo hueco: el ala comprimida empuja la pared del tubo hacia adentro y no hay relleno que lo impida. Esa verificación no está en la planilla.');
+    } else if (ty === 'A') {
+      S('Anillo exterior + pared del tubo', 'fórmula del AIJ'); ref('CIDECT Design Guide 9 (2004), cap. 8, Tabla 8.3 ec. (1), tomada de las recomendaciones del AIJ');
+      const hd = +v.Rr - Rt, r1 = c.D / tc, r2 = hd / c.D, r3 = td / tc, r2c = M.min(M.max(r2, 0.05), 0.14), r3c = M.min(M.max(r3, 0.75), 2.0);
+      const Pb = 19.6 * M.pow(r1, -1.54) * M.pow(r2c, 0.14) * M.pow(r3c, 0.34) * M.pow(c.D / 2, 2) * fyc;
+      eq('P<sub>b,f</sub>*', '19,6 · (d<sub>c</sub>/t<sub>c</sub>)<sup>−1,54</sup> · (h<sub>d</sub>/d<sub>c</sub>)<sup>0,14</sup> · (t<sub>d</sub>/t<sub>c</sub>)<sup>0,34</sup> · (d<sub>c</sub>/2)² · f<sub>c,y</sub>', `d<sub>c</sub>/t<sub>c</sub> = ${n1(r1)} · h<sub>d</sub>/d<sub>c</sub> = ${n3(r2)}${r2c !== r2 ? ' → ' + n3(r2c) : ''} · t<sub>d</sub>/t<sub>c</sub> = ${n2(r3)}${r3c !== r3 ? ' → ' + n2(r3c) : ''}`, `${kN(Pb)} kN`);
+      note('Rango de validez: 14 ≤ d<sub>c</sub>/t<sub>c</sub> ≤ 36 · 0,05 ≤ h<sub>d</sub>/d<sub>c</sub> ≤ 0,14 · 0,75 ≤ t<sub>d</sub>/t<sub>c</sub> ≤ 2,0. Fuera del rango, h<sub>d</sub>/d<sub>c</sub> y t<sub>d</sub>/t<sub>c</sub> se acotan (no se acredita más ancho ni espesor). El AIJ da la resistencia última = 1/0,7 de la de fluencia: se toma φR<sub>n</sub> = 0,7·P<sub>b,f</sub>*.');
+      if (r1 < 14 || r1 > 36) R.warns.push(`Anillo exterior: d<sub>c</sub>/t<sub>c</sub> = ${n1(r1)} está fuera del rango de la fórmula del AIJ (14 a 36). El resultado es indicativo.`);
+      cap('Anillo exterior + pared del tubo (AIJ)', chk('Anillo exterior + pared del tubo (AIJ / CIDECT DG9)', Ff, 0.7 * Pb, 'φR<sub>n</sub>', '0,7 · P<sub>b,f</sub>*'), 0.7 * Pb, 1);
+    } else {
+      S('Diafragma pasante', 'el tubo se corta y se suelda arriba y abajo de cada diafragma con CJP'); ref('AISC 360-22 D2 · J2.6 (Tabla J2.5: CJP, resistencia del metal base)');
+      const Rh = +v.dh0 / 2, Rr = +v.Rr, Rn = 2 * (Rr - Rh) * td * 0.9 * dm.fy;
+      cap('Diafragma pasante: sección a 90° de la viga', chk('Diafragma pasante: sección del anillo a 90° de la viga', Ff, Rn, 'φR<sub>n</sub>', `2 · (${n0(Rr)} − ${n0(Rh)}) · ${n1(td)} · 0,90 · ${n0(dm.fy)} (descontando el agujero central, sin contar el tubo)`), Rn, 1);
+      if (+v.Pc) { const At = M.PI / 4 * (c.D * c.D - M.pow(c.D - 2 * tc, 2)); chk('CJP tubo – diafragma: axial de la columna en el acero', M.abs(+v.Pc) * 1e3, 0.9 * fyc * At, 'φR<sub>n</sub>', `0,90 · ${n0(fyc)} · A<sub>tubo</sub> = 0,90 · ${n0(fyc)} · ${n0(At)} mm² (sin aporte del relleno)`); }
+    }
+    if (ty !== 'R') {
+      S('Soldadura diafragma – tubo y pared del tubo', `filete ${n0(wd)} mm en las dos caras, todo alrededor`); ref('AISC 360-22 J2.2b, J2.4 y J4.2 · flujo cosenoidal en el semiperímetro del lado de la viga');
+      rule('Filete diafragma – tubo: tamaño mínimo', wd >= wMin(M.min(td, tc)), `w = ${n0(wd)} mm ≥ ${n0(wMin(M.min(td, tc)))} mm (Tabla J2.4, la más delgada de las partes)`);
+      const qw = weld1(wd, v.fexx), Rw = qw * M.PI * Rt;
+      cap('Soldadura diafragma – tubo', chk('Soldadura diafragma – tubo', Ff, Rw, 'φR<sub>n</sub>', `q = 2·φr<sub>w</sub>·cos θ en el semiperímetro → φR<sub>n</sub> = φr<sub>w</sub> · π · R = ${n0(qw)} · π · ${n1(Rt)}`), Rw, 1);
+      const q0 = 2 * Ff / (M.PI * Rt), qb = 2 * 0.75 * 0.6 * fuc * tc;
+      chk('Pared del tubo junto a los dos cordones', q0, qb, 'φR<sub>n</sub>', `q<sub>0</sub> = 2·F<sub>f</sub>/(π·R) ≤ 2 · 0,75 · 0,6 · F<sub>u</sub> · t<sub>c</sub> = 2 · 0,75 · 0,6 · ${n0(fuc)} · ${n1(tc)}`, 'Nmm');
+    }
+
+    S('Alma: oreja soldada al tubo', `${+v.nw} ${B.nm} en una fila vertical`); ref('AISC 360-22 J3.7, J3.11, J4.2, J4.3, J2.4 · Manual AISC Parte 10');
+    const nw = +v.nw, sw = +v.sw, hp = +v.hp, tp = +v.tp, lp = +v.lp, a = +v.a, wpw = +v.wpw, ev = (hp - (nw - 1) * sw) / 2, leh = lp - a, ebw = a - +v.gap;
+    rule('Oreja: separación y bordes', sw >= 2.667 * B.db - 0.01 && M.min(ev, leh, ebw) >= eMin - 0.01, `s = ${n0(sw)} mm · bordes de la oreja ${n0(ev)} y ${n0(leh)} mm · al extremo de la viga ${n0(ebw)} mm ≥ ${n0(eMin)} mm`);
+    rule('Oreja: entra en el alma', hp <= b.d - 2 * b.k + 0.01, `alto ${n0(hp)} mm ≤ altura recta del alma ${n0(b.d - 2 * b.k)} mm`);
+    chk('Alma: corte de bulones', V, nw * B.rv, 'φR<sub>n</sub>', `${nw} · ${kN(B.rv)} kN (el momento V·a lo toma la soldadura de la oreja)`);
+    const Rwb = bear(b.tw, bm.fu, 1e9, B.db) + (nw - 1) * bear(b.tw, bm.fu, sw - dh, B.db), Rpb = bear(tp, pm.fu, ev - dh / 2, B.db) + (nw - 1) * bear(tp, pm.fu, sw - dh, B.db);
+    chk('Alma de la viga: aplastamiento', V, Rwb, 'φR<sub>n</sub>', `t<sub>w</sub> = ${n1(b.tw)} mm, l<sub>c</sub> = ${n1(sw - dh)} mm entre agujeros`);
+    chk('Oreja: aplastamiento', V, Rpb, 'φR<sub>n</sub>', `t = ${n1(tp)} mm, l<sub>c</sub> = ${n1(ev - dh / 2)} (borde) y ${n1(sw - dh)} mm`);
+    chk('Oreja: fluencia por corte', V, 0.6 * pm.fy * hp * tp, 'φV<sub>n</sub>', `1,00 · 0,6 · ${n0(pm.fy)} · ${n0(hp)} · ${n1(tp)}`);
+    chk('Oreja: rotura por corte', V, 0.75 * 0.6 * pm.fu * (hp - nw * dn) * tp, 'φV<sub>n</sub>', `0,75 · 0,6 · ${n0(pm.fu)} · (${n0(hp)} − ${nw}·${n0(dn)}) · ${n1(tp)}`);
+    chk('Oreja: bloque de corte', V, blk((hp - ev) * tp, (hp - ev - (nw - 0.5) * dn) * tp, (leh - dn / 2) * tp, pm.fy, pm.fu), 'φR<sub>n</sub>', 'corte vertical por la fila + tracción hasta el borde libre');
+    chk('Oreja: flexión', V * a, 0.9 * pm.fy * tp * hp * hp / 4, 'φM<sub>n</sub>', `M = V·a = ${kN(V)} · ${n0(a)} · 10⁻³ ≤ 0,90 · F<sub>y</sub> · t · h²/4`, 'kNm');
+    const fv = V / (2 * hp), fb = V * a / (2 * hp * hp / 6), fr = M.hypot(fv, fb);
+    eq('f<sub>r</sub>', '√[(V/2L)² + (V·a/(2·L²/6))²]', `√[${n0(fv)}² + ${n0(fb)}²]`, `${n0(fr)} N/mm por cordón`);
+    rule('Filete oreja – tubo: tamaño mínimo', wpw >= wMin(M.min(tp, tc)), `w = ${n0(wpw)} mm ≥ ${n0(wMin(M.min(tp, tc)))} mm`);
+    chk('Soldadura oreja – tubo (corte + V·a)', fr, weld1(wpw, v.fexx), 'φr<sub>w</sub>', `0,75 · 0,6 · ${n0(FEXX[v.fexx])} · 0,707 · ${n0(wpw)}`, 'Nmm');
+    chk('Oreja: metal base junto a los dos cordones', 2 * fr, 0.75 * 0.6 * pm.fu * tp, 'φR<sub>n</sub>', `2·f<sub>r</sub> ≤ 0,75 · 0,6 · ${n0(pm.fu)} · ${n1(tp)}`, 'Nmm');
+
+    S('Momento resistente de la unión', 'la menor resistencia del camino de la fuerza de ala, por el brazo d'); ref('Criterio de resistencia: φM<sub>n</sub> de la unión ≥ M<sub>u</sub>');
+    const gv = caps.reduce((p, q) => q.Rn < p.Rn ? q : p, caps[0]), Mn = gv.Rn * b.d;
+    eq('φF<sub>f</sub>', 'mín de las resistencias de ala', '', `${kN(gv.Rn)} kN (gobierna: ${gv.n.toLowerCase()})`);
+    chk('Momento resistente de la unión', Mu, Mn, 'φM<sub>n</sub>', `${kN(gv.Rn)} · ${n0(b.d)} · 10⁻³`, 'kNm');
+    const Mp = 0.9 * bm.fy * (b.bf * b.tf * (b.d - b.tf) + b.tw * M.pow(b.d - 2 * b.tf, 2) / 4);
+    note(`Referencia: φM<sub>p</sub> de la viga (Z calculado con las chapas del perfil, sin radios) = ${kNm(Mp)} kN·m. Si la unión se diseña para la resistencia total de la viga, cargá M<sub>u</sub> = φM<sub>p</sub>.`);
+    note('No se verifica acá: el panel nodal del tubo, la flexión local de la pared del tubo bajo la oreja ni el tubo hueco comprimido por el ala inferior (diafragma en rombo o anillo).');
+    R.fig = figDT(v, G, b, B); return R;
+  }
+  function figDT(v, G, b, B) {
+    const ty = v.dtype, Rt = G.Rt, ext = G.ext, Ra = G.Ra, gf = +v.gf, tcp = +v.tcp, td = +v.td, ba = +v.ba;
+    const sc = M.min(250 / (Ra + ext + 60), 250 / (2 * ext)), cx = 20 + ext * sc, cy = 30 + ext * sc, P = (x, y) => `${n1(cx + x * sc).replace(',', '.')},${n1(cy - y * sc).replace(',', '.')}`;
+    let g = tx(cx, 16, 'Planta del diafragma', { s: 11, c: 'text', b: 1 });
+    g += `<polygon points="${G.poly.map(p => P(p[0], p[1])).join(' ')}" fill="var(--plate)" fill-opacity=".35" stroke="var(--plate)" stroke-width="1.5"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${Rt * sc}" fill="var(--steel)" fill-opacity="${+v.fc > 0 ? .35 : .08}" stroke="var(--steel)" stroke-width="3"/>`;
+    if (ty === 'R') g += `<circle cx="${cx}" cy="${cy}" r="${+v.dh0 / 2 * sc}" fill="var(--panel)" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+    const x0 = Rt + +v.gap; g += `<rect x="${cx + x0 * sc}" y="${cy - b.bf / 2 * sc}" width="${(Ra + 50 - x0) * sc}" height="${b.bf * sc}" fill="none" stroke="var(--steel)" stroke-dasharray="6 3"/>`;
+    G.rows.forEach(x => [-1, 1].forEach(sg => g += bo(cx + x * sc, cy - sg * gf / 2 * sc, 3)));
+    if (ty === 'D') [-1, 1].forEach(sg => { const x1 = .25 * G.xn, x2 = .85 * G.xn; g += `<line x1="${cx + x1 * sc}" y1="${cy - sg * (G.cH - x1) * sc}" x2="${cx + x2 * sc}" y2="${cy - sg * (G.cH - x2) * sc}" stroke="var(--bad)" stroke-width="3"/>` + tx(cx + .55 * G.xn * sc + 8, cy - sg * ((G.cH - .55 * G.xn) * sc + 6) + (sg < 0 ? 10 : 0), 'T = F<tspan baseline-shift="sub" font-size="8">f</tspan>/√2', { s: 10, c: 'bad', a: 'start' }); });
+    g += tx(cx, cy + 4, v.fc > 0 ? 'H° relleno' : 'tubo', { s: 9 });
+    g += tx(cx, cy + ext * sc + 22, `${ty === 'D' ? 'rombo ' + n0(+v.Bd) + ' × ' + n0(+v.Bd) + ' a 45°' : ty === 'A' ? 'anillo R = ' + n0(+v.Rr) : 'pasante R = ' + n0(+v.Rr)} · e = ${n1(td)} · brazo ${n0(ba)}`, { s: 10 });
+    // elevación
+    const X0 = 330, H2 = b.d + 2 * (tcp + td), s2 = M.min(250 / (Ra + Rt * .35 + 60), 230 / H2), ox = X0 + Rt * .35 * s2, oy = 40 + (tcp + td) * s2, E = (x, y) => [ox + x * s2, oy - y * s2];
+    g += tx(X0 + 125, 16, 'Elevación', { s: 11, c: 'text', b: 1 });
+    const R2 = (x1, y1, x2, y2, f, o) => { const [a1, b1] = E(x1, y2), [a2, b2] = E(x2, y1); return rc(a1, b1, a2 - a1, b2 - b1, f, o); };
+    g += R2(-Rt * .35, -b.d - tcp - td - 60, Rt, tcp + td + 60, 'steel', +v.fc > 0 ? .3 : .1) + R2(Rt - G.c.t, -b.d - tcp - td - 60, Rt, tcp + td + 60, 'steel', .8);
+    g += R2(-Rt * .35, tcp, Ra, tcp + td, 'plate', .85) + R2(-Rt * .35, -b.d - tcp - td, Ra, -b.d - tcp, 'plate', .85);
+    const xb = Rt + +v.gap, xe = Ra + 60;
+    g += R2(xb, -b.tf, xe, 0, 'steel', .85) + R2(xb, -b.d, xe, -b.d + b.tf, 'steel', .85) + R2(xb, -b.d + b.tf, xe, -b.tf, 'steel', .18);
+    if (tcp > 0) g += R2(xb, 0, xb + +v.Lcp, tcp, 'accent2', .8) + R2(xb, -b.d - tcp, xb + +v.Lcp, -b.d, 'accent2', .8);
+    const hp = +v.hp, ev = (hp - (+v.nw - 1) * +v.sw) / 2; g += R2(Rt, -b.d / 2 - hp / 2, Rt + +v.lp, -b.d / 2 + hp / 2, 'plate', .45);
+    for (let i = 0; i < +v.nw; i++) { const [xx, yy] = E(Rt + +v.a, -b.d / 2 + hp / 2 - ev - i * +v.sw); g += bo(xx, yy, 3); }
+    G.rows.forEach(x => { [[-b.tf, tcp + td], [-b.d - tcp - td, -b.d + b.tf]].forEach(([y1, y2]) => { const [a1, b1] = E(x, y2), [, b2] = E(x, y1); g += rc(a1 - 1.5, b1 - 3, 3, b2 - b1 + 6, 'accent', 1); }); });
+    const [ta, tb] = E(Ra * .55, tcp + td); g += tx(ta, tb - 6, 'diafragma ' + n1(td) + (tcp > 0 ? ' · cubreplaca ' + n0(+v.bcp) + ' × ' + n1(tcp) : ''), { s: 9.5, c: 'text' });
+    const [la, lb] = E(Ra * .6, -b.d - tcp - td); g += tx(la, lb + 16, `${b.n} · ${2 * +v.nfr} ${B.nm} por ala · oreja ${n0(hp)} × ${n0(+v.tp)} con ${+v.nw} ${B.nm}`, { s: 9.5 });
+    return svg(600, M.max(cy + ext * sc + 34, oy + (b.d + tcp + td) * s2 + 30), g);
+  }
+
   /* =========================== GEOMETRÍA COMPARTIDA (FEM y 3D) =========================== */
   function hull(P) { const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
     for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
@@ -3454,6 +3606,7 @@ const X2 = (() => {
     else if (ENG[k] === 'GU') { const g = geomGU(v, k); out.push({ t: 'Cartela', poly: g.poly, th: +v.tg, fy: STEEL[v.gmat].fy, loads: g.loads, fixed: g.fixed, w: +v.w, fexx: v.fexx, db: B.db, flipY: 1, note: 'Bordes soldados fijos; cada bulón aplica P/n en la dirección de la diagonal. El modelo es plano: no ve el pandeo de la cartela comprimida (eso se controla con Whitmore en el analítico).' }); }
     return out; }
   function femRun(k, v, R) { const box = $i('x2Fem'); if (!box) return; const lim = 0.05, ms = femModels(k, v);
+    if (ENG[k] === 'DT') { X2F = null; box.innerHTML = '<div class="note" style="margin-top:12px">Esta unión no tiene modelo de elementos finitos: se verifica con el cálculo analítico (paso a paso abajo).</div>'; return; }
     if (ENG[k] === 'TU') { X2F = null; box.innerHTML = '<h3 class="sec" style="margin-top:16px">Elementos finitos de cáscara del cordón</h3><div class="note">Calculando el modelo 3D del cordón…</div>'; setTimeout(() => { try { femTube(k, v, R); } catch (e) { console.error(e); } }, 40); return; }
     let h = '<h3 class="sec" style="margin-top:16px">Elementos finitos de las chapas</h3><div class="note" style="margin-top:0">Cada chapa se modela en su plano (tensión plana, elementos de 4 nodos) con acero elastoplástico, f<sub>y</sub> = 0,9·F<sub>y</sub>. Se verifica la <b>deformación plástica</b> contra el límite de 5 % y, en los bordes soldados, la fuerza por mm que le llega al cordón. Azul = tensión elástica (más oscuro, más tensión) · amarillo a rojo = zona plastificada · violeta = supera el límite.</div>', ok = true; const items = [];
     ms.forEach((m, mi) => { let F; try { F = pfem(m.poly, m.th, 0.9 * m.fy, m.loads, m.fixed, m.db); } catch (e) { h += `<div class="warnbox">${m.t}: no se pudo armar el modelo (${e.message}).</div>`; ok = false; return; }
@@ -3614,6 +3767,14 @@ const X2 = (() => {
       g.grp.forEach(q => { const a = M.atan2(q.dy, q.dx), L2 = +v.Lcr * 0 + (+v.n - 1) * +v.s + 2 * +v.le + 650, s0 = +v.Lcr - +v.le, cx = q.cx + q.dx * (s0 + L2 / 2), cy = q.cy + q.dy * (s0 + L2 / 2);
         (m === 2 ? [-1, 1] : [1]).forEach(sz => { add(new THREE.BoxGeometry(L2, wd, tm), cD, cx, cy, sz * (tg / 2 + tm / 2), a); if (fam === 'L') add(new THREE.BoxGeometry(L2, tm, wd), cD, cx - q.dy * (wd / 2 - tm / 2) * -1 * 0 + (-q.dy) * (-(wd / 2 - tm / 2)), cy + q.dx * (-(wd / 2 - tm / 2)), sz * (tg / 2 + wd / 2), a); });
         q.bolts.forEach(p => bolt(p[0], p[1], -tg / 2 - (m === 2 ? tm : 0), tg / 2 + tm, B.db)); }); }
+    else if (ENG[k] === 'DT') { const b = prof(v.bprof), G = geomDT(v), Rt = G.Rt, td = +v.td, tcp = +v.tcp, x0 = Rt + +v.gap, xe = G.Ra + 700, hp = +v.hp, tp = +v.tp, nw = +v.nw, sw = +v.sw, ev = (hp - (nw - 1) * sw) / 2, gf = +v.gf, bcp = +v.bcp, Lcp = +v.Lcp;
+      add(new THREE.CylinderGeometry(Rt, Rt, b.d + 1600, 48, 1, true), cC, 0, -b.d / 2, 0);
+      Ix(b, x0, xe, 0, cS); if (tcp > 0) { Bx(x0, x0 + Lcp, 0, tcp, -bcp / 2, bcp / 2, cD); Bx(x0, x0 + Lcp, -b.d - tcp, -b.d, -bcp / 2, bcp / 2, cD); }
+      const sh = new THREE.Shape(); G.poly.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])); sh.closePath(); const ho = new THREE.Path(); ho.absarc(0, 0, v.dtype === 'R' ? +v.dh0 / 2 : Rt, 0, 2 * M.PI, true); sh.holes.push(ho);
+      [tcp, -b.d - tcp - td].forEach(yb => add(new THREE.ExtrudeGeometry(sh, { depth: td, bevelEnabled: false, curveSegments: 48 }), cP, 0, yb, 0, 0, -M.PI / 2));
+      G.rows.forEach(x => [-1, 1].forEach(sz => [[-b.tf, tcp + td], [-b.d - tcp - td, -b.d + b.tf]].forEach(([ya, yb]) => { add(new THREE.CylinderGeometry(B.db / 2, B.db / 2, yb - ya + 1.4 * B.db, 14), cB, x, (ya + yb) / 2, sz * gf / 2); [ya - 0.3 * B.db, yb + 0.3 * B.db].forEach(yh => add(new THREE.CylinderGeometry(0.9 * B.db, 0.9 * B.db, 0.6 * B.db, 6), cB, x, yh, sz * gf / 2)); })));
+      Bx(Rt - 4, Rt + +v.lp, -b.d / 2 - hp / 2, -b.d / 2 + hp / 2, b.tw / 2, b.tw / 2 + tp, cP);
+      for (let i = 0; i < nw; i++) bolt(Rt + +v.a, -b.d / 2 + hp / 2 - ev - i * sw, -b.tw / 2, b.tw / 2 + tp, B.db); }
     else { const gt = x => { const [f, i] = String(x).split('|'), p = PROFX[f][+i] || PROFX[f][0]; return f === 'TC' ? { rnd: 1, D: p[0] } : f === 'TQ' ? { B: p[0], H: p[0] } : { B: p[0], H: p[1] }; }, c = gt(v.chord), b = gt(v.br), th = (+v.ang || 45) * M.PI / 180, hc = c.rnd ? c.D : c.H, Lb = M.max(6 * hc, 450), hb = b.rnd ? b.D : b.H;
       if (c.rnd) add(new THREE.CylinderGeometry(c.D / 2, c.D / 2, 2 * Lb + 300, 28), cS, 0, -c.D / 2, 0, M.PI / 2); else Bx(-Lb - 150, Lb + 150, -c.H, 0, -c.B / 2, c.B / 2, cS);
       const br = (x0, sg, up) => { const dx = M.cos(th) * sg, dy = M.sin(th) * up, y0 = up > 0 ? -hc * 0.15 : -hc * 0.85, cx = x0 + dx * Lb / 2, cy = y0 + dy * Lb / 2, a = M.atan2(dy, dx); if (b.rnd) add(new THREE.CylinderGeometry(b.D / 2, b.D / 2, Lb, 24), cD, cx, cy, 0, a - M.PI / 2); else add(new THREE.BoxGeometry(Lb, b.H, b.B), cD, cx, cy, 0, a); };
@@ -3629,7 +3790,7 @@ const X2 = (() => {
     if (U3.r && U3.grp && U3.x2k === k) { try { view3D('iso'); const cv = U3.r.domElement; await wFig(C, { b64: cv.toDataURL('image/png').split(',')[1], w: cv.width, h: cv.height }, 'Vista 3D de la unión', 14); } catch (e) { console.warn(e); } }
     H1('Datos de la unión'); let rows = '', sec = ''; flds(k).forEach(f => { if (f.h) sec = f.h; else rows += `<tr><td class="l">${sec}</td><td class="l">${f.l}</td><td>${dv(f)}</td></tr>`; });
     html(`<table><tr><th>Grupo</th><th>Dato</th><th>Valor</th></tr>${rows}</table>`);
-    H1('Reglamentación utilizada'); html(`<ul><li>ANSI/AISC 360-22 «Specification for Structural Steel Buildings», método LRFD: Capítulos D, G, J${ENG[k] === 'TU' ? ' y K (uniones de tubos)' : ''}.</li><li>AISC «Steel Construction Manual», 16ª edición: ${ENG[k] === 'SH' ? 'Parte 7 (grupos de bulones con carga excéntrica), Parte 9 (vigas destijeradas) y Parte 10 (uniones de corte con chapa simple)' : ENG[k] === 'CJ' ? 'Parte 7 (grupos de bulones) y Parte 14 (empalmes)' : ENG[k] === 'GU' ? 'Parte 8 (soldaduras), Parte 9 (sección de Whitmore) y Parte 13 (método de la fuerza uniforme)' : 'Parte 9'}.</li>${ENG[k] === 'GU' ? '<li>AISC Design Guide 29 «Vertical Bracing Connections».</li>' : ''}${ENG[k] === 'TU' ? '<li>AISC Design Guide 24 «Hollow Structural Section Connections».</li>' : ''}</ul>`);
+    H1('Reglamentación utilizada'); html(`<ul><li>ANSI/AISC 360-22 «Specification for Structural Steel Buildings», método LRFD: Capítulos D, G, J${ENG[k] === 'TU' ? ' y K (uniones de tubos)' : ''}.</li><li>AISC «Steel Construction Manual», 16ª edición: ${ENG[k] === 'SH' ? 'Parte 7 (grupos de bulones con carga excéntrica), Parte 9 (vigas destijeradas) y Parte 10 (uniones de corte con chapa simple)' : ENG[k] === 'CJ' ? 'Parte 7 (grupos de bulones) y Parte 14 (empalmes)' : ENG[k] === 'DT' ? 'Parte 10 (oreja de alma) y Parte 12 (uniones de momento con chapas de ala)' : ENG[k] === 'GU' ? 'Parte 8 (soldaduras), Parte 9 (sección de Whitmore) y Parte 13 (método de la fuerza uniforme)' : 'Parte 9'}.</li>${ENG[k] === 'GU' ? '<li>AISC Design Guide 29 «Vertical Bracing Connections».</li>' : ''}${ENG[k] === 'DT' ? '<li>CIDECT Design Guide 9 (2004) «For structural hollow section column connections», cap. 8 (diafragmas en columnas circulares, fórmula del AIJ).</li>' : ''}${ENG[k] === 'TU' ? '<li>AISC Design Guide 24 «Hollow Structural Section Connections».</li>' : ''}</ul>`);
     H1('Verificación analítica');
     for (const s of R.steps) { H2(s.t.replace(/<[^>]+>/g, '')); if (s.sub) html(`<p><i>${s.sub}</i></p>`);
       for (const e of s.eqs) { if (e.ref) html(`<div class="hd">${e.ref}</div>`); else if (e.note) html(`<div>${e.note}</div>`); else html(`<div class="eq">${e.l} = ${e.f || ''}</div>${e.s ? `<div class="eq res">= ${e.s}</div>` : ''}<div class="eq res"><b${e.ok === true ? ' class="ok"' : e.ok === false ? ' class="bad"' : ''}>= ${e.r}</b></div>`); } }
@@ -3667,12 +3828,12 @@ const X2 = (() => {
     if (built !== k || lastUF !== UF) build(k);
     const v = read(k); last = hid.value = JSON.stringify(st);
     try { localStorage.setItem('ua-aisc', JSON.stringify(getVals())); } catch (e) {}
-    let R; try { R = ENG[k] === 'SH' ? calcSH(v, k) : ENG[k] === 'CJ' ? calcCJ(v) : ENG[k] === 'GU' ? calcGU(v, k) : calcTU(v); } catch (e) { console.error(e); $i('x2Box').innerHTML = `<div class="warnbox">Datos incompletos o fuera de rango: ${e.message}</div>`; return true; }
+    let R; try { R = ENG[k] === 'SH' ? calcSH(v, k) : ENG[k] === 'CJ' ? calcCJ(v) : ENG[k] === 'GU' ? calcGU(v, k) : ENG[k] === 'DT' ? calcDT(v) : calcTU(v); } catch (e) { console.error(e); $i('x2Box').innerHTML = `<div class="warnbox">Datos incompletos o fuera de rango: ${e.message}</div>`; return true; }
     render(k, R); window.__X2 = R; X2F = null; clearTimeout(femT); femT = setTimeout(() => { try { femRun(k, v, R); } catch (e) { console.error(e); } }, 350);
     if (typeof show3D === 'function' && $i('v3dBox') && $i('v3dBox').style.display !== 'none') show3D();
     return true;
   }
-  return { run, ENG, build3D, memo, pfem, sfem, geomGU, femModels, fields: k => flds(k), get fem() { return X2F; }, calc: (k, v) => (ENG[k] === 'SH' ? calcSH(v, k) : ENG[k] === 'CJ' ? calcCJ(v) : ENG[k] === 'GU' ? calcGU(v, k) : calcTU(v)), defaults };
+  return { run, ENG, build3D, memo, pfem, sfem, geomGU, femModels, fields: k => flds(k), get fem() { return X2F; }, calc: (k, v) => (ENG[k] === 'SH' ? calcSH(v, k) : ENG[k] === 'CJ' ? calcCJ(v) : ENG[k] === 'GU' ? calcGU(v, k) : ENG[k] === 'DT' ? calcDT(v) : calcTU(v)), defaults };
 })();
 
 try { run(); } catch (e) { console.error(e); }
@@ -3745,8 +3906,8 @@ function selfTest() {
         if (sig(calc(b)) !== sig(calc(v1))) { dead = false; break; } }
       if (dead) out.dead.push({ motor: 'Placa de extremo', dato: k, et: (el.closest('.fld') && el.closest('.fld').querySelector('label') ? el.closest('.fld').querySelector('label').childNodes[0].textContent : k).trim(), de: b[k], a: v1[k] }); } catch (e) { out.err.push(k + ': ' + e.message); } });
   // ---------- otras uniones ----------
-  const nm = { VC: 'Corte viga–viga', VK: 'Corte viga–columna', CJ: 'Cubrejuntas', DG: 'Cartela de esquina', DV: 'Diagonales a viga', RT: 'Reticulado', TU: 'Tubos' };
-  const altX = { VC: [{ cope: 40, Nu: 30 }], VK: [{ Nu: 30 }], CJ: [{ Nu: 50 }], DG: [{}, { Pu: -250 }, { bw: 100 }], DV: [{}, { Pu: -200 }, { bw: 100 }, { two: 1, ex: 20 }], RT: [{ ex: 20 }, { Pu: -250, ex: 20 }, { bw: 100 }], TU: [{}, { kind: 'K', chord: 'TC|' + (PROFX.TC.length - 5), br: 'TC|' + (PROFX.TC.length - 40) }] };
+  const nm = { VC: 'Corte viga–viga', VK: 'Corte viga–columna', CJ: 'Cubrejuntas', DG: 'Cartela de esquina', DV: 'Diagonales a viga', RT: 'Reticulado', TU: 'Tubos', VT: 'Tubo con diafragmas' };
+  const altX = { VT: [{ Nu: 50 }, { dtype: 'R', Pc: 2660, Nu: 50 }, { dtype: 'A', td: 16, Nu: 50 }, { fc: 0, tcp: 0 }], VC: [{ cope: 40, Nu: 30 }], VK: [{ Nu: 30 }], CJ: [{ Nu: 50 }], DG: [{}, { Pu: -250 }, { bw: 100 }], DV: [{}, { Pu: -200 }, { bw: 100 }, { two: 1, ex: 20 }], RT: [{ ex: 20 }, { Pu: -250, ex: 20 }, { bw: 100 }], TU: [{}, { kind: 'K', chord: 'TC|' + (PROFX.TC.length - 5), br: 'TC|' + (PROFX.TC.length - 40) }] };
   Object.keys(nm).forEach(k => { const bases = altX[k].map(c => Object.assign(X2.defaults(k), c)); let sigs; try { sigs = bases.map(b => sig(X2.calc(k, b))); } catch (e) { out.err.push(k + ': ' + e.message); return; } const v0 = bases[0];
     X2.fields(k).forEach(f => { if (!f.id) return; try { let dead = true, v1; for (let bi = 0; bi < bases.length && dead; bi++) { const vb = bases[bi]; v1 = Object.assign({}, vb); if (f.opt) { const o = f.opt().map(q => q[0]).filter(q => String(q) !== String(vb[f.id])); if (!o.length) return; v1[f.id] = o[Math.min(o.length - 1, Math.floor(o.length / 2))]; } else v1[f.id] = +vb[f.id] ? +vb[f.id] * 1.3 : 25; if (sig(X2.calc(k, v1)) !== sigs[bi]) dead = false; }
         if (dead) out.dead.push({ motor: nm[k], dato: f.id, et: f.l.replace(/<[^>]+>/g, ''), de: v0[f.id], a: v1[f.id] }); } catch (e) { out.err.push(k + '.' + f.id + ': ' + e.message); } }); });
