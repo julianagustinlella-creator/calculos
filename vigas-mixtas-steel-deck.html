@@ -157,6 +157,40 @@ textarea{width:100%;min-height:120px;font:12px var(--mono);border:1px solid #cfd
 .maintabs button{font:700 13px var(--sans);letter-spacing:.03em;border:1px solid var(--bd);border-bottom:0;background:#e8eef5;color:var(--steel2);padding:9px 18px;border-radius:10px 10px 0 0;cursor:pointer;margin-bottom:-2px}
 .maintabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 @media print{.maintabs{display:none}}
+/* ===== tablero de resumen ===== */
+.dash-hero{display:flex;gap:22px;align-items:center;padding:18px 22px;border-radius:16px;margin:4px 0 14px;background:linear-gradient(120deg,#0f2b46 0%,#1d4a72 100%);color:#fff;box-shadow:0 10px 28px rgba(15,43,70,.18);position:relative;overflow:hidden}
+.dash-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%)}
+.dash-hero.bad{background:linear-gradient(120deg,#3b0d0a 0%,#7a1b14 100%)}
+.dash-hero svg.dash-gauge{flex:0 0 150px;width:150px!important;height:150px!important;max-width:150px}
+.dh-txt{min-width:0;position:relative;z-index:1}
+.dh-tag{display:inline-block;font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.14);margin-bottom:8px}
+.dh-title{font:700 19px/1.25 var(--sans);margin-bottom:6px}
+.dh-gov{font-size:14px;color:#dbe7f3}.dh-gov a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}.dh-gov span{color:#b9c9da}
+.dh-note{margin-top:8px;font-size:12.5px;color:#ffd7a8}
+.dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.dk{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 12px 11px;box-shadow:0 1px 2px rgba(15,43,70,.05)}
+.dk .l{font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+.dk .v{font:800 20px/1.2 var(--mono);color:var(--navy);margin:3px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .s{font-size:11.5px;color:#475569;line-height:1.35}
+.dk.ok .v{color:#166534}.dk.bad .v{color:#b3261e}.dk.warn .v{color:#b45309}
+.dk .mb{height:5px;border-radius:3px;background:#edf1f5;overflow:hidden;margin:2px 0 5px}.dk .mb i{display:block;height:100%;border-radius:3px}
+.dash-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin:6px 0 16px}
+.dg-card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:4px 0 6px;box-shadow:0 2px 6px rgba(15,43,70,.05)}
+.dg-h{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;font:800 11.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);border-bottom:1px solid #eef2f6}
+.dg-h b{margin-left:auto;font:800 13px var(--mono)}
+.dg-h .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.dg-row{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:8px 14px 7px;color:inherit;text-decoration:none;border-bottom:1px dashed #eef2f6}
+.dg-row:last-child{border-bottom:0}.dg-row:hover{background:#f6f9fc}
+.dg-row .nm{font-weight:600;font-size:13px;color:#1d2733}
+.dg-row .pc{font:800 14px var(--mono);text-align:right;white-space:nowrap}.dg-row .pc span{margin-left:5px;font-size:12px}
+.dg-row .tr{grid-column:1/3;position:relative;height:6px;border-radius:3px;background:#edf1f5;margin:5px 0 3px}
+.dg-row .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.dg-row .tr u{position:absolute;left:80%;top:-3px;bottom:-3px;width:2px;background:#0f2b46;opacity:.55}
+.dg-row .mt{grid-column:1/3;font-size:11px;color:#64748b}
+.dg-req{display:flex;gap:9px;padding:7px 14px;border-bottom:1px dashed #eef2f6;font-size:12.5px}.dg-req:last-child{border-bottom:0}
+.dg-req>span{color:#1e7b3a;font-weight:800}.dg-req.bad>span{color:#b3261e}.dg-req .nm{font-weight:600}.dg-req .mt{font-size:11px;color:#64748b}
+@media (max-width:620px){.dash-hero{flex-direction:column;text-align:center}.dash-groups{grid-template-columns:1fr}}
+@media print{.dash-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none}.dg-card,.dash-hero{break-inside:avoid}}
 </style></head>
 <body><div class="wrap">
 <header class="hero"><div><h1>Vigas compuestas con chapa colaborante</h1><div class="sub">Perfil W o alveolar + losa con steel deck · momento positivo y negativo · calibre de la chapa · grado de acción compuesta</div><div class="chips"><span class="chip">AISC 360-22 · Cap. I</span><span class="chip">Comentario I3</span><span class="chip">DG31 alveolares</span><span class="chip">LRFD</span><span class="chip">Alcor 75 · Fierro Deck</span><span class="chip">t · m · cm (g = 10)</span></div></div><div class="logo">CIVETEC<br>ingeniería</div></header>
@@ -884,6 +918,51 @@ const DECKS={
  }
 };
 
+/* ===== Tablero de resumen (compartido por vigas mixtas y alveolares) ===== */
+const DASH={
+ col:r=>r<=0.6?'#1e7b3a':(r<=0.9?'#b59200':(r<=1.0001?'#e07b00':'#b3261e')),
+ pct:r=>(Math.round(r*1000)/10).toLocaleString('es-AR',{maximumFractionDigits:r<0.1?1:0})+' %',
+ esc:s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+};
+/* indicador circular del aprovechamiento máximo */
+function dashGauge(r,size=168){
+ const R=62,C=2*Math.PI*R,f=Math.min(r,1.5)/1.5,c=DASH.col(r),ok=r<=1.0001;
+ const a100=-Math.PI/2+2*Math.PI*(1/1.5), mx=84+R*Math.cos(a100), my=84+R*Math.sin(a100);
+ return `<svg class="dash-gauge" viewBox="0 0 168 168" width="${size}" height="${size}">
+ <defs><linearGradient id="dgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}"/></linearGradient>
+ <filter id="dgS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".18"/></filter></defs>
+ <circle cx="84" cy="84" r="78" fill="#fff" filter="url(#dgS)"/>
+ <circle cx="84" cy="84" r="${R}" fill="none" stroke="#e8edf3" stroke-width="16"/>
+ <circle cx="84" cy="84" r="${R}" fill="none" stroke="url(#dgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 84 84)"/>
+ <line x1="${84+(R-11)*Math.cos(a100)}" y1="${84+(R-11)*Math.sin(a100)}" x2="${84+(R+11)*Math.cos(a100)}" y2="${84+(R+11)*Math.sin(a100)}" stroke="#0f2b46" stroke-width="2.5"/>
+ <text x="${mx+(mx<84?-14:14)}" y="${my+4}" font-size="10" font-weight="700" fill="#0f2b46" text-anchor="${mx<84?'end':'start'}">100</text>
+ <text x="84" y="86" text-anchor="middle" font-size="30" font-weight="800" fill="${c}" font-family="Consolas,monospace">${Math.round(r*100)}<tspan font-size="17">%</tspan></text>
+ <text x="84" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6878" letter-spacing=".08em">${ok?'VERIFICA':'NO VERIFICA'}</text></svg>`;
+}
+/* encabezado: indicador + veredicto + tarjetas */
+function dashHero(o){ // {r, ok, title, gov, where, href, note, kpis:[{l,v,s,c,r}] }
+ const ok=o.ok;
+ return `<div class="dash-hero ${ok?'ok':'bad'}">${dashGauge(o.r)}
+ <div class="dh-txt"><div class="dh-tag">${ok?'✔ la viga verifica':'✘ la viga no verifica'}</div>
+ <div class="dh-title">${o.title}</div>
+ <div class="dh-gov">Manda <a href="${o.href||'#'}">${o.gov}</a>${o.where?` <span>· ${o.where}</span>`:''}</div>
+ ${o.note?`<div class="dh-note">${o.note}</div>`:''}</div></div>
+ <div class="dash-kpis">${o.kpis.map(k=>`<div class="dk ${k.c||''}"><div class="l">${k.l}</div><div class="v">${k.v}</div>${k.r!=null?`<div class="mb"><i style="width:${Math.min(100,k.r*100)}%;background:${DASH.col(k.r)}"></i></div>`:''}<div class="s">${k.s||''}</div></div>`).join('')}</div>`;
+}
+/* estados límite agrupados en tarjetas */
+function dashGroups(LS,extra){ // LS: [{g},{n,r,src,a,w}] ; extra: [{t,v,ok,src}] requisitos sí/no
+ const G=[];let cur=null;LS.forEach(x=>{if(x.g){cur={t:x.g,it:[]};G.push(cur);}else{if(!cur){cur={t:'Estados límite',it:[]};G.push(cur);}cur.it.push(x);}});
+ const card=g=>{const m=Math.max(0,...g.it.map(x=>x.r));return `<div class="dg-card"><div class="dg-h"><span class="dot" style="background:${DASH.col(m)}"></span>${g.t}<b style="color:${DASH.col(m)}">${Math.round(m*100)} %</b></div>
+  ${g.it.map(x=>`<a class="dg-row" href="${x.a||'#'}"><div class="nm">${x.n}</div><div class="pc" style="color:${DASH.col(x.r)}">${Math.round(x.r*100)} %<span>${x.r<=1.0001?'✔':'✘'}</span></div>
+  <div class="tr"><i style="width:${Math.min(100,x.r/1.25*100)}%;background:${DASH.col(x.r)}"></i><u></u></div>
+  <div class="mt">${[x.w,x.src].filter(Boolean).join(' · ')}</div></a>`).join('')}</div>`;};
+ let h=`<div class="dash-groups">${G.map(card).join('')}`;
+ if(extra&&extra.length){const bad=extra.filter(e=>e.ok===false).length;
+  h+=`<div class="dg-card"><div class="dg-h"><span class="dot" style="background:${bad?'#b3261e':'#1e7b3a'}"></span>Requisitos de aplicación y detalle<b style="color:${bad?'#b3261e':'#1e7b3a'}">${bad?bad+' ✘':'✔'}</b></div>
+  ${extra.map(e=>`<div class="dg-req ${e.ok===false?'bad':''}"><span>${e.ok===false?'✘':'✔'}</span><div><div class="nm">${e.t}</div><div class="mt">${[e.v,e.src].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>`;}
+ return h+`</div>`;
+}
+
 /* ================= DIBUJOS DE LA VIGA MIXTA (v2) ================= */
 const CL={conc:'#ebe7de',concD:'#cfc8b8',concL:'#f5f3ee',deck:'#c0392b',deckF:'#e3a39a',steel:'#2d5f8a',steelD:'#173a5a',steelL:'#7fa3c4',steelT:'#4f7ea8',stud:'#8a93a3',studD:'#4b5563',comp:'rgba(192,57,43,.30)',compS:'#c0392b',tens:'rgba(45,95,138,.28)',tensS:'#2d5f8a',pna:'#d4880f',dim:'#374151',mute:'#6b7280',navy:'#0f2b46',ok:'#1e7b3a',teal:'#0f766e'};
 SV.path=(d,f='none',st='#222',sw=1,extra='')=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${sw}" ${extra}/>`;
@@ -1545,16 +1624,21 @@ function run(){
  const kpi=(l,v,s,c)=>`<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
  let o='';
  o+=`<nav class="nav"><a href="#s0">Resumen</a><a class="t" href="#teoria" onclick="showTab('teo');return false">A · Teoría (apunte)</a>${['B1 Sección','B2 Chapa','B3 Hormigonado','B4 Anclajes','B5 % compuesta','B6 M⁺','B7 M⁻','B8 Corte','B9 Alveolar','B10 Flechas','B11 Detalles'].map((t,i)=>`<a href="#s${i+1}">${t}</a>`).join('')}</nav>`;
- o+=`<section id="s0"><div class="verdict ${okAll?'ok':'bad'}"><span class="big">${okAll?'✔':'✘'}</span><span>${okAll?'LA VIGA VERIFICA':'LA VIGA NO VERIFICA'} — aprovechamiento máximo ${fx(gmax*100,0)} %${det_bad?` · ${det_bad} requisito(s) de detalle sin cumplir`:''}</span></div>
- <div class="kpis">${kpi('Grado de acción compuesta',fx(Math.min(eta,1)*100,0)+' %',clsTxt.toLowerCase(),eta<0.25?'bad':(eta<0.5&&L>9100?'warn':'ok'))}
- ${kpi('Momento positivo',fx(tm_(phiMn),1)+' t·m','φMn vs Mu = '+fx(tm_(Mpos),1)+' t·m',rPos<=1?'ok':'bad')}
- ${kpi('Anclajes',Math.round(rho*L)+' u.',(stype==='stud'?'pernos Ø'+dsa:'UPN')+' · '+nPos+' por tramo de corte')}
- ${D?kpi('Chapa',D.name.split(' (')[0].replace('Alcor 75','Alcor')+' cal. '+calSel.cal,calSel.nShores?calSel.nShores+' puntal(es) por tramo':'sin puntales',calSel.qOK?(calSel.nShores?'warn':'ok'):'bad'):kpi('Losa','maciza '+ht+' mm','')}
- ${kpi('Flecha sobrecarga','L/'+fx(L/Math.max(d_L,0.01),0),fx(d_L,1)+' mm (≤ L/'+val('limL')+')',d_L<=limL?'ok':'bad')}
- ${kpi('Flecha total','L/'+fx(L/Math.max(d_tot,0.01),0),fx(d_tot,1)+' mm'+(camSug&&!camber?' · contraflecha '+camSug+' mm':''),d_tot<=limT?'ok':'bad')}</div>
- <p><b>${isAlv?(typ==='cast'?'Alveolar hexagonal':'Alveolar circular')+' de '+esc(s.name)+' (dg = '+fx(dS,0)+' mm)':esc(s.name)}</b> · L = ${fx(L/1000,2)} m · s = ${fx(sp/1000,2)} m · ${esc(sc.n)} · ${shored?'apuntalada':'no apuntalada'} · ${D?esc(D.name.split(' (')[0])+' cal. '+calSel.cal+' · losa '+ht+' mm':'losa maciza '+ht+' mm'} · H-${fc} · ${conTxt}.</p>
+ const grpOf=n=>/Chapa|constructiva/.test(n)?'Etapa constructiva y chapa — I3.1b':(/Flecha/.test(n)?'Servicio — Com. I3.2 / L3':'Resistencia — I3.2, I4, DG31');
+ const LSd=[];['Etapa constructiva y chapa — I3.1b','Resistencia — I3.2, I4, DG31','Servicio — Com. I3.2 / L3'].forEach(gn=>{const it=R.filter(x=>grpOf(x.n)===gn);if(it.length){LSd.push({g:gn});it.forEach(x=>LSd.push({n:x.n,r:x.r,a:x.a}));}});
+ const govM=R.reduce((a,b)=>b.r>a.r?b:a);
+ o+=`<section id="s0"><h2><span class="num">0</span>Resumen</h2>
+ ${dashHero({r:gmax,ok:okAll,title:`${isAlv?(typ==='cast'?'Alveolar hexagonal':'Alveolar circular')+' de '+esc(s.name)+' (dg = '+fx(dS,0)+' mm)':esc(s.name)} + losa ${ht} mm · L = ${fx(L/1000,2)} m`,gov:govM.n,href:govM.a,where:`${esc(sc.n)} · ${shored?'apuntalada':'no apuntalada'}`,
+  note:det_bad?det_bad+' requisito(s) de detalle sin cumplir (ver tarjeta de requisitos)':'',
+  kpis:[{l:'Acción compuesta η',v:fx(Math.min(eta,1)*100,0)+' %',s:clsTxt.toLowerCase(),c:eta<0.25?'bad':(eta<0.5&&L>9100?'warn':'ok')},
+   {l:'φMn / Mu',v:fx(tm_(phiMn),1)+' / '+fx(tm_(Mpos),1),s:'t·m',r:rPos,c:rPos<=1?'ok':'bad'},
+   {l:'Anclajes',v:Math.round(rho*L)+' u.',s:(stype==='stud'?'pernos Ø'+dsa:'UPN')+' · '+nPos+' por tramo de corte'},
+   D?{l:'Chapa',v:'cal. '+calSel.cal,s:D.name.split(' (')[0]+' · '+(calSel.nShores?calSel.nShores+' puntal(es)':'sin puntales'),c:calSel.qOK?(calSel.nShores?'warn':'ok'):'bad'}:{l:'Losa',v:ht+' mm',s:'maciza'},
+   {l:'Flecha sobrecarga',v:'L/'+fx(L/Math.max(d_L,0.01),0),s:fx(d_L,1)+' mm · ≤ L/'+val('limL'),r:d_L/limL,c:d_L<=limL?'ok':'bad'},
+   {l:'Flecha total',v:'L/'+fx(L/Math.max(d_tot,0.01),0),s:fx(d_tot,1)+' mm'+(camSug&&!camber?' · contraflecha '+camSug+' mm':''),r:d_tot/limT,c:d_tot<=limT?'ok':'bad'}]})}
  <div class="svgbox">${svgIso({s,g,D,ori,ht,hr,wr,dsa,hs,npr:val('npr')||1,every:val('every')||1,stype,dS,beff})}</div>
- <div class="sum">${R.map(x=>`<a class="it" href="${x.a}" style="color:inherit;text-decoration:none"><b>${x.n}</b><div class="bar"><i class="${x.r>1?'b':''}" style="width:${Math.min(100,x.r*100)}%"></i></div><span>${fx(x.r*100,0)} % ${x.r<=1?'✔':'✘'}</span></a>`).join('')}</div></section>`;
+ <p class="muted" style="font-size:12.5px">H-${fc} · ${D?esc(D.name.split(' (')[0])+' cal. '+calSel.cal:'losa maciza'} · s = ${fx(sp/1000,2)} m · ${conTxt}. Tocá una fila para ir a su verificación paso a paso.</p>
+ ${dashGroups(LSd,DET.map(d=>({t:d.t,v:d.v,ok:d.ok,src:d.src})))}</section>`;
  // ---------- PARTE A
  o+=`<div class="part">A · Fundamentos — AISC 360-22 capítulo I y Comentario</div>`;
  o+=`<div class="part">B · Cálculo de tu viga, paso a paso</div>`;
@@ -1816,6 +1900,15 @@ if(START_HASH==='#teoria')addEventListener('DOMContentLoaded',()=>showTab('teo')
 #apunte h2.newp{break-before:page}
 #apunte *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #apunte svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
+#apunte .rx text,#apunte .rx-t{font-family:"Segoe UI",system-ui,Arial,sans-serif}
+#apunte .rx-t{paint-order:stroke fill;stroke:#fff;stroke-width:3.4px;stroke-linejoin:round}
+#apunte .rx-t.nh{stroke:none}
+#apunte figure svg.rx{background:linear-gradient(#fff,#f8fafc);border-radius:10px}
+#apunte .c6ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1px solid #c9d6e4;border-radius:10px;padding:10px 14px;margin:12px 0 4px;font:13.5px "Segoe UI",system-ui,sans-serif}
+#apunte .c6ctl label{display:flex;gap:10px;align-items:center;font-weight:700;color:#0f2b46}
+#apunte .c6ctl input[type=range]{width:280px;accent-color:#b3261e}
+#apunte .c6ctl #c6out{color:#1d2733}
+#apunte .ref{font:600 12px "Segoe UI",system-ui,sans-serif;color:#2d5f8a;white-space:nowrap}
 #apunte{display:block}
 #apunte h1,#apunte h2,#apunte h3,#apunte h4{text-transform:none;letter-spacing:normal}
 #apunte h2{letter-spacing:-.005em;flex-wrap:nowrap}
@@ -1866,53 +1959,9 @@ if(START_HASH==='#teoria')addEventListener('DOMContentLoaded',()=>showTab('teo')
 
 <!-- =============================== 1 =============================== -->
 <h2 id="c1" class="newp"><span class="n">1</span>Qué es una viga compuesta y por qué funciona<span class="art">I1 · I3 · Com. I3</span></h2>
-<p>Una <b class="t">viga compuesta</b> <span class="en">(composite beam)</span> es un perfil de acero unido a la losa de hormigón mediante <b class="t">anclajes de acero</b> <span class="en">(steel anchors)</span>, en general <b>pernos con cabeza</b> <span class="en">(steel headed stud anchors)</span> soldados al ala superior. La unión obliga a los dos materiales a deformarse juntos: la losa toma la compresión por flexión y el acero, la tracción. El resultado es una sección mucho más alta y eficiente que el perfil solo, sin agregar acero.</p>
-<p>El fenómeno que gobierna todo es el <b class="t">deslizamiento</b> <span class="en">(slip)</span> en la interfaz losa–perfil. Si no hay conexión, cada elemento flexa alrededor de su propio eje neutro y en la interfaz aparece un salto de deformaciones: la cara inferior de la losa se alarga mientras la superior del perfil se acorta. Los anclajes impiden ese desplazamiento relativo transmitiendo una fuerza horizontal llamada <b class="t">corte rasante</b> <span class="en">(horizontal shear)</span>.</p>
-<figure><svg viewBox="0 0 900 270">
-<defs><pattern id="ap-hc" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e9e5dc"/><circle cx="2" cy="2" r=".8" fill="#bdb4a0"/></pattern>
-<marker id="ap-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
-<marker id="ap-an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f2b46"/></marker></defs>
-<g id="ap-sec">
-</g>
-<!-- panel generator by hand: 3 panels at x=0,300,600 -->
-<g transform="translate(0,0)">
- <text x="150" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b46">(a) Sin conexión</text>
- <rect x="20" y="40" width="140" height="30" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="55" y="72" width="70" height="7" fill="#2d5f8a"/><rect x="86" y="79" width="8" height="86" fill="#2d5f8a"/><rect x="55" y="165" width="70" height="7" fill="#2d5f8a"/>
- <line x1="230" y1="34" x2="230" y2="180" stroke="#94a3b8"/>
- <polygon points="230,40 212,40 248,70 230,70" fill="#dbe7f3" stroke="#0f2b46"/>
- <polygon points="230,72 200,72 260,172 230,172" fill="#fde2e0" stroke="#b3261e"/>
- <line x1="160" y1="55" x2="300" y2="55" stroke="#0f2b46" stroke-dasharray="4 3"/><line x1="125" y1="122" x2="300" y2="122" stroke="#b3261e" stroke-dasharray="4 3"/>
- <text x="262" y="52" font-size="11" fill="#0f2b46">EN losa</text><text x="262" y="118" font-size="11" fill="#b3261e">EN perfil</text>
- <path d="M248,70 L200,72" stroke="#b3261e" stroke-width="2.2" marker-end="url(#ap-ar)"/><text x="150" y="200" text-anchor="middle" font-size="12" fill="#b3261e" font-weight="700">salto de ε = deslizamiento libre</text>
- <text x="150" y="222" text-anchor="middle" font-size="12" fill="#334155">I = I<tspan font-size="9" dy="3">perfil</tspan><tspan dy="-3"> + I</tspan><tspan font-size="9" dy="3">losa</tspan><tspan dy="-3"> (casi sólo el acero)</tspan></text>
-</g>
-<g transform="translate(300,0)">
- <text x="150" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b46">(b) Acción compuesta parcial</text>
- <rect x="20" y="40" width="140" height="30" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="55" y="72" width="70" height="7" fill="#2d5f8a"/><rect x="86" y="79" width="8" height="86" fill="#2d5f8a"/><rect x="55" y="165" width="70" height="7" fill="#2d5f8a"/>
- <g stroke="#d4880f" stroke-width="3"><line x1="72" y1="72" x2="72" y2="56"/><line x1="108" y1="72" x2="108" y2="56"/></g>
- <line x1="230" y1="34" x2="230" y2="180" stroke="#94a3b8"/>
- <polygon points="230,40 200,40 236,70 230,70" fill="#dbe7f3" stroke="#0f2b46"/>
- <polygon points="230,72 216,72 266,172 230,172" fill="#fde2e0" stroke="#b3261e"/>
- <path d="M236,70 L218,72" stroke="#b3261e" stroke-width="2" marker-end="url(#ap-ar)"/>
- <text x="150" y="200" text-anchor="middle" font-size="12" fill="#8a5a00" font-weight="700">salto chico: los pernos deslizan algo</text>
- <text x="150" y="222" text-anchor="middle" font-size="12" fill="#334155">ΣQn &lt; mín(0,85f′cAc ; FyAs)</text>
-</g>
-<g transform="translate(600,0)">
- <text x="150" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b46">(c) Acción compuesta total</text>
- <rect x="20" y="40" width="140" height="30" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="55" y="72" width="70" height="7" fill="#2d5f8a"/><rect x="86" y="79" width="8" height="86" fill="#2d5f8a"/><rect x="55" y="165" width="70" height="7" fill="#2d5f8a"/>
- <g stroke="#d4880f" stroke-width="3"><line x1="64" y1="72" x2="64" y2="56"/><line x1="80" y1="72" x2="80" y2="56"/><line x1="100" y1="72" x2="100" y2="56"/><line x1="116" y1="72" x2="116" y2="56"/></g>
- <line x1="230" y1="34" x2="230" y2="180" stroke="#94a3b8"/>
- <polygon points="230,40 196,40 230,79" fill="#dbe7f3" stroke="#0f2b46"/>
- <polygon points="230,79 270,172 230,172" fill="#fde2e0" stroke="#b3261e"/>
- <line x1="160" y1="79" x2="300" y2="79" stroke="#0f766e" stroke-dasharray="4 3"/><text x="252" y="75" font-size="11" fill="#0f766e">EN único</text>
- <text x="150" y="200" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="700">ε lineal en toda la altura</text>
- <text x="150" y="222" text-anchor="middle" font-size="12" fill="#334155">ΣQn ≥ mín(0,85f′cAc ; FyAs)</text>
-</g>
-<text x="450" y="258" text-anchor="middle" font-size="12" fill="#5b6878">Pernos (naranja) · diagramas de deformación específica a la derecha de cada sección · EN = eje neutro</text>
-</svg><figcaption><b>Figura 1.</b> Deslizamiento en la interfaz y grado de acción compuesta. La rigidez y la resistencia crecen de (a) a (c); el costo crece con la cantidad de pernos.</figcaption></figure>
+<p>Una <b class="t">viga compuesta</b> <span class="en">(composite beam)</span> es un perfil de acero unido a la losa de hormigón mediante <b class="t">anclajes de acero</b> <span class="en">(steel anchors)</span>, en general <b>pernos con cabeza</b> <span class="en">(steel headed stud anchors)</span> soldados al ala superior. La unión obliga a los dos materiales a deformarse juntos: la losa toma la compresión por flexión y el acero, la tracción. El resultado es una sección mucho más alta y eficiente que el perfil solo, sin agregar acero. <span class="ref">(I1 · I3 · Com. I3)</span></p>
+<p>El fenómeno que gobierna todo es el <b class="t">deslizamiento</b> <span class="en">(slip)</span> en la interfaz losa–perfil. Si no hay conexión, cada elemento flexa alrededor de su propio eje neutro y en la interfaz aparece un salto de deformaciones: la cara inferior de la losa se alarga mientras la superior del perfil se acorta. Los anclajes impiden ese desplazamiento relativo transmitiendo una fuerza horizontal llamada <b class="t">corte rasante</b> <span class="en">(horizontal shear)</span>. <span class="ref">(Com. I3.2a)</span></p>
+<figure><svg id="cf1" class="rx" viewBox="0 0 900 300"></svg><figcaption><b>Figura 1.</b> Deslizamiento en la interfaz y grado de acción compuesta. La rigidez y la resistencia crecen de (a) a (c); el costo crece con la cantidad de pernos. <span class="ref">(I3.2d.1 · Com. I3.2a)</span></figcaption></figure>
 <div class="box key"><div class="hd">Idea clave</div>Una viga compuesta típica pesa 25–35 % menos que una no compuesta para la misma luz y carga, y es 2–3 veces más rígida. Pero toda esa ganancia descansa en <b>tres hipótesis</b> que el Reglamento controla una por una: (1) la losa colabora en un <b>ancho efectivo</b> limitado; (2) el corte rasante se transmite <b>sólo por los anclajes</b> (no se cuenta adherencia ni fricción); (3) la conexión tiene <b>ductilidad</b> suficiente para que todos los pernos entre el momento máximo y el momento nulo lleguen a su resistencia.</div>
 
 <!-- =============================== 2 =============================== -->
@@ -1934,28 +1983,12 @@ Se admite cualquiera de cuatro métodos: <b>distribución plástica de tensiones
 
 <!-- =============================== 3 =============================== -->
 <h2 id="c3"><span class="n">3</span>Ancho efectivo de losa<span class="art">I3.1a</span></h2>
-<p>La compresión no se reparte uniformemente en todo el ancho de losa: cerca del alma del perfil las tensiones son mayores y lejos de él decaen (<i>shear lag</i>). El Reglamento reemplaza la distribución real por un ancho <b class="t">efectivo</b> <span class="en">(effective width)</span>, b, con tensión uniforme.</p>
+<p>La compresión no se reparte uniformemente en todo el ancho de losa: cerca del alma del perfil las tensiones son mayores y lejos de él decaen (<i>shear lag</i>). El Reglamento reemplaza la distribución real por un ancho <b class="t">efectivo</b> <span class="en">(effective width)</span>, b, con tensión uniforme. <span class="ref">(I3.1a · Com. I3.1a)</span></p>
 <div class="box reg"><div class="hd">AISC 360-22 · I3.1a Ancho efectivo<span class="pg">p. 16.1-100</span></div>
 El ancho efectivo de la losa es la <b>suma de los anchos efectivos a cada lado del eje de la viga</b>, cada uno de los cuales no debe superar:
 <ol type="a"><li><b>un octavo de la luz</b> de la viga, medida entre centros de apoyos;</li><li><b>la mitad de la distancia al eje de la viga adyacente</b>; o</li><li><b>la distancia al borde de la losa</b>.</li></ol></div>
 <div class="eq"><div class="f">b = Σ<sub>lados</sub> mín( L/8 ; s/2 ; e<sub>borde</sub> )</div><div class="no">I3.1a</div></div>
-<figure><svg viewBox="0 0 900 250">
-<rect x="40" y="70" width="830" height="34" fill="url(#ap-hc)" stroke="#8a8068"/>
-<g fill="#2d5f8a"><rect x="170" y="104" width="60" height="6"/><rect x="196" y="110" width="8" height="70"/><rect x="170" y="180" width="60" height="6"/>
-<rect x="450" y="104" width="60" height="6"/><rect x="476" y="110" width="8" height="70"/><rect x="450" y="180" width="60" height="6"/>
-<rect x="730" y="104" width="60" height="6"/><rect x="756" y="110" width="8" height="70"/><rect x="730" y="180" width="60" height="6"/></g>
-<rect x="360" y="70" width="240" height="34" fill="#0f766e" opacity=".28"/>
-<rect x="640" y="70" width="230" height="34" fill="#d4880f" opacity=".28"/>
-<g stroke="#64748b" stroke-dasharray="3 3"><line x1="200" y1="40" x2="200" y2="200"/><line x1="480" y1="40" x2="480" y2="200"/><line x1="760" y1="40" x2="760" y2="200"/></g>
-<g font-size="12" fill="#0f2b46" text-anchor="middle">
-<line x1="200" y1="50" x2="480" y2="50" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="340" y="44">s (separación entre vigas)</text>
-<line x1="360" y1="215" x2="480" y2="215" stroke="#0f766e" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="420" y="232" fill="#0f766e">mín(L/8 ; s/2)</text>
-<line x1="480" y1="215" x2="600" y2="215" stroke="#0f766e" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="540" y="232" fill="#0f766e">mín(L/8 ; s/2)</text>
-<line x1="640" y1="215" x2="760" y2="215" stroke="#8a5a00" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="700" y="232" fill="#8a5a00">mín(L/8 ; s/2)</text>
-<line x1="760" y1="215" x2="870" y2="215" stroke="#8a5a00" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="815" y="232" fill="#8a5a00">mín(L/8 ; e)</text>
-<text x="480" y="96" font-weight="700" fill="#064e47">b viga interior</text><text x="755" y="96" font-weight="700" fill="#5a3b00">b viga de borde</text>
-<text x="870" y="62" text-anchor="end" fill="#334155">borde de losa</text></g>
-</svg><figcaption><b>Figura 2.</b> Ancho efectivo para una viga interior y una de borde. L = luz entre centros de apoyos, s = separación entre ejes de vigas, e = distancia del eje de la viga al borde.</figcaption></figure>
+<figure><svg id="cf2" class="rx" viewBox="0 0 900 262"></svg><figcaption><b>Figura 2.</b> Ancho efectivo para una viga interior y una de borde. L = luz entre centros de apoyos, s = separación entre ejes de vigas, e = distancia del eje de la viga al borde. <span class="ref">(I3.1a)</span></figcaption></figure>
 <div class="box com"><div class="hd">Comentario I3.1a<span class="pg">p. 16.1-432</span></div>Las mismas reglas valen para losa a un solo lado o a ambos lados; con losa a un lado el modelo puede sobrestimar mucho la rigidez, por lo que se pide cuidado cuando la rigidez es importante. Para simplificar, el ancho se basa en la <b>luz total entre apoyos tanto en vigas simples como continuas</b> (no se usa la distancia entre puntos de inflexión).</div>
 <div class="box imp"><div class="hd">Implicancias</div>
 <b>Luces cortas</b>: suele mandar L/8 → la losa disponible no se aprovecha. <b>Luces largas con vigas próximas</b>: manda s/2 → toda la losa colabora. · Un b mayor <b>baja la profundidad del bloque comprimido</b> a = C/(0,85f′c·b), sube el brazo y el momento, y aumenta Itr. · Si hay <b>canaletas o pases</b> paralelos a la viga, el ancho se mide hasta la canaleta (Comentario I3.2d.2). · Viga de borde: si se quiere más ancho, prolongar el voladizo de losa.</div>
@@ -1964,43 +1997,7 @@ El ancho efectivo de la losa es la <b>suma de los anchos efectivos a cada lado d
 <h2 id="c4" class="newp"><span class="n">4</span>Etapa constructiva: apuntalar o no apuntalar<span class="art">I3.1b · Com. I3.1b</span></h2>
 <div class="box reg"><div class="hd">AISC 360-22 · I3.1b Resistencia durante la construcción <span class="en">(Strength During Construction)</span><span class="pg">p. 16.1-100</span></div>
 Si no se usan puntales provisorios, <b>la sección de acero sola</b> debe resistir todas las cargas aplicadas antes de que el hormigón alcance el <b>75 % de f′c</b>. Su resistencia a flexión se determina con el <b>capítulo F</b> (incluye pandeo lateral-torsional con la longitud no arriostrada real durante la obra).</div>
-<figure><svg viewBox="0 0 900 300">
-<g font-size="12" fill="#0f2b46">
-<text x="220" y="20" text-anchor="middle" font-size="14" font-weight="700">Sin apuntalar <tspan font-weight="400" fill="#5b6878">(unshored)</tspan></text>
-<text x="680" y="20" text-anchor="middle" font-size="14" font-weight="700">Apuntalada <tspan font-weight="400" fill="#5b6878">(shored)</tspan></text>
-</g>
-<!-- unshored -->
-<g transform="translate(20,40)">
- <text x="0" y="12" font-size="12" fill="#334155">Etapa 1: H° fresco + chapa + p.p. + montaje → <b>sólo el acero</b> (M₁)</text>
- <rect x="20" y="30" width="80" height="16" fill="#fff" stroke="#bdb4a0" stroke-dasharray="3 2"/><rect x="40" y="48" width="40" height="5" fill="#2d5f8a"/><rect x="57" y="53" width="6" height="52" fill="#2d5f8a"/><rect x="40" y="105" width="40" height="5" fill="#2d5f8a"/>
- <polygon points="150,48 120,48 180,110 150,110" fill="#fde2e0" stroke="#b3261e"/><line x1="150" y1="40" x2="150" y2="118" stroke="#94a3b8"/>
- <text x="190" y="112" font-size="11" fill="#b3261e">M₁/S<tspan font-size="8" dy="2">s</tspan></text>
- <text x="215" y="80" font-size="20" fill="#0f2b46">+</text>
- <text x="240" y="12" font-size="12" fill="#334155"></text>
- <rect x="250" y="30" width="80" height="16" fill="url(#ap-hc)" stroke="#8a8068"/><rect x="270" y="48" width="40" height="5" fill="#2d5f8a"/><rect x="287" y="53" width="6" height="52" fill="#2d5f8a"/><rect x="270" y="105" width="40" height="5" fill="#2d5f8a"/>
- <polygon points="380,30 362,30 380,52 400,110 380,110" fill="#dbe7f3" stroke="#0f2b46"/><line x1="380" y1="24" x2="380" y2="118" stroke="#94a3b8"/>
- <text x="300" y="134" text-anchor="middle" font-size="11" fill="#334155">Etapa 2: resto de D + L → sección compuesta (M₂)</text>
- <text x="410" y="112" font-size="11" fill="#0f2b46">M₂/S<tspan font-size="8" dy="2">tr</tspan></text>
- <rect x="0" y="150" width="420" height="92" rx="8" fill="#fff6e5"/>
- <text x="10" y="170" font-size="12" fill="#5a3b00">• Tensión en el ala inferior: f = M₁/Ss + M₂/Str (método elástico)</text>
- <text x="10" y="188" font-size="12" fill="#5a3b00">• Flecha de etapa 1 con Is → se compensa con <b>contraflecha</b></text>
- <text x="10" y="206" font-size="12" fill="#5a3b00">• Riesgo de <b>acumulación de hormigón</b> (ponding) si se nivela</text>
- <text x="10" y="224" font-size="12" fill="#5a3b00">• Mn plástico NO depende de la secuencia (método plástico)</text>
-</g>
-<!-- shored -->
-<g transform="translate(480,40)">
- <text x="0" y="12" font-size="12" fill="#334155">Todas las cargas → <b>sección compuesta</b> (al retirar puntales)</text>
- <rect x="20" y="30" width="80" height="16" fill="url(#ap-hc)" stroke="#8a8068"/><rect x="40" y="48" width="40" height="5" fill="#2d5f8a"/><rect x="57" y="53" width="6" height="52" fill="#2d5f8a"/><rect x="40" y="105" width="40" height="5" fill="#2d5f8a"/>
- <g stroke="#8a5a00" stroke-width="2"><line x1="45" y1="112" x2="45" y2="138"/><line x1="75" y1="112" x2="75" y2="138"/></g><text x="85" y="134" font-size="10" fill="#8a5a00">puntales</text>
- <polygon points="180,30 150,30 180,52 214,110 180,110" fill="#dbe7f3" stroke="#0f2b46"/><line x1="180" y1="24" x2="180" y2="118" stroke="#94a3b8"/>
- <text x="222" y="112" font-size="11" fill="#0f2b46">(M₁+M₂)/S<tspan font-size="8" dy="2">tr</tspan></text>
- <rect x="0" y="150" width="400" height="92" rx="8" fill="#e2f4f1"/>
- <text x="10" y="170" font-size="12" fill="#064e47">• Perfil más liviano: no necesita resistir el H° fresco</text>
- <text x="10" y="188" font-size="12" fill="#064e47">• Flecha total con I compuesto (más chica, sin contraflecha)</text>
- <text x="10" y="206" font-size="12" fill="#064e47">• Más fluencia lenta: el peso propio actúa sobre el H°</text>
- <text x="10" y="224" font-size="12" fill="#064e47">• Costo y plazo de puntales; fisuras sobre las vigas al retirarlos</text>
-</g>
-</svg><figcaption><b>Figura 3.</b> Historia de cargas con y sin puntales. Se considera endurecido el hormigón cuando llega al 75 % de f′c (Comentario I3.1b).</figcaption></figure>
+<figure><svg id="cf3" class="rx" viewBox="0 0 900 250"></svg><figcaption><b>Figura 3.</b> Historia de cargas con y sin puntales. Se considera endurecido el hormigón cuando llega al 75 % de f′c (Comentario I3.1b).</figcaption></figure>
 <div class="box com"><div class="hd">Comentario I3.1b<span class="pg">p. 16.1-432/433</span></div>
 Las cargas aplicadas antes del fragüe las resiste el acero; las totales, la sección compuesta. La flecha de la viga sin apuntalar por el hormigón fresco aumenta el espesor de losa y la carga permanente y, en luces largas, puede producir una <b>inestabilidad análoga al encharcamiento de cubiertas</b> (ponding); se evita con <b>contraflecha</b> o hormigonando con <b>espesor constante</b>. Cuando el encofrado no está fijado al ala superior, el arriostramiento lateral durante la obra puede no ser continuo y la longitud no arriostrada puede controlar la resistencia (capítulo F). Las combinaciones de cargas de construcción se definen por proyecto; el Comentario remite a ASCE/SEI 37.</div>
 <div class="box imp"><div class="hd">Implicancias de la decisión</div>
@@ -2021,65 +2018,88 @@ Las cargas aplicadas antes del fragüe las resiste el acero; las totales, la sec
 <li>La chapa se ancla a todos los apoyos con una separación <b>≤ 450 mm</b> (pernos, pernos + soldaduras de tapón, u otros dispositivos especificados).</li></ol>
 <b>2. Nervios perpendiculares a la viga</b> — El hormigón <b>debajo del borde superior de la chapa se desprecia</b> para las propiedades de la sección compuesta y para Ac.<br>
 <b>3. Nervios paralelos a la viga</b> — Se <b>permite incluir</b> el hormigón bajo la chapa. Se puede abrir la chapa sobre la viga y formar una <b>cartela</b> <span class="en">(haunch)</span>. Si hr ≥ 38 mm, el ancho medio de la cartela o nervio debe ser <b>≥ 50 mm para el primer perno de la fila transversal más 4 diámetros por cada perno adicional</b>.</div>
-<figure><svg viewBox="0 0 900 300">
-<text x="230" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b46">(a) Nervios perpendiculares a la viga (corte longitudinal)</text>
-<g transform="translate(20,40)">
- <path d="M0,40 L420,40 L420,160 L0,160 Z" fill="#e9e5dc"/>
- <path d="M0,160 L0,100 L30,100 L45,160 L95,160 L110,100 L170,100 L185,160 L235,160 L250,100 L310,100 L325,160 L375,160 L390,100 L420,100 L420,160 Z" fill="#fff" opacity=".0"/>
- <rect x="0" y="100" width="420" height="60" fill="url(#ap-hc)" opacity=".45"/>
- <path d="M0,100 L30,100 L45,160 L95,160 L110,100 L170,100 L185,160 L235,160 L250,100 L310,100 L325,160 L375,160 L390,100 L420,100" fill="none" stroke="#b3261e" stroke-width="2.5"/>
- <path d="M0,100 L30,100 L45,160 L95,160 L110,100 L170,100 L185,160 L235,160 L250,100 L310,100 L325,160 L375,160 L390,100 L420,100 L420,100 L420,40 L0,40Z" fill="none"/>
- <g fill="#fff" opacity=".7"><path d="M0,100 L30,100 L45,160 L0,160Z"/><path d="M110,100 L170,100 L185,160 L95,160Z"/><path d="M250,100 L310,100 L325,160 L235,160Z"/><path d="M390,100 L420,100 L420,160 L375,160Z"/></g>
- <rect x="0" y="160" width="420" height="10" fill="#2d5f8a"/>
- <g stroke="#d4880f" stroke-width="5"><line x1="60" y1="160" x2="60" y2="70"/><line x1="200" y1="160" x2="200" y2="70"/><line x1="340" y1="160" x2="340" y2="70"/></g>
- <g fill="#d4880f"><rect x="52" y="64" width="16" height="7"/><rect x="192" y="64" width="16" height="7"/><rect x="332" y="64" width="16" height="7"/></g>
- <g font-size="11" fill="#0f2b46">
- <line x1="440" y1="100" x2="440" y2="160" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="446" y="134">hr ≤ 75</text>
- <line x1="440" y1="40" x2="440" y2="100" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="446" y="74">tc ≥ 50</text>
- <line x1="215" y1="64" x2="215" y2="100" stroke="#8a5a00" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="219" y="90" fill="#8a5a00">≥ 38</text>
- <line x1="232" y1="40" x2="232" y2="64" stroke="#8a5a00" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="236" y="56" fill="#8a5a00">≥ 13 recubr.</text>
- <line x1="45" y1="180" x2="95" y2="180" stroke="#0f2b46"/><text x="70" y="196" text-anchor="middle">wr ≥ 50 (medio)</text>
- <text x="300" y="196" text-anchor="middle" fill="#b3261e">H° bajo la chapa: se desprecia</text>
- <text x="140" y="245" text-anchor="middle" fill="#334155">Perno: longitud total ≥ 4·dsa (I8.2) · anclaje de chapa ≤ 450 mm</text></g>
-</g>
-<text x="690" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b46">(b) Nervios paralelos con cartela (corte transversal)</text>
-<g transform="translate(500,40)">
- <path d="M0,40 L380,40 L380,100 L330,100 L318,160 L272,160 L260,100 L230,100 L222,160 L158,160 L150,100 L120,100 L108,160 L62,160 L50,100 L0,100Z" fill="#e9e5dc" stroke="none"/>
- <path d="M0,100 L50,100 L62,160 L108,160 L120,100 L150,100 L150,100" fill="none" stroke="#b3261e" stroke-width="2.5"/>
- <path d="M230,100 L260,100 L272,160 L318,160 L330,100 L380,100" fill="none" stroke="#b3261e" stroke-width="2.5"/>
- <path d="M150,100 L150,160 M230,100 L230,160" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="5 3"/>
- <rect x="140" y="160" width="100" height="9" fill="#2d5f8a"/><rect x="186" y="169" width="8" height="70" fill="#2d5f8a"/>
- <g stroke="#d4880f" stroke-width="5"><line x1="172" y1="160" x2="172" y2="70"/><line x1="208" y1="160" x2="208" y2="70"/></g>
- <g fill="#d4880f"><rect x="164" y="64" width="16" height="7"/><rect x="200" y="64" width="16" height="7"/></g>
- <g font-size="11" fill="#0f2b46" text-anchor="middle"><line x1="150" y1="250" x2="230" y2="250" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="190" y="246">wr ≥ 50 + 4·dsa·(n−1)</text>
- <text x="190" y="20" fill="#064e47">H° bajo la chapa: SÍ cuenta</text>
- <text x="300" y="200" fill="#b3261e">chapa abierta sobre la viga</text></g>
-</g>
-</svg><figcaption><b>Figura 4.</b> Requisitos geométricos de I3.2c (mm). En (a) el hormigón de los nervios no entra en Ac ni en la sección transformada; en (b) sí.</figcaption></figure>
+<figure><svg id="cf4" class="rx" viewBox="0 0 900 320"></svg><figcaption><b>Figura 4.</b> Requisitos geométricos de I3.2c (mm). En (a) el hormigón de los nervios no entra en Ac ni en la sección transformada; en (b) sí.</figcaption></figure>
 <div class="box com"><div class="hd">Comentario I3.2c<span class="pg">p. 16.1-440/442</span></div>
 Los límites geométricos acotan el rango de los ensayos en que se basan las ecuaciones. Se aconseja más de 13 mm de recubrimiento para que los pernos no queden expuestos, sobre todo en vigas con contraflecha. La separación de anclaje de chapa de 450 mm apunta a resistir el <b>levantamiento por viento durante la construción</b>, antes del hormigonado. Para chapas de espesor mayor que 1,5 mm (calibre 16), o dobles de más de 1,2 mm cada una, o galvanizado de más de 0,38 kg/m², deben seguirse procedimientos especiales del fabricante de pernos para soldar a través de la chapa.</div>
 <div class="box imp"><div class="hd">Implicancias</div>
 <b>Chapa perpendicular</b> (lo habitual en vigas secundarias): el ala de la viga queda arriostrada en continuo por la chapa anclada cada ≤ 450 mm; Qn se reduce con Rg y Rp (ver §11); el hormigón de los nervios no cuenta. · <b>Chapa paralela</b> (típico en vigas principales): más hormigón en la sección (el Manual, ej. I.2, toma el hormigón bajo la cresta con un ancho efectivo ≈ wr/paso·b, 50 % para chapa de 3 in, tanto en Ac como en Itr); Rg = 1,0 si wr/hr ≥ 1,5; hay que verificar el ancho de la cartela para filas de 2 o más pernos. · <b>Mayor hr</b> (75 mm) alarga el perno, aleja la losa del perfil (más brazo) pero baja Rp y deja más hormigón inútil. · <b>tc mínimo</b> lo fija a menudo la <b>resistencia al fuego</b>, no la estructura (el ejemplo I.1 usa 114 mm por 2 h de RF sin protección de la chapa).</div>
 
 <!-- =============================== 6 =============================== -->
-<h2 id="c6" class="newp"><span class="n">6</span>Corte rasante y grado de acción compuesta<span class="art">I3.2d · Com. I3.2a · Com. I8.2a</span></h2>
+<h2 id="c6" class="newp"><span class="n">6</span>Corte rasante y grado de acción compuesta<span class="art">I3.2d · I8.2 · Com. I3.2a · Com. I8.2a</span></h2>
+
+<h3>6.1 Qué es el corte rasante</h3>
+<p>Para que la losa y el perfil trabajen juntos, la losa tiene que estar comprimida y el perfil traccionado con la misma fuerza C = T (equilibrio de la sección, Com. I3.2a). Esa fuerza no aparece de golpe: en el apoyo (M = 0) vale cero y crece hasta el punto de momento máximo. Lo que la hace crecer es el <b class="t">corte rasante</b> <span class="en">(horizontal shear)</span> que cada anclaje transmite en la interfaz acero–hormigón. Por eso el Reglamento no verifica los pernos con un flujo q = V·Q/I sino con la <b>fuerza total</b> V′ que hay que transferir entre M máx y M = 0 (I3.2d.1).</p>
+<figure><svg id="cf6a" class="rx" viewBox="0 0 900 334"></svg><figcaption><b>Figura 5.</b> Media viga simplemente apoyada. La fuerza de compresión en la losa C(x) es la suma de las resistencias de los anclajes entre el apoyo y la sección x; en el centro vale V′ (I3.2d.1, ec. I3-1). Abajo, el corte V: en régimen elástico el flujo rasante sigue ese diagrama.</figcaption></figure>
 <div class="box reg"><div class="hd">AISC 360-22 · I3.2d.1 Transferencia de carga para momento positivo<span class="pg">p. 16.1-102/103</span></div>
 Todo el corte horizontal en la interfaz se supone transmitido por los <b>anclajes de acero</b> (salvo vigas embebidas en hormigón, I3.3). La fuerza nominal transmitida entre el punto de <b>momento positivo máximo</b> y el de <b>momento nulo</b>, V′, es el <b>menor</b> valor de tres estados límite:</div>
 <div class="eq"><div class="f">(a) Aplastamiento del hormigón: V′ = 0,85 f′c A<sub>c</sub></div><div class="no">I3-1a</div></div>
 <div class="eq"><div class="f">(b) Fluencia por tracción del perfil: V′ = F<sub>y</sub> A<sub>s</sub></div><div class="no">I3-1b</div></div>
 <div class="eq"><div class="f">(c) Resistencia al corte de los anclajes: V′ = ΣQ<sub>n</sub></div><div class="no">I3-1c</div></div>
-<table class="where"><tr><td>Ac</td><td>área de hormigón dentro del ancho efectivo (sin nervios si la chapa es perpendicular)</td></tr><tr><td>As</td><td>área del perfil de acero</td></tr><tr><td>ΣQn</td><td>suma de resistencias nominales de los anclajes entre el momento máximo positivo y el momento nulo</td></tr></table>
-<div class="box reg"><div class="hd">AISC 360-22 · I3.2d.1 (último párrafo)</div>Debe <b>considerarse el efecto de la ductilidad</b> <span class="en">(slip capacity)</span> de la conexión de corte en la interfaz. → ver §8.</div>
-<h3>Grado de acción compuesta</h3>
+<table class="where"><tr><td>Ac</td><td>área de hormigón dentro del ancho efectivo: sin nervios si la chapa es perpendicular (I3.2c.2); con chapa paralela, incluye el hormigón de los nervios (I3.2c.3)</td></tr><tr><td>As</td><td>área del perfil de acero</td></tr><tr><td>ΣQn</td><td>suma de resistencias nominales de los anclajes entre el momento máximo positivo y el momento nulo (Qn según I8.2a, ec. I8-1)</td></tr></table>
+<table><thead><tr><th>Estado que gobierna V′</th><th>Significa</th><th>Dónde queda el ENP (Com. I3.2a)</th><th>Agregar pernos…</th></tr></thead><tbody>
+<tr><td><b>I3-1a</b> 0,85 f′c Ac</td><td>la losa está entera comprimida (losa delgada o perfil pesado)</td><td>en el perfil (ala o alma)</td><td>no suma: la losa no da más</td></tr>
+<tr><td><b>I3-1b</b> Fy As</td><td>el perfil está entero en fluencia por tracción</td><td>en la losa</td><td>no suma: el acero no da más</td></tr>
+<tr><td><b>I3-1c</b> ΣQn</td><td>los pernos limitan: <b>acción compuesta parcial</b></td><td>en el ala o en el alma</td><td>sí suma, con rendimiento decreciente (Fig. 11)</td></tr></tbody></table>
+
+<h3>6.2 De elástico a plástico: por qué los pernos van uniformes</h3>
+<p>En servicio, los pernos cercanos al apoyo, donde el corte es mayor, reciben más fuerza que los del centro. Al aumentar la carga, los primeros alcanzan Qn y <b>deslizan sin perder resistencia</b>: la fuerza se redistribuye hacia los menos cargados hasta que todos llegan a Qn. Esa ductilidad es la que permite sumar ΣQn (I3-1c) y separar los pernos en forma uniforme (I8.2d). Si la conexión no fuera dúctil, el primer perno en fallar arrastraría al resto: de ahí el requisito de considerar la capacidad de deslizamiento (último párrafo de I3.2d.1 y §8).</p>
+<figure><svg id="cf6b" class="rx" viewBox="0 0 900 312"></svg><figcaption><b>Figura 6.</b> Fuerza en cada perno a lo largo de media viga. Izquierda: reparto elástico, proporcional al corte. Derecha: con pernos dúctiles todos llegan a Qn (Com. I8.2a: los ensayos de pernos con cabeza muestran deslizamientos de 5 a 10 mm antes de fallar).</figcaption></figure>
+
+<h3>6.3 Grado de acción compuesta</h3>
 <p>El Comentario (I3.2a, I8.2a) define el <b class="t">grado de acción compuesta</b> <span class="en">(degree of composite action)</span> como el cociente entre la resistencia de la conexión y la menor de las otras dos:</p>
 <div class="eq"><div class="f">η = ΣQ<sub>n</sub> / mín( 0,85 f′c A<sub>c</sub> ; F<sub>y</sub> A<sub>s</sub> ) = ΣQ<sub>n</sub> / C<sub>f</sub></div><div class="no">Com. I8.2a</div></div>
 <table><thead><tr><th>Denominación (Comentario)</th><th>Condición</th><th>Comportamiento</th></tr></thead><tbody>
-<tr><td><b>Acción compuesta total</b> <span class="en">(fully composite)</span></td><td>C la gobierna (C-I3-6) FyAs o (C-I3-7) 0,85f′cAc → η ≥ 1</td><td>Los pernos no limitan; agregar más no suma resistencia. Eje neutro plástico (ENP) en la losa o en el ala.</td></tr>
-<tr><td><b>Acción compuesta parcial</b> <span class="en">(partially composite)</span></td><td>C la gobierna (C-I3-8) ΣQn → η &lt; 1</td><td>Mn crece con η en forma <b>no lineal</b> (curva convexa, Fig. 6). ENP en el ala o en el alma.</td></tr>
+<tr><td><b>Acción compuesta total</b> <span class="en">(fully composite)</span></td><td>C la gobierna FyAs (C-I3-6) o 0,85f′cAc (C-I3-7) → η ≥ 1</td><td>Los pernos no limitan; agregar más no suma resistencia. Eje neutro plástico (ENP) en la losa o en el ala.</td></tr>
+<tr><td><b>Acción compuesta parcial</b> <span class="en">(partially composite)</span></td><td>C la gobierna ΣQn (C-I3-8) → η &lt; 1</td><td>Mn crece con η en forma <b>no lineal</b> (curva convexa, Fig. 11). ENP en el ala o en el alma.</td></tr>
 <tr><td><b>No compuesta</b> <span class="en">(noncomposite)</span></td><td>Sin anclajes o despreciados</td><td>Sólo el perfil (cap. F).</td></tr></tbody></table>
+<p>La figura interactiva siguiente resuelve la sección del ejemplo I.1 del Manual AISC para cualquier η: bloque de compresión en la losa de profundidad a = C/(0,85 f′c b) (C-I3-9), parte comprimida del perfil Cs = (FyAs − C)/2 (C-I3-10) y momento plástico respecto de las resultantes (Com. I3.2a, Fig. C-I3.3). Mové el control.</p>
+<div class="c6ctl"><label>η = ΣQn / Cf <input type="range" id="c6eta" min="0" max="1.2" step="0.01" value="0.53"></label><span id="c6out"></span></div>
+<figure><svg id="cf6c" class="rx" viewBox="0 0 900 400"></svg><figcaption><b>Figura 7.</b> Distribución plástica de tensiones según el grado de acción compuesta (W21×50, Fy = 345 MPa, b = 3,05 m, losa 114 mm sobre chapa de 76 mm, f′c = 27,6 MPa; Manual AISC ej. I.1). Qn = 76,5 kN por perno (I8.2a, Rg = 1,0, Rp = 0,60). La marca ámbar es la solución del Manual: ΣQn = 1 717 kN, η = 53 %, 46 pernos.</figcaption></figure>
+
+<h3>6.4 Distribución y separación de los anclajes</h3>
+<div class="box reg"><div class="hd">AISC 360-22 · I8.2d Requisitos de detalle<span class="pg">p. 16.1-115/116</span></div>
+<ol><li>Los anclajes necesarios a cada lado del punto de momento máximo, positivo o negativo, se colocan <b>uniformemente</b> entre ese punto y el de momento nulo adyacente, salvo que se especifique otra cosa.</li>
+<li>Entre cualquier <b>carga concentrada</b> y el punto de momento nulo más cercano tiene que haber anclajes suficientes para desarrollar el momento requerido en el punto de la carga.</li>
+<li>Recubrimiento lateral mínimo 25 mm, salvo los colocados en nervios de chapa.</li>
+<li>Separación mínima entre centros: <b>4 d<sub>sa</sub></b> en cualquier dirección.</li>
+<li>Separación máxima: <b>8 veces el espesor total de la losa</b> y no más de <b>900 mm</b>.</li></ol></div>
+<figure><svg id="cf6d" class="rx" viewBox="0 0 900 322"></svg><figcaption><b>Figura 8.</b> Carga concentrada a L/4 sobre carga repartida. El tramo entre el apoyo y la carga necesita pernos suficientes para el momento en P (I8.2d), aunque el reparto uniforme hasta M máx no los ponga.</figcaption></figure>
+<div class="box com"><div class="hd">Comentario I8.2d — implicancias</div>Con cargas concentradas importantes (columnas que nacen en la viga, vigas secundarias que descargan), el reparto uniforme puede dejar pocos pernos en el primer tramo. Se calcula C requerida en P con el bloque plástico (C-I3-9/10) y se exige ΣQn entre el apoyo y P ≥ esa C. La separación queda entonces más cerrada en ese tramo.</div>
+
+<h3>6.5 Momento negativo y vigas continuas</h3>
+<div class="box reg"><div class="hd">AISC 360-22 · I3.2d.2 Transferencia de carga para momento negativo</div>
+En vigas continuas con la armadura longitudinal de la losa actuando junto con el perfil en la zona de momento negativo, el corte total entre el punto de momento negativo máximo y el de momento nulo es el menor de:</div>
+<div class="eq"><div class="f">(a) Fluencia de la armadura: V′ = F<sub>ysr</sub> A<sub>sr</sub></div><div class="no">I3-2a</div></div>
+<div class="eq"><div class="f">(b) Resistencia de los anclajes: V′ = ΣQ<sub>n</sub></div><div class="no">I3-2b</div></div>
+<figure><svg id="cf6e" class="rx" viewBox="0 0 900 312"></svg><figcaption><b>Figura 9.</b> Viga continua de dos tramos: cada zona entre un máximo (positivo o negativo) y el punto de momento nulo adyacente se dimensiona por separado (I3.2d.1 / I3.2d.2) y los pernos se reparten uniformes en cada zona (I8.2d). En la zona negativa, la losa está fisurada y sólo cuentan las barras dentro del ancho efectivo, desarrolladas (I3.2b).</figcaption></figure>
+
+<h3>6.6 Mínimos y máximos de η</h3>
+<table><thead><tr><th>Límite</th><th>Valor</th><th>Origen</th><th>Motivo</th></tr></thead><tbody>
+<tr><td>η mínimo para rigidez Iequiv / Seff</td><td>0,25</td><td>Com. I3.2, ec. C-I3-3/4</td><td>con menos, deslizamientos grandes y pérdida de rigidez</td></tr>
+<tr><td>sin verificar ductilidad (basta UNA)</td><td>η ≥ 0,50 · o L ≤ 9,1 m · o ΣQn/(L/2) ≥ 230 kN/m</td><td>I3.2d.1 · Com. I3.2d.1 (§8)</td><td>la demanda de deslizamiento crece con L y con η bajo</td></tr>
+<tr><td>η máximo útil</td><td>1,0</td><td>I3-1a/b</td><td>por encima la losa o el perfil gobiernan</td></tr>
+<tr><td>vigas existentes con η &lt; 0,50</td><td>verificar ductilidad</td><td>Com. I8.2a</td><td>mayor demanda de deslizamiento</td></tr></tbody></table>
 <div class="box com"><div class="hd">Comentario — mínimo de acción compuesta</div>
-El Reglamento <b>no fija un mínimo explícito de η para resistencia</b>; el límite aparece por dos vías: (1) las fórmulas de rigidez Iequiv y Seff (C-I3-3/4) <b>no deben usarse con η &lt; 0,25</b>, para evitar deslizamientos excesivos y una pérdida importante de rigidez; (2) con η bajo y luces largas crece la demanda de deslizamiento sobre los pernos y hay que verificar la <b>ductilidad</b> (§8). Para vigas existentes con η &lt; 50 % el Comentario I8.2a pide considerar la mayor demanda de ductilidad.</div>
-<div class="box key"><div class="hd">Idea clave</div>La curva Mn–η es muy plana cerca de η = 1: pasar de 50 % a 100 % de acción compuesta duplica los pernos pero suma sólo 15–20 % de momento. Por eso la solución más económica casi siempre es <b>acción compuesta parcial</b> (Comentario I8.2a, Fig. C-I8.2).</div>
+El Reglamento <b>no fija un mínimo explícito de η para resistencia</b>; el límite aparece por dos vías: (1) las fórmulas de rigidez Iequiv y Seff (Com. I3.2, C-I3-3/4) <b>no deben usarse con η &lt; 0,25</b>, para evitar deslizamientos excesivos y una pérdida importante de rigidez; (2) con η bajo y luces largas crece la demanda de deslizamiento sobre los pernos y hay que verificar la <b>ductilidad</b> (I3.2d.1, §8). Para vigas existentes con η &lt; 50 % el Comentario I8.2a pide considerar la mayor demanda de ductilidad.</div>
+
+<h3>6.7 Ejemplo numérico (Manual AISC, ej. I.1)</h3>
+<table><thead><tr><th>Paso</th><th>Cálculo</th><th>Resultado</th><th>Artículo</th></tr></thead><tbody>
+<tr><td>Aplastamiento del hormigón</td><td>0,85 · 27,6 MPa · 3 050 mm · 114 mm</td><td>8 160 kN</td><td>I3-1a</td></tr>
+<tr><td>Fluencia del perfil</td><td>345 MPa · 9 484 mm²</td><td>3 270 kN</td><td>I3-1b</td></tr>
+<tr><td>Cf = mín</td><td>gobierna el acero</td><td>3 270 kN (327 t)</td><td>Com. I8.2a</td></tr>
+<tr><td>Qn, perno ¾″ (19 mm), 1 por nervio, posición débil</td><td>Rg = 1,0 · Rp = 0,60</td><td>76,5 kN</td><td>I8.2a, ec. I8-1</td></tr>
+<tr><td>ΣQn adoptada</td><td>la mínima que cubre Mu</td><td>1 717 kN</td><td>I3-1c</td></tr>
+<tr><td>η</td><td>1 717 / 3 270</td><td>0,53</td><td>Com. I8.2a</td></tr>
+<tr><td>Pernos por medio tramo</td><td>1 717 / 76,5 = 22,4 → 23</td><td>46 en la viga</td><td>I8.2d</td></tr>
+<tr><td>Separación</td><td>13,7 m / 46 ≈ 300 mm (1 por nervio)</td><td>4dsa = 76 mm ≤ s ≤ 900 mm</td><td>I8.2d</td></tr></tbody></table>
+<div class="box key"><div class="hd">Idea clave</div>La curva Mn–η es muy plana cerca de η = 1: pasar de 50 % a 100 % de acción compuesta duplica los pernos pero suma sólo 15–20 % de momento (Fig. 7 y Fig. 11). Por eso la solución más económica casi siempre es <b>acción compuesta parcial</b> (Com. I8.2a, Fig. C-I8.2), cuidando ductilidad (I3.2d.1, §8) y rigidez (η ≥ 0,25 para Iequiv, Com. I3.2).</div>
+<div class="box imp"><div class="hd">Implicancias de diseño</div>
+<table><thead><tr><th>Decisión</th><th>Efecto</th><th>Artículo</th></tr></thead><tbody>
+<tr><td>Bajar η</td><td>menos pernos, menos Mn y menos rigidez; más demanda de deslizamiento</td><td>I3-1c · Com. I3.2 · I3.2d.1</td></tr>
+<tr><td>Chapa perpendicular, perno en posición débil</td><td>Qn baja 20 % (Rp 0,60 vs 0,75): más pernos para el mismo η</td><td>I8.2a, tabla I8.1</td></tr>
+<tr><td>Dos pernos por nervio</td><td>Rg = 0,85: cada perno rinde menos</td><td>I8.2a, tabla I8.1</td></tr>
+<tr><td>Cargas concentradas</td><td>pernos extra entre la carga y M = 0</td><td>I8.2d</td></tr>
+<tr><td>Viga continua</td><td>zona negativa con V′ = mín(Fysr Asr ; ΣQn)</td><td>I3.2d.2 · I3-2a/b</td></tr></tbody></table></div>
 
 <!-- =============================== 7 =============================== -->
 <h2 id="c7"><span class="n">7</span>Resistencia a momento positivo<span class="art">I3.2a · Com. I3.2a</span></h2>
@@ -2091,49 +2111,13 @@ Nota: todos los perfiles W, S y HP de ASTM A6 cumplen (a) para Fy ≤ 485 MPa.</
 <h3>Fuerza en el hormigón y profundidad del bloque</h3>
 <div class="eq"><div class="f">C = mín( F<sub>y</sub>A<sub>s</sub> ; 0,85 f′c A<sub>c</sub> ; ΣQ<sub>n</sub> )</div><div class="no">C-I3-6/7/8</div></div>
 <div class="eq"><div class="f">a = C / (0,85 f′c · b)</div><div class="no">C-I3-9</div></div>
-<p>Si gobierna 0,85f′cAc, el Comentario permite sumar a C la armadura longitudinal dentro de b por su fluencia. La compresión restante del equilibrio la toma el acero: <i>C<sub>s</sub> = (F<sub>y</sub>A<sub>s</sub> − C)/2</i>, que define dónde cae el ENP.</p>
-<figure><svg viewBox="0 0 900 325">
-<g font-size="12" fill="#0f2b46">
-<text x="150" y="20" text-anchor="middle" font-size="13.5" font-weight="700">Caso 1 · ENP en la losa</text>
-<text x="450" y="20" text-anchor="middle" font-size="13.5" font-weight="700">Caso 2 · ENP en el ala superior</text>
-<text x="750" y="20" text-anchor="middle" font-size="13.5" font-weight="700">Caso 3 · ENP en el alma</text></g>
-<!-- generic panel drawing via repetition -->
-<g id="ap-p1" transform="translate(0,30)">
- <rect x="20" y="10" width="120" height="34" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="45" y="46" width="70" height="8" fill="#2d5f8a"/><rect x="76" y="54" width="8" height="150" fill="#2d5f8a"/><rect x="45" y="204" width="70" height="8" fill="#2d5f8a"/>
- <rect x="180" y="10" width="44" height="22" fill="#0f2b46" opacity=".75"/><text x="230" y="25" font-size="11" fill="#0f2b46">0,85f′c · a</text>
- <line x1="10" y1="32" x2="290" y2="32" stroke="#0f766e" stroke-dasharray="5 3"/><text x="290" y="45" text-anchor="end" font-size="11" fill="#0f766e">ENP</text>
- <rect x="180" y="46" width="50" height="166" fill="#b3261e" opacity=".75"/><text x="236" y="140" font-size="11" fill="#b3261e">Fy (tracción</text><text x="236" y="154" font-size="11" fill="#b3261e">en todo el perfil)</text>
- <text x="150" y="240" text-anchor="middle" font-size="11.5" fill="#334155">C = FyAs ≤ 0,85f′cAc y ≤ ΣQn</text>
- <text x="150" y="256" text-anchor="middle" font-size="11.5" fill="#334155">Mn = FyAs (d/2 + Ycon − a/2)</text>
-</g>
-<g transform="translate(300,30)">
- <rect x="20" y="10" width="120" height="34" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="45" y="46" width="70" height="8" fill="#2d5f8a"/><rect x="76" y="54" width="8" height="150" fill="#2d5f8a"/><rect x="45" y="204" width="70" height="8" fill="#2d5f8a"/>
- <rect x="180" y="10" width="44" height="18" fill="#0f2b46" opacity=".75"/><text x="230" y="23" font-size="11" fill="#0f2b46">C</text>
- <rect x="150" y="46" width="30" height="5" fill="#2d5f8a"/><text x="100" y="44" font-size="10.5" fill="#2d5f8a" text-anchor="end"></text><text x="146" y="62" font-size="10.5" fill="#2d5f8a" text-anchor="end">Cs</text>
- <line x1="10" y1="51" x2="290" y2="51" stroke="#0f766e" stroke-dasharray="5 3"/><text x="290" y="64" text-anchor="end" font-size="11" fill="#0f766e">ENP</text>
- <rect x="180" y="51" width="50" height="161" fill="#b3261e" opacity=".75"/><text x="236" y="140" font-size="11" fill="#b3261e">Fy</text>
- <text x="150" y="240" text-anchor="middle" font-size="11.5" fill="#334155">C &lt; FyAs ; Cs = (FyAs − C)/2 ≤ Fy·bf·tf</text>
- <text x="150" y="256" text-anchor="middle" font-size="11.5" fill="#334155">ENP a y = Cs/(Fy·bf) bajo el borde superior</text>
-</g>
-<g transform="translate(600,30)">
- <rect x="20" y="10" width="120" height="34" fill="url(#ap-hc)" stroke="#8a8068"/>
- <rect x="45" y="46" width="70" height="8" fill="#2d5f8a"/><rect x="76" y="54" width="8" height="150" fill="#2d5f8a"/><rect x="45" y="204" width="70" height="8" fill="#2d5f8a"/>
- <rect x="180" y="10" width="44" height="12" fill="#0f2b46" opacity=".75"/><text x="230" y="20" font-size="11" fill="#0f2b46">C (chico)</text>
- <rect x="150" y="46" width="30" height="44" fill="#2d5f8a" opacity=".85"/><text x="146" y="74" font-size="10.5" fill="#2d5f8a" text-anchor="end">Cs</text>
- <line x1="10" y1="90" x2="290" y2="90" stroke="#0f766e" stroke-dasharray="5 3"/><text x="290" y="103" text-anchor="end" font-size="11" fill="#0f766e">ENP</text>
- <rect x="180" y="90" width="50" height="122" fill="#b3261e" opacity=".75"/><text x="236" y="150" font-size="11" fill="#b3261e">Fy</text>
- <text x="150" y="240" text-anchor="middle" font-size="11.5" fill="#334155">Cs &gt; Fy·bf·tf : el ala entera y parte</text>
- <text x="150" y="256" text-anchor="middle" font-size="11.5" fill="#334155">del alma comprimidas (η bajo)</text>
-</g>
-<text x="450" y="318" text-anchor="middle" font-size="12" fill="#5b6878">Ycon = distancia del borde superior del perfil al borde superior de la losa (hr + tc)</text>
-</svg><figcaption><b>Figura 5.</b> Distribuciones plásticas posibles para momento positivo (Comentario, Fig. C-I3.3). A la izquierda la sección; a la derecha, bloques de tensión: azul oscuro = hormigón, azul = acero comprimido, rojo = acero traccionado.</figcaption></figure>
-<p>Para los tres casos, el Comentario da una expresión única tomando momentos respecto de la fuerza de tracción del perfil completo:</p>
+<p>Si gobierna 0,85f′cAc, el Comentario permite sumar a C la armadura longitudinal dentro de b por su fluencia. La compresión restante del equilibrio la toma el acero: <i>C<sub>s</sub> = (F<sub>y</sub>A<sub>s</sub> − C)/2</i>, que define dónde cae el ENP. <span class="ref">(Com. I3.2a)</span></p>
+<figure><svg id="cf5" class="rx" viewBox="0 0 900 332"></svg><figcaption><b>Figura 10.</b> Distribuciones plásticas posibles para momento positivo (Comentario, Fig. C-I3.3). A la izquierda la sección; a la derecha, bloques de tensión: azul oscuro = hormigón, azul = acero comprimido, rojo = acero traccionado.</figcaption></figure>
+<p>Para los tres casos, el Comentario da una expresión única tomando momentos respecto de la fuerza de tracción del perfil completo <span class="ref">(Com. I3.2a, ec. C-I3-10)</span>:</p>
 <div class="eq"><div class="f">M<sub>n</sub> = C (d<sub>1</sub> + d<sub>2</sub>) + P<sub>y</sub> (d<sub>3</sub> − d<sub>2</sub>)</div><div class="no">C-I3-10</div></div>
 <table class="where"><tr><td>Py</td><td>= FyAs, resistencia a tracción del perfil</td></tr><tr><td>d1</td><td>distancia del baricentro de C (hormigón) al borde superior del perfil = Ycon − a/2</td></tr><tr><td>d2</td><td>distancia del baricentro de la compresión en el acero al borde superior del perfil (0 si no hay compresión en el acero)</td></tr><tr><td>d3</td><td>distancia de Py al borde superior del perfil (= d/2 en perfiles simétricos)</td></tr></table>
-<p>La ecuación vale para perfiles con uno o dos ejes de simetría. Se deduce reemplazando el diagrama real por: Py traccionando en todo el perfil (en d3) más 2·Cs comprimiendo arriba (en d2), con Cs = (Py − C)/2.</p>
-<figure><svg id="ap-figEta" viewBox="0 0 900 360"></svg><figcaption><b>Figura 6.</b> Implicancia del grado de acción compuesta, calculada para la viga del ejemplo I.1 (W21×50, L = 13,7 m, b = 3,05 m, losa 76 + 114 mm, f′c = 27,6 MPa). Momento plástico Mn (C-I3-10), resistencia limitada por ductilidad Mn,sc (Mujagic et al., 2015, ver §8) y los dos momentos de inercia del Comentario (ILB, C-I3-1 e Iequiv, C-I3-3), normalizados así: momentos respecto de Mn con acción compuesta total; inercias respecto de la sección transformada no fisurada Itr. Pasá el mouse para ver los valores.</figcaption></figure>
+<p>La ecuación vale para perfiles con uno o dos ejes de simetría. Se deduce reemplazando el diagrama real por: Py traccionando en todo el perfil (en d3) más 2·Cs comprimiendo arriba (en d2), con Cs = (Py − C)/2. <span class="ref">(Com. I3.2a, Fig. C-I3.3)</span></p>
+<figure><svg id="ap-figEta" viewBox="0 0 900 360"></svg><figcaption><b>Figura 11.</b> Implicancia del grado de acción compuesta, calculada para la viga del ejemplo I.1 (W21×50, L = 13,7 m, b = 3,05 m, losa 76 + 114 mm, f′c = 27,6 MPa). Momento plástico Mn (C-I3-10), resistencia limitada por ductilidad Mn,sc (Mujagic et al., 2015, ver §8) y los dos momentos de inercia del Comentario (ILB, C-I3-1 e Iequiv, C-I3-3), normalizados así: momentos respecto de Mn con acción compuesta total; inercias respecto de la sección transformada no fisurada Itr. Pasá el mouse para ver los valores.</figcaption></figure>
 <h3>Alma esbelta: método elástico</h3>
 <p>Si h/tw &gt; 3,76√(E/Fy) (vigas armadas de alma delgada) se limita la resistencia a la <b>primera fluencia</b>. Sin puntales se superponen las tensiones de la etapa 1 sobre el acero solo y las de la etapa 2 sobre la sección transformada, con n = Es/Ec (Comentario I3.2a):</p>
 <div class="eq"><div class="f">f<sub>inf</sub> = M<sub>1</sub>/S<sub>s</sub> + M<sub>2</sub>/S<sub>tr</sub> ≤ F<sub>y</sub> &nbsp;&nbsp;·&nbsp;&nbsp; apuntalada: (M<sub>1</sub>+M<sub>2</sub>)/S<sub>tr</sub> ≤ F<sub>y</sub></div><div class="no">I3.2a(b)</div></div>
@@ -2142,7 +2126,7 @@ El método plástico supone que todos los pernos entre M = 0 y Mmáx llegan a Qn
 
 <!-- =============================== 8 =============================== -->
 <h2 id="c8" class="newp"><span class="n">8</span>Ductilidad de la conexión<span class="art">I3.2d.1 · Com. I3.2d.1 · Manual ej. I.1</span></h2>
-<p>La conexión de corte es un <b>conjunto</b>: perno + soldadura + hormigón que lo rodea + geometría del nervio. Su capacidad de deformarse sin romperse se llama <b class="t">capacidad de deslizamiento</b> o <b class="t">ductilidad</b> <span class="en">(slip capacity, ductility of the shear connection)</span>. Un perno de 19 mm en losa maciza desliza unos 6 mm antes de fallar; el mismo perno en un nervio angosto de chapa puede tener una fracción de eso.</p>
+<p>La conexión de corte es un <b>conjunto</b>: perno + soldadura + hormigón que lo rodea + geometría del nervio. Su capacidad de deformarse sin romperse se llama <b class="t">capacidad de deslizamiento</b> o <b class="t">ductilidad</b> <span class="en">(slip capacity, ductility of the shear connection)</span>. Un perno de 19 mm en losa maciza desliza unos 6 mm antes de fallar; el mismo perno en un nervio angosto de chapa puede tener una fracción de eso. <span class="ref">(I3.2d.1 · Com. I3.2d.1)</span></p>
 <div class="box com"><div class="hd">Comentario I3.2d.1 — por qué importa<span class="pg">p. 16.1-442/443</span></div>
 El método plástico supone que la conexión es lo bastante dúctil para que el corte en la interfaz se reparta parejo entre todos los pernos del tramo de corte. Hasta mediados de los 80 eso era razonable porque las luces eran cortas y η bajos poco frecuentes. Hoy, con <b>luces largas gobernadas por servicio y η bajos</b>, la demanda de deslizamiento sobre los pernos extremos crece, y vigas largas con poca acción compuesta pueden no llegar a Mn por falta de capacidad de deformación de los conectores (Mujagic et al. 2015; Selden et al. 2015).</div>
 <h3>Procedimiento prescriptivo</h3>
@@ -2156,7 +2140,7 @@ Si no se cumple ninguna, o la carga es asimétrica, la viga puede igual ser acep
 <div class="eq"><div class="f">M<sub>n,sc</sub> = ( 3 S<sub>n</sub> + 0,75 ΣQ<sub>n</sub> L K<sub>2</sub> ) / ( L K<sub>1</sub> ) &nbsp;&nbsp;→&nbsp;&nbsp; φ<sub>b</sub>M<sub>n,sc</sub> ≥ M<sub>u</sub></div><div class="no">Mujagic 2015</div></div>
 <table class="where"><tr><td>hs, hc</td><td>distancias de los baricentros del perfil y de la losa (sobre la chapa) al borde superior del perfil</td></tr><tr><td>Ic, Ac</td><td>inercia y área propias de la losa sobre la chapa, en el ancho b</td></tr></table>
 <div class="box imp"><div class="hd">Implicancias</div>
-Mn,sc <b>disminuye con la luz</b> (L en el denominador) y <b>crece con ΣQn</b>. En la Figura 6 se ve que, para L = 13,7 m, la ductilidad limita la resistencia por debajo del momento plástico para η menores que ≈ 70 %: por eso en el ejemplo I.1 φMn,sc = 926 kN·m queda justo arriba de Mu = 919 kN·m, aunque el plástico daba 1 043 kN·m. · Formas de mejorar: <b>más pernos</b> (subir η), <b>pernos en posición fuerte</b> (§11), <b>reducir la luz</b> o <b>apuntalar</b>.</div>
+Mn,sc <b>disminuye con la luz</b> (L en el denominador) y <b>crece con ΣQn</b>. En la Figura 11 se ve que, para L = 13,7 m, la ductilidad limita la resistencia por debajo del momento plástico para η menores que ≈ 70 %: por eso en el ejemplo I.1 φMn,sc = 926 kN·m queda justo arriba de Mu = 919 kN·m, aunque el plástico daba 1 043 kN·m. · Formas de mejorar: <b>más pernos</b> (subir η), <b>pernos en posición fuerte</b> (§11), <b>reducir la luz</b> o <b>apuntalar</b>.</div>
 
 <!-- =============================== 9 =============================== -->
 <h2 id="c9"><span class="n">9</span>Momento negativo y vigas continuas<span class="art">I3.2b · I3.2d.2 · Com. I3.2b</span></h2>
@@ -2168,31 +2152,7 @@ Nota: para la compacidad en flexión negativa usar el caso 10 (alas) y el caso 1
 En vigas continuas donde la armadura longitudinal de la zona negativa se considera trabajando con el perfil, el corte horizontal total entre el momento negativo máximo y el momento nulo es el menor de:</div>
 <div class="eq"><div class="f">(a) Fluencia de la armadura: V′ = F<sub>ysr</sub> A<sub>sr</sub></div><div class="no">I3-2a</div></div>
 <div class="eq"><div class="f">(b) Resistencia de los anclajes: V′ = ΣQ<sub>n</sub></div><div class="no">I3-2b</div></div>
-<figure><svg viewBox="0 0 900 250">
-<g transform="translate(60,20)">
- <rect x="0" y="10" width="200" height="34" fill="url(#ap-hc)" stroke="#8a8068"/>
- <g stroke="#475569" stroke-width="1.5"><line x1="40" y1="12" x2="45" y2="40"/><line x1="100" y1="14" x2="104" y2="42"/><line x1="160" y1="12" x2="155" y2="40"/></g>
- <g fill="#b3261e"><circle cx="25" cy="22" r="4"/><circle cx="60" cy="22" r="4"/><circle cx="95" cy="22" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="165" cy="22" r="4"/></g>
- <rect x="65" y="46" width="70" height="8" fill="#2d5f8a"/><rect x="96" y="54" width="8" height="140" fill="#2d5f8a"/><rect x="65" y="194" width="70" height="8" fill="#2d5f8a"/>
- <text x="100" y="225" text-anchor="middle" font-size="12" fill="#334155">losa fisurada: sólo cuentan las barras</text>
-</g>
-<g transform="translate(330,20)">
- <line x1="60" y1="0" x2="60" y2="210" stroke="#94a3b8"/>
- <rect x="60" y="18" width="70" height="8" fill="#b3261e" opacity=".8"/><text x="136" y="27" font-size="12" fill="#b3261e">T = mín(Fysr·Asr ; ΣQn)</text>
- <rect x="60" y="46" width="50" height="80" fill="#b3261e" opacity=".7"/><text x="116" y="90" font-size="12" fill="#b3261e">Fy (tracción)</text>
- <line x1="0" y1="126" x2="260" y2="126" stroke="#0f766e" stroke-dasharray="5 3"/><text x="262" y="130" font-size="11" fill="#0f766e">ENP</text>
- <rect x="10" y="126" width="50" height="76" fill="#2d5f8a" opacity=".85"/><text x="4" y="170" font-size="12" fill="#2d5f8a" text-anchor="end">Fy (compr.)</text>
- <text x="130" y="232" text-anchor="middle" font-size="12" fill="#334155">Mn = T·(d₁+d₂) + Py·(d₃−d₂) (Fig. C-I3.4)</text>
-</g>
-<g transform="translate(680,30)" font-size="12" fill="#334155">
- <rect x="0" y="0" width="200" height="190" rx="10" fill="#fff6e5"/>
- <text x="10" y="22" font-weight="700" fill="#8a5a00">El ala inferior</text>
- <text x="10" y="40">queda comprimida y</text><text x="10" y="58">NO la arriostra la losa:</text>
- <text x="10" y="82">→ pandeo lateral-torsional</text><text x="10" y="100">  (pandeo distorsional)</text>
- <text x="10" y="124">→ riostras o diafragmas</text><text x="10" y="142">  cerca de los apoyos</text>
- <text x="10" y="166">Cb con el diagrama real</text>
-</g>
-</svg><figcaption><b>Figura 7.</b> Distribución plástica para momento negativo: la losa traccionada se desprecia y sólo cuenta la armadura bien anclada.</figcaption></figure>
+<figure><svg id="cf7" class="rx" viewBox="0 0 900 292"></svg><figcaption><b>Figura 12.</b> Distribución plástica para momento negativo: la losa traccionada se desprecia y sólo cuenta la armadura bien anclada. <span class="ref">(I3.2b · Com. I3.2b)</span></figcaption></figure>
 <div class="box com"><div class="hd">Comentario I3.2b y continuidad<span class="pg">p. 16.1-438/444</span></div>
 Las cargas aplicadas después de fisurada la losa en la zona negativa las resisten el perfil y la armadura bien anclada. Los pernos son necesarios para transferir al perfil la fuerza última de tracción de las barras. Para análisis elástico de vigas continuas puede usarse una inercia constante ponderada <b>It = 0,6·Ipos + 0,4·Ineg</b> (sólo gravitatorias) o <b>0,5/0,5</b> para la deriva de pórticos a momento (C-I3-5).</div>
 <div class="box imp"><div class="hd">Implicancias de hacer la viga continua</div>
@@ -2223,26 +2183,7 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 <tr><td>1</td><td class="c">1,0</td><td class="c">0,6 (0,75 si e<sub>mid-ht</sub> ≥ 50 mm)</td></tr>
 <tr><td>2</td><td class="c">0,85</td><td class="c">0,6 (0,75 si e<sub>mid-ht</sub> ≥ 50 mm)</td></tr>
 <tr><td>3 o más</td><td class="c">0,7</td><td class="c">0,6 (0,75 si e<sub>mid-ht</sub> ≥ 50 mm)</td></tr></tbody></table>
-<figure><svg viewBox="0 0 900 230">
-<g transform="translate(40,20)">
- <text x="170" y="0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b3261e">Posición débil (e<tspan font-size="9" dy="3">mid-ht</tspan><tspan dy="-3"> &lt; 50 mm) → Rp = 0,6</tspan></text>
- <path d="M0,40 L60,40 L85,150 L255,150 L280,40 L340,40" fill="none" stroke="#b3261e" stroke-width="2.5"/>
- <path d="M60,40 L85,150 L255,150 L280,40 Z" fill="#e9e5dc"/><path d="M160,150 L170,130 L180,150" fill="none" stroke="#b3261e" stroke-width="2"/>
- <rect x="0" y="150" width="340" height="9" fill="#2d5f8a"/>
- <line x1="225" y1="150" x2="225" y2="40" stroke="#d4880f" stroke-width="6"/><rect x="215" y="34" width="20" height="7" fill="#d4880f"/>
- <line x1="228" y1="95" x2="267" y2="95" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="248" y="88" text-anchor="middle" font-size="11" fill="#0f2b46">e</text>
- <path d="M140,190 L290,190" stroke="#0f766e" stroke-width="2.5" marker-end="url(#ap-an)"/><text x="215" y="210" text-anchor="middle" font-size="11.5" fill="#0f766e">dirección del esfuerzo (hacia M máx.)</text>
-</g>
-<g transform="translate(500,20)">
- <text x="170" y="0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">Posición fuerte (e<tspan font-size="9" dy="3">mid-ht</tspan><tspan dy="-3"> ≥ 50 mm) → Rp = 0,75</tspan></text>
- <path d="M0,40 L60,40 L85,150 L255,150 L280,40 L340,40" fill="none" stroke="#b3261e" stroke-width="2.5"/>
- <path d="M60,40 L85,150 L255,150 L280,40 Z" fill="#e9e5dc"/><path d="M160,150 L170,130 L180,150" fill="none" stroke="#b3261e" stroke-width="2"/>
- <rect x="0" y="150" width="340" height="9" fill="#2d5f8a"/>
- <line x1="115" y1="150" x2="115" y2="40" stroke="#d4880f" stroke-width="6"/><rect x="105" y="34" width="20" height="7" fill="#d4880f"/>
- <line x1="118" y1="95" x2="267" y2="95" stroke="#0f2b46" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="192" y="88" text-anchor="middle" font-size="11" fill="#0f2b46">e<tspan font-size="8" dy="2">mid-ht</tspan></text>
- <path d="M60,190 L210,190" stroke="#0f766e" stroke-width="2.5" marker-end="url(#ap-an)"/><text x="135" y="210" text-anchor="middle" font-size="11.5" fill="#0f766e">dirección del esfuerzo (hacia M máx.)</text>
-</g>
-</svg><figcaption><b>Figura 8.</b> Posiciones débil y fuerte del perno en un nervio con rigidizador central (Comentario, Fig. C-I8.1). e<sub>mid-ht</sub> se mide a media altura del nervio, desde el vástago hasta el alma de la chapa, en la dirección en que el perno empuja al hormigón (hacia el momento máximo en una viga simple).</figcaption></figure>
+<figure><svg id="cf8" class="rx" viewBox="0 0 900 250"></svg><figcaption><b>Figura 13.</b> Posiciones débil y fuerte del perno en un nervio con rigidizador central (Comentario, Fig. C-I8.1). e<sub>mid-ht</sub> se mide a media altura del nervio, desde el vástago hasta el alma de la chapa, en la dirección en que el perno empuja al hormigón (hacia el momento máximo en una viga simple).</figcaption></figure>
 <div class="box com"><div class="hd">Comentario I8.2a</div>Como el instalador no siempre sabe de qué lado del nervio queda la posición fuerte, la ecuación I8-1 toma por defecto <b>la posición débil</b>. AISC y el SDI recomiendan detallar los pernos en posición fuerte. Pernos soldados a través de chapa llegan a 0,7–0,75·FuAsa; en posición débil, hasta 0,5·FuAsa.</div>
 <h3>Cantidad y distribución</h3>
 <div class="box reg"><div class="hd">AISC 360-22 · I8.2c Cantidad necesaria · I8.2d Requisitos de detalle<span class="pg">p. 16.1-115</span></div>
@@ -2253,28 +2194,14 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 <li>Distancia mínima del eje del anclaje a un borde libre en la dirección del corte: <b>200 mm</b> (hormigón normal) o <b>250 mm</b> (liviano); se puede usar ACI 318 cap. 17 en su lugar.</li>
 <li>Separación mínima entre ejes: <b>4·dsa</b> en cualquier dirección; si no hay chapa perpendicular a la viga, además <b>6·dsa</b> en sentido longitudinal.</li>
 <li>Separación máxima: <b>8 × espesor total de losa</b> o <b>900 mm</b>.</li></ol></div>
-<figure><svg viewBox="0 0 900 230">
-<g transform="translate(60,20)">
- <rect x="0" y="40" width="780" height="22" fill="url(#ap-hc)" stroke="#8a8068"/><rect x="0" y="62" width="780" height="10" fill="#2d5f8a"/>
- <path d="M0,74 L-10,90 L10,90Z M780,74 L770,90 L790,90Z" fill="#334155"/>
- <g stroke="#d4880f" stroke-width="3">
- <line x1="25" y1="62" x2="25" y2="46"/><line x1="60" y1="62" x2="60" y2="46"/><line x1="95" y1="62" x2="95" y2="46"/><line x1="130" y1="62" x2="130" y2="46"/><line x1="165" y1="62" x2="165" y2="46"/><line x1="200" y1="62" x2="200" y2="46"/><line x1="235" y1="62" x2="235" y2="46"/><line x1="270" y1="62" x2="270" y2="46"/><line x1="305" y1="62" x2="305" y2="46"/><line x1="340" y1="62" x2="340" y2="46"/><line x1="375" y1="62" x2="375" y2="46"/>
- <line x1="405" y1="62" x2="405" y2="46"/><line x1="440" y1="62" x2="440" y2="46"/><line x1="475" y1="62" x2="475" y2="46"/><line x1="510" y1="62" x2="510" y2="46"/><line x1="545" y1="62" x2="545" y2="46"/><line x1="580" y1="62" x2="580" y2="46"/><line x1="615" y1="62" x2="615" y2="46"/><line x1="650" y1="62" x2="650" y2="46"/><line x1="685" y1="62" x2="685" y2="46"/><line x1="720" y1="62" x2="720" y2="46"/><line x1="755" y1="62" x2="755" y2="46"/></g>
- <path d="M0,100 Q390,230 780,100" fill="#dbe7f3" stroke="#0f2b46" opacity=".9"/><line x1="0" y1="100" x2="780" y2="100" stroke="#0f2b46"/>
- <text x="390" y="155" text-anchor="middle" font-size="12" fill="#0f2b46">M⁺ máx</text>
- <line x1="390" y1="20" x2="390" y2="190" stroke="#b3261e" stroke-dasharray="4 3"/>
- <line x1="0" y1="20" x2="390" y2="20" stroke="#0f766e" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="195" y="14" text-anchor="middle" font-size="12" fill="#0f766e">n = V′/Qn pernos, uniformes</text>
- <line x1="390" y1="20" x2="780" y2="20" stroke="#0f766e" marker-start="url(#ap-an)" marker-end="url(#ap-an)"/><text x="585" y="14" text-anchor="middle" font-size="12" fill="#0f766e">n = V′/Qn pernos, uniformes</text>
- <text x="390" y="200" text-anchor="middle" font-size="11.5" fill="#334155">4·dsa ≤ separación ≤ mín(8·espesor de losa ; 900 mm) · total en la viga = 2n</text>
-</g>
-</svg><figcaption><b>Figura 9.</b> Viga simplemente apoyada: los pernos necesarios para desarrollar V′ se colocan a cada lado del momento máximo, repartidos uniformemente hasta el apoyo (momento nulo).</figcaption></figure>
+<figure><svg id="cf9" class="rx" viewBox="0 0 900 308"></svg><figcaption><b>Figura 14.</b> Viga simplemente apoyada: los pernos necesarios para desarrollar V′ se colocan a cada lado del momento máximo, repartidos uniformemente hasta el apoyo (momento nulo). <span class="ref">(I8.2d)</span></figcaption></figure>
 <div class="box com"><div class="hd">Comentario I8.2d — por qué la distribución uniforme</div>Ensayos con pernos separados según el diagrama de corte y con pernos uniformes dieron prácticamente la misma resistencia última y la misma flecha: con carga distribuida basta una pequeña deformación del hormigón para redistribuir el corte. Lo que importa es que el <b>total de pernos</b> a cada lado del momento máximo alcance para V′.</div>
 <div class="box imp"><div class="hd">Implicancias</div>
 <b>Dos o más pernos por nervio</b> reducen Rg (0,85; 0,7): con chapa perpendicular conviene más nervios con un perno que pocos con dos. · <b>Perno de 19 mm</b> es el estándar; el de 22–25 mm sólo sirve en losa maciza. · Con alas delgadas (tf &lt; dsa/2,5) los pernos deben ir <b>sobre el alma</b>: una sola fila. · Con <b>cargas puntuales</b> (vigas principales que reciben secundarias), revisar I8.2c entre cada carga y el apoyo: la distribución uniforme puede no alcanzar.</div>
 
 <!-- =============================== 12 =============================== -->
 <h2 id="c12" class="newp"><span class="n">12</span>Servicio: flechas, retracción y fluencia lenta<span class="art">Com. I3.2 · cap. L</span></h2>
-<p>El Reglamento no da una ecuación obligatoria de rigidez; el <b>Comentario</b> propone dos. Los estudios de Zhao y Leon (2013) sobre 120 ensayos indican que:</p>
+<p>El Reglamento no da una ecuación obligatoria de rigidez; el <b>Comentario</b> propone dos. Los estudios de Zhao y Leon (2013) sobre 120 ensayos indican que <span class="ref">(Com. I3.2, ec. C-I3-1 a C-I3-4)</span>:</p>
 <div class="eq"><div class="f">I<sub>LB</sub> = I<sub>s</sub> + A<sub>s</sub>(Y<sub>ENA</sub> − d<sub>3</sub>)² + (ΣQ<sub>n</sub>/F<sub>y</sub>)(2d<sub>3</sub> + d<sub>1</sub> − Y<sub>ENA</sub>)²</div><div class="no">C-I3-1</div></div>
 <div class="eq"><div class="f">Y<sub>ENA</sub> = [ A<sub>s</sub>d<sub>3</sub> + (ΣQ<sub>n</sub>/F<sub>y</sub>)(2d<sub>3</sub> + d<sub>1</sub>) ] / [ A<sub>s</sub> + ΣQ<sub>n</sub>/F<sub>y</sub> ]</div><div class="no">C-I3-2</div></div>
 <div class="eq"><div class="f">I<sub>equiv</sub> = I<sub>s</sub> + √(ΣQ<sub>n</sub>/C<sub>f</sub>) · (I<sub>tr</sub> − I<sub>s</sub>) &nbsp;&nbsp;&nbsp; S<sub>eff</sub> = S<sub>s</sub> + √(ΣQ<sub>n</sub>/C<sub>f</sub>) · (S<sub>tr</sub> − S<sub>s</sub>)</div><div class="no">C-I3-3 · C-I3-4</div></div>
@@ -2282,23 +2209,11 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 <tr><td>Iequiv</td><td><b>inercia equivalente</b>: interpola con √η entre perfil solo y sección transformada no fisurada Itr; da la <b>media</b> de los ensayos. Cf = mín(FyAs ; 0,85f′cAc). √η ≤ 1 y <b>no usar con η &lt; 0,25</b></td></tr></table>
 <div class="box com"><div class="hd">Comentario I3.2 — cambio respecto de ediciones anteriores<span class="pg">p. 16.1-433</span></div>Las ediciones previas aplicaban un factor adicional de <b>0,75 a Iequiv</b> (inercia efectiva). En 2022 ese factor <b>se eliminó</b> porque no pudo justificarse su base. Si la viga está controlada por flecha, el diseño debería mantenerla en <b>rango elástico</b> bajo cargas de servicio, o bien considerar la amplificación por comportamiento inelástico.</div>
 <h3>Efectos diferidos</h3>
-<figure><svg viewBox="0 0 900 200">
-<g transform="translate(80,20)">
- <rect x="0" y="20" width="520" height="24" fill="url(#ap-hc)" stroke="#8a8068"/><rect x="0" y="44" width="520" height="12" fill="#2d5f8a"/>
- <path d="M0,58 L-10,74 L10,74Z M520,58 L510,74 L530,74Z" fill="#334155"/>
- <path d="M40,32 L120,32" stroke="#b3261e" stroke-width="2.5" marker-start="url(#ap-ar)"/><path d="M480,32 L400,32" stroke="#b3261e" stroke-width="2.5" marker-start="url(#ap-ar)"/>
- <text x="260" y="14" text-anchor="middle" font-size="12" fill="#b3261e">la losa quiere acortarse (retracción) y el perfil la restringe</text>
- <path d="M0,100 Q260,150 520,100" fill="none" stroke="#0f2b46" stroke-width="2" stroke-dasharray="6 4"/>
- <path d="M-30,52 a24,24 0 1,1 0,1" fill="none" stroke="#8a5a00" stroke-width="2"/><path d="M550,52 a24,24 0 1,0 0,1" fill="none" stroke="#8a5a00" stroke-width="2"/>
- <text x="260" y="170" text-anchor="middle" font-size="12" fill="#334155">Psh = εsh·Ec·Ac,ef · Msh = Psh·e (e = baricentro de losa − EN elástico) · Δsh = Msh·L²/(8·E·Itr)</text>
-</g>
-<g transform="translate(680,30)" font-size="12" fill="#334155"><rect x="0" y="0" width="190" height="130" rx="10" fill="#eaf1f8"/>
-<text x="10" y="22" font-weight="700" fill="#2d5f8a">Comentario I3.2(c)</text><text x="10" y="44">εsh ≈ 0,02 % si no se</text><text x="10" y="62">conoce la del árido</text><text x="10" y="86">Fluencia lenta: chica salvo</text><text x="10" y="104">luces largas y mucha carga</text><text x="10" y="122">permanente; ojo H° liviano</text></g>
-</svg><figcaption><b>Figura 10.</b> Modelo simplificado de retracción (Comentario, Fig. C-I3.2): la retracción restringida equivale a momentos de extremo Msh que flexan la viga en el mismo sentido que las cargas.</figcaption></figure>
+<figure><svg id="cf10" class="rx" viewBox="0 0 900 222"></svg><figcaption><b>Figura 15.</b> Modelo simplificado de retracción (Comentario, Fig. C-I3.2): la retracción restringida equivale a momentos de extremo Msh que flexan la viga en el mismo sentido que las cargas.</figcaption></figure>
 <div class="box com"><div class="hd">Comentario I3.2 — otros temas que la práctica habitual no exige pero conviene revisar</div>
-(a) <b>Corte longitudinal de la losa</b> en vigas principales con chapas de nervios angostos o losas delgadas: si se espera fisuración longitudinal, armar transversalmente con al menos <b>0,002 × área de hormigón</b> en la dirección longitudinal, uniformemente distribuida. (b) <b>Capacidad de rotación</b>: no se exige para la redistribución del 10 % del Apéndice 8. (c) <b>Retracción y fluencia lenta</b>: Figura 10. Las <b>vibraciones</b> de entrepisos se tratan en AISC Design Guide 11.</div>
+(a) <b>Corte longitudinal de la losa</b> en vigas principales con chapas de nervios angostos o losas delgadas: si se espera fisuración longitudinal, armar transversalmente con al menos <b>0,002 × área de hormigón</b> en la dirección longitudinal, uniformemente distribuida. (b) <b>Capacidad de rotación</b>: no se exige para la redistribución del 10 % del Apéndice 8. (c) <b>Retracción y fluencia lenta</b>: Figura 15. Las <b>vibraciones</b> de entrepisos se tratan en AISC Design Guide 11.</div>
 <div class="box imp"><div class="hd">Implicancias</div>
-<b>ILB</b> es la elección prudente para cumplir límites de flecha con margen (lo usa el Manual en sus tablas 3-19/3-20). <b>Iequiv</b> estima mejor la flecha real (útil para contraflechas y para comparar con mediciones). · <b>Contraflecha</b> en vigas sin apuntalar: el Manual (ej. I.1) aplica el 80 % de la flecha del hormigón fresco, por la restricción parcial de las uniones (AISC DG3). · Bajar η ahorra pernos pero baja ILB casi linealmente (Figura 6): en vigas de entrepiso largas la flecha y las vibraciones suelen decidir η, no la resistencia.</div>
+<b>ILB</b> es la elección prudente para cumplir límites de flecha con margen (lo usa el Manual en sus tablas 3-19/3-20). <b>Iequiv</b> estima mejor la flecha real (útil para contraflechas y para comparar con mediciones). · <b>Contraflecha</b> en vigas sin apuntalar: el Manual (ej. I.1) aplica el 80 % de la flecha del hormigón fresco, por la restricción parcial de las uniones (AISC DG3). · Bajar η ahorra pernos pero baja ILB casi linealmente (Figura 11): en vigas de entrepiso largas la flecha y las vibraciones suelen decidir η, no la resistencia.</div>
 
 <!-- =============================== 13 =============================== -->
 <h2 id="c13"><span class="n">13</span>Uniones: simple, totalmente restringida y parcialmente restringida<span class="art">B3.4 · Com. B3.4</span></h2>
@@ -2306,29 +2221,7 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 <b>Unión simple</b> <span class="en">(simple connection)</span>: transmite un momento despreciable; en el análisis se puede suponer rotación relativa libre; debe tener capacidad de rotación suficiente para la rotación requerida.<br>
 <b>Unión de momento totalmente restringida (FR)</b> <span class="en">(fully restrained)</span>: transmite momento con rotación relativa despreciable; en el análisis se supone que no hay rotación relativa; debe tener resistencia y <b>rigidez</b> suficientes para mantener el ángulo inicial entre las piezas en los estados límite últimos.<br>
 <b>Unión de momento parcialmente restringida (PR)</b> <span class="en">(partially restrained)</span>: transmite momento pero la rotación relativa no es despreciable; el análisis debe incluir su respuesta <b>momento–rotación</b>, obtenida de la bibliografía, de análisis o de ensayos. Sus componentes deben tener resistencia, rigidez y capacidad de deformación suficientes.</div>
-<figure><svg id="ap-figMR" viewBox="0 0 900 290">
-<g transform="translate(80,20)">
- <line x1="0" y1="230" x2="420" y2="230" stroke="#334155"/><line x1="0" y1="230" x2="0" y2="0" stroke="#334155"/>
- <text x="420" y="250" text-anchor="end" font-size="12" fill="#334155">rotación relativa θ</text><text x="6" y="10" font-size="12" fill="#334155">M</text>
- <line x1="0" y1="230" x2="80" y2="0" stroke="#0f766e" stroke-dasharray="6 4"/><text x="86" y="12" font-size="11.5" fill="#0f766e">Ks·L/EI = 20</text>
- <line x1="0" y1="230" x2="420" y2="100" stroke="#b3261e" stroke-dasharray="6 4"/><text x="420" y="94" text-anchor="end" font-size="11.5" fill="#b3261e">Ks·L/EI = 2</text>
- <path d="M0,230 C20,120 50,50 140,35 L400,30" fill="none" stroke="#0f2b46" stroke-width="3"/><text x="300" y="24" font-size="12" font-weight="700" fill="#0f2b46">FR</text>
- <path d="M0,230 C60,150 150,110 400,90" fill="none" stroke="#2d5f8a" stroke-width="3"/><text x="300" y="84" font-size="12" font-weight="700" fill="#2d5f8a">PR</text>
- <path d="M0,230 C100,205 250,195 400,190" fill="none" stroke="#d4880f" stroke-width="3"/><text x="300" y="186" font-size="12" font-weight="700" fill="#8a5a00">Simple</text>
-</g>
-<g transform="translate(560,30)" font-size="12.5" fill="#334155">
- <text x="0" y="0" font-weight="700" fill="#0f2b46">Clasificación (Comentario B3.4)</text>
- <text x="0" y="26">Ks = Ms/θs : rigidez secante en servicio</text>
- <text x="0" y="56"><tspan font-weight="700" fill="#0f766e">Ks·L/EI ≥ 20</tspan> → FR</text>
- <text x="0" y="80"><tspan font-weight="700" fill="#b3261e">Ks·L/EI ≤ 2</tspan> → simple</text>
- <text x="0" y="104">entre ambos → PR: considerar</text>
- <text x="0" y="122">rigidez, resistencia y ductilidad</text>
- <text x="0" y="152" fill="#5b6878">L, EI = luz y rigidez de la viga</text>
- <text x="0" y="176" fill="#5b6878">En vigas compuestas EI es el de la</text>
- <text x="0" y="194" fill="#5b6878">sección compuesta → una unión</text>
- <text x="0" y="212" fill="#5b6878">"rígida" para el perfil puede ser PR</text>
-</g>
-</svg><figcaption><b>Figura 11.</b> Curvas momento–rotación y límites de clasificación (Comentario, Fig. C-B3.3).</figcaption></figure>
+<figure><svg id="cf11" class="rx" viewBox="0 0 900 298"></svg><figcaption><b>Figura 16.</b> Curvas momento–rotación y límites de clasificación (Comentario, Fig. C-B3.3).</figcaption></figure>
 <div class="box imp"><div class="hd">Implicancias para la viga compuesta</div>
 <table><thead><tr><th>Unión</th><th>Esquema de cálculo</th><th>Qué pasa en la viga</th></tr></thead><tbody>
 <tr><td><b>Simple</b> (de corte)</td><td>Simplemente apoyada</td><td>Todo M positivo: losa comprimida en toda la luz, máxima eficiencia. Pernos repartidos de apoyo a centro. La unión debe rotar libremente (Δ grande de la viga compuesta larga).</td></tr>
@@ -2337,31 +2230,11 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 
 <!-- =============================== 14 =============================== -->
 <h2 id="c14" class="newp"><span class="n">14</span>Procedimiento de diseño<span class="art">resumen</span></h2>
-<figure><svg viewBox="0 0 900 560">
-<g font-size="12.5" text-anchor="middle">
-<g fill="#eaf1f8" stroke="#2d5f8a" stroke-width="1.5">
-<rect x="250" y="10" width="400" height="38" rx="8"/><rect x="250" y="66" width="400" height="38" rx="8"/><rect x="250" y="122" width="400" height="38" rx="8"/><rect x="250" y="178" width="400" height="38" rx="8"/><rect x="250" y="234" width="400" height="38" rx="8"/><rect x="250" y="290" width="400" height="38" rx="8"/><rect x="250" y="346" width="400" height="38" rx="8"/><rect x="250" y="402" width="400" height="38" rx="8"/><rect x="250" y="458" width="400" height="38" rx="8"/><rect x="250" y="514" width="400" height="38" rx="8"/></g>
-<g fill="#0f2b46">
-<text x="450" y="34">1 · Datos: luz, separación, cargas, chapa, f′c, Fy, apuntalado sí/no</text>
-<text x="450" y="90">2 · Límites de materiales y chapa — I1.3 · I3.2c</text>
-<text x="450" y="146">3 · Etapa constructiva: perfil solo, cap. F, Lb real — I3.1b</text>
-<text x="450" y="202">4 · Ancho efectivo b — I3.1a · Ac según orientación de la chapa</text>
-<text x="450" y="258">5 · Mu → elegir η → C = mín(FyAs; 0,85f′cAc; ΣQn) — I3.2d</text>
-<text x="450" y="314">6 · Mn plástico (ENP en losa / ala / alma) · φ = 0,90 — I3.2a</text>
-<text x="450" y="370">7 · Qn (Rg, Rp), número y separación de pernos — I8</text>
-<text x="450" y="426">8 · Ductilidad: prescriptivo o Mn,sc — I3.2d.1 + Comentario</text>
-<text x="450" y="482">9 · M⁻ si es continua (I3.2b) · corte con el acero solo (I4.3, G)</text>
-<text x="450" y="538">10 · Servicio: ILB / Iequiv, contraflecha, retracción, vibraciones</text></g>
-<g stroke="#2d5f8a" stroke-width="1.6" marker-end="url(#ap-an)"><line x1="450" y1="48" x2="450" y2="64"/><line x1="450" y1="104" x2="450" y2="120"/><line x1="450" y1="160" x2="450" y2="176"/><line x1="450" y1="216" x2="450" y2="232"/><line x1="450" y1="272" x2="450" y2="288"/><line x1="450" y1="328" x2="450" y2="344"/><line x1="450" y1="384" x2="450" y2="400"/><line x1="450" y1="440" x2="450" y2="456"/><line x1="450" y1="496" x2="450" y2="512"/></g>
-<g fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 3"><path d="M650,314 L760,314 L760,258 L652,258" marker-end="url(#ap-ar)"/><path d="M650,426 L800,426 L800,258"/><path d="M650,538 L840,538 L840,258 L800,258"/></g>
-<g fill="#b3261e" font-size="11.5" text-anchor="start"><text x="668" y="306">no verifica → subir η</text><text x="668" y="420">no verifica → más pernos</text><text x="668" y="532">flecha → subir η o perfil</text></g>
-<g fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 3"><path d="M250,146 L140,146 L140,34 L248,34" marker-end="url(#ap-ar)"/></g><text x="132" y="96" fill="#b3261e" font-size="11.5" text-anchor="end">no verifica → perfil</text><text x="132" y="112" fill="#b3261e" font-size="11.5" text-anchor="end">mayor o apuntalar</text>
-<text x="450" y="0" fill="#5b6878" font-size="11"></text>
-</g></svg><figcaption><b>Figura 12.</b> Secuencia de diseño de una viga compuesta con chapa colaborante. Las líneas rojas son las iteraciones habituales.</figcaption></figure>
+<figure><svg id="cf12" class="rx" viewBox="0 0 900 600"></svg><figcaption><b>Figura 17.</b> Secuencia de diseño de una viga compuesta con chapa colaborante. Las líneas rojas son las iteraciones habituales. <span class="ref">(I1 a I8, artículo indicado en cada paso)</span></figcaption></figure>
 
 <!-- =============================== 15 =============================== -->
 <h2 id="c15"><span class="n">15</span>Ejemplo resuelto: AISC Manual, ejemplo I.1<span class="art">Companion Vol. 1 · I-4 a I-14</span></h2>
-<p><b>Datos.</b> Viga secundaria de entrepiso, simplemente apoyada, <b>sin apuntalar</b>. Luz L = 45 ft (13,72 m), separación s = 10 ft (3,05 m). Chapa de 3 in (76 mm) perpendicular a la viga, wr = 6 in (152 mm). Losa de 4,5 in (114 mm) sobre la chapa por resistencia al fuego de 2 h, hormigón normal 145 lb/ft³ (2 320 kg/m³), f′c = 4 ksi (27,6 MPa). Acero A992, Fy = 50 ksi (345 MPa). Pernos de ¾ in (19 mm), Fu = 65 ksi (450 MPa). Cargas: losa 75 psf, peso propio 5 psf, construcción 25 psf; después del fragüe, varios 10 psf y sobrecarga 100 psf.</p>
+<p><b>Datos.</b> Viga secundaria de entrepiso, simplemente apoyada, <b>sin apuntalar</b>. Luz L = 45 ft (13,72 m), separación s = 10 ft (3,05 m). Chapa de 3 in (76 mm) perpendicular a la viga, wr = 6 in (152 mm). Losa de 4,5 in (114 mm) sobre la chapa por resistencia al fuego de 2 h, hormigón normal 145 lb/ft³ (2 320 kg/m³), f′c = 4 ksi (27,6 MPa). Acero A992, Fy = 50 ksi (345 MPa). Pernos de ¾ in (19 mm), Fu = 65 ksi (450 MPa). Cargas: losa 75 psf, peso propio 5 psf, construcción 25 psf; después del fragüe, varios 10 psf y sobrecarga 100 psf. <span class="ref">(Manual AISC 16.ª ed., ej. I.1)</span></p>
 <table><thead><tr><th>Paso</th><th>Cálculo</th><th>Manual (US)</th><th>SI (g = 10)</th></tr></thead><tbody>
 <tr class="g"><td colspan="4">Verificaciones de I1.3, I3.2c e I8</td></tr>
 <tr><td>Materiales y chapa</td><td>21 ≤ f′c ≤ 69 MPa · hr ≤ 75 · wr ≥ 50 · tc ≥ 50 · dsa ≤ 19</td><td>4 ksi · 3 in · 6 in · 4,5 in · ¾ in</td><td class="ok">cumple</td></tr>
@@ -2429,9 +2302,444 @@ La resistencia a corte de vigas compuestas con pernos o canales se determina con
 </div>
 
 
+
 </div>
-<script>
-/* Figura 6: curvas Mn, Mn,sc, ILB, Iequiv vs η para el ejemplo I.1 (unidades kip, in) */
+<script>/* ===== RX: primitivas de dibujo "realista" en SVG (acero, hormigón, chapa, pernos, cotas) ===== */
+function RXlib(P){
+ const R={P};
+ // generador pseudoaleatorio determinístico (para el agregado del hormigón)
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+ const f=v=>(+v).toFixed(1);
+ R.defs=()=>{let agg='';seed=11;for(let i=0;i<34;i++){const x=rnd()*60,y=rnd()*60,r=0.6+rnd()*2.2,g=150+Math.round(rnd()*70);agg+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r)}" ry="${f(r*(0.6+rnd()*0.5))}" fill="rgb(${g},${g-6},${g-18})" opacity="${f(0.55+rnd()*0.4)}"/>`;}
+  for(let i=0;i<40;i++){const x=rnd()*60,y=rnd()*60;agg+=`<circle cx="${f(x)}" cy="${f(y)}" r=".45" fill="#8c826e" opacity=".55"/>`;}
+  const mk=(id,c)=>`<marker id="${P}${id}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="${c}"/></marker>`;
+  return `<defs>
+  <linearGradient id="${P}stH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f6478"/><stop offset=".22" stop-color="#dfe8f0"/><stop offset=".5" stop-color="#9fb2c4"/><stop offset=".82" stop-color="#6d8297"/><stop offset="1" stop-color="#3c5064"/></linearGradient>
+  <linearGradient id="${P}stV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f6478"/><stop offset=".3" stop-color="#d4dfe9"/><stop offset=".55" stop-color="#93a7ba"/><stop offset="1" stop-color="#435869"/></linearGradient>
+  <linearGradient id="${P}stD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3ebf2"/><stop offset=".45" stop-color="#9fb3c6"/><stop offset="1" stop-color="#4b6075"/></linearGradient>
+  <linearGradient id="${P}web" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9d8"/><stop offset=".5" stop-color="#d3dee8"/><stop offset="1" stop-color="#a8bacb"/></linearGradient>
+  <linearGradient id="${P}galv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset=".5" stop-color="#c3ccd4"/><stop offset="1" stop-color="#e6ebef"/></linearGradient>
+  <linearGradient id="${P}stud" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f6b78"/><stop offset=".4" stop-color="#eef1f4"/><stop offset="1" stop-color="#56616d"/></linearGradient>
+  <linearGradient id="${P}cG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5b5140" stop-opacity=".16"/></linearGradient>
+  <linearGradient id="${P}comp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2574c" stop-opacity=".85"/><stop offset="1" stop-color="#b3261e" stop-opacity=".95"/></linearGradient>
+  <linearGradient id="${P}tens" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d5d96" stop-opacity=".95"/><stop offset="1" stop-color="#4b8bc5" stop-opacity=".85"/></linearGradient>
+  <radialGradient id="${P}bar" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#d7c4ad"/><stop offset=".5" stop-color="#8a5a33"/><stop offset="1" stop-color="#3d2410"/></radialGradient>
+  <pattern id="${P}conc" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#ddd6c7"/>${agg}</pattern>
+  <pattern id="${P}fresh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f3efe6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d8cfbd" stroke-width="2"/></pattern>
+  <pattern id="${P}hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#7b8794" stroke-width="1.3"/></pattern>
+  <pattern id="${P}void" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#f6f1e7"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cdbf9f" stroke-width="1"/></pattern>
+  <filter id="${P}sh" x="-10%" y="-10%" width="125%" height="135%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.6" flood-color="#0f2b46" flood-opacity=".28"/></filter>
+  <filter id="${P}shs" x="-10%" y="-10%" width="125%" height="135%"><feDropShadow dx="0.6" dy="1.4" stdDeviation="1.1" flood-color="#0f2b46" flood-opacity=".25"/></filter>
+  ${mk('ar','#b3261e')}${mk('an','#0f2b46')}${mk('ab','#2d5f8a')}${mk('ag','#0f766e')}${mk('ao','#c26a00')}${mk('am','#64748b')}
+ </defs>`;};
+ const MK={red:'ar',navy:'an',blue:'ab',green:'ag',orange:'ao',gray:'am'}, COL={red:'#b3261e',navy:'#0f2b46',blue:'#2d5f8a',green:'#0f766e',orange:'#c26a00',gray:'#64748b'};
+ R.COL=COL;
+ /* texto con halo (la clase rx-t lo da el CSS) */
+ R.t=(x,y,s,o={})=>`<text class="rx-t${o.nh?' nh':''}" x="${f(x)}" y="${f(y)}" font-size="${o.fs||12}" fill="${o.c||'#1d2733'}" text-anchor="${o.a||'middle'}"${o.w?` font-weight="${o.w===1?700:o.w}"`:''}${o.it?' font-style="italic"':''}${o.rot?` transform="rotate(${o.rot} ${f(x)} ${f(y)})"`:''}${o.ls?` letter-spacing="${o.ls}"`:''}>${s}</text>`;
+ /* rótulo tipo píldora */
+ R.pill=(x,y,s,o={})=>{const w=o.w||(s.replace(/<[^>]+>/g,'').length*(o.fs||11.5)*0.56+18),h=o.h||20,bg=o.bg||'#0f2b46';return `<g${o.sh===false?'':` filter="url(#${P}shs)"`}><rect x="${f(x-w/2)}" y="${f(y-h/2)}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${bg}"/></g>`+R.t(x,y+4,s,{fs:o.fs||11.5,c:o.c||'#fff',w:1,nh:1});};
+ /* flecha */
+ R.ar=(x1,y1,x2,y2,c='red',w=2,o={})=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${COL[c]||c}" stroke-width="${w}" marker-end="url(#${P}${MK[c]||'ar'})"${o.both?` marker-start="url(#${P}${MK[c]||'ar'})"`:''}${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`;
+ R.l=(x1,y1,x2,y2,c='#1d2733',w=1,o={})=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}"${o.dash?` stroke-dasharray="${o.dash}"`:''}${o.op?` opacity="${o.op}"`:''}/>`;
+ R.path=(d,fill,stroke='none',w=1,o={})=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"${o.dash?` stroke-dasharray="${o.dash}"`:''}${o.op?` opacity="${o.op}"`:''}${o.filt?` filter="url(#${P}${o.filt})"`:''}${o.lj?' stroke-linejoin="round"':''}/>`;
+ R.poly=(pts,fill,stroke='none',w=1,o={})=>R.path('M'+pts.map(p=>f(p[0])+','+f(p[1])).join('L')+(o.open?'':'Z'),fill,stroke,w,o);
+ R.rect=(x,y,w,h,fill,stroke='none',sw=1,o={})=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${o.rx?` rx="${o.rx}"`:''} fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${o.op?` opacity="${o.op}"`:''}${o.filt?` filter="url(#${P}${o.filt})"`:''}${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`;
+ /* cota con flechas y texto */
+ R.dim=(x1,y1,x2,y2,s,o={})=>{const c=o.c||'#2d5f8a',mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);let r='';
+  if(o.ext){const e=o.ext;r+=vert?R.l(x1-e,y1,x1+2,y1,c,.7)+R.l(x2-e,y2,x2+2,y2,c,.7):R.l(x1,y1-2,x1,y1+e,c,.7)+R.l(x2,y2-2,x2,y2+e,c,.7);}
+  r+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width=".9" marker-start="url(#${P}ab)" marker-end="url(#${P}ab)"/>`;
+  return r+(vert?R.t(mx+(o.dx??(o.left?-6:6)),my+4,s,{fs:o.fs||11.5,c,a:o.left?'end':'start',it:o.it}):R.t(mx+(o.dx||0),my+(o.dy??-6),s,{fs:o.fs||11.5,c,it:o.it}));};
+ /* sección I con radios de acuerdo; top = borde superior */
+ R.I=(cx,top,d,bf,tf,tw,o={})=>{const r=Math.min(tw*1.3,tf*1.2,6),x0=cx-bf/2,x1=cx+bf/2,w0=cx-tw/2,w1=cx+tw/2,yb=top+d,y1=top+tf,y2=yb-tf;
+  const dd=`M${f(x0)},${f(top)}H${f(x1)}V${f(y1)}H${f(w1+r)}Q${f(w1)},${f(y1)} ${f(w1)},${f(y1+r)}V${f(y2-r)}Q${f(w1)},${f(y2)} ${f(w1+r)},${f(y2)}H${f(x1)}V${f(yb)}H${f(x0)}V${f(y2)}H${f(w0-r)}Q${f(w0)},${f(y2)} ${f(w0)},${f(y2-r)}V${f(y1+r)}Q${f(w0)},${f(y1)} ${f(w0-r)},${f(y1)}H${f(x0)}Z`;
+  return `<path d="${dd}" fill="url(#${P}stD)" stroke="#22313f" stroke-width=".9" stroke-linejoin="round"${o.sh===false?'':` filter="url(#${P}sh)"`}${o.op?` opacity="${o.op}"`:''}/>`+R.l(x0+1,top+1.2,x1-1,top+1.2,'#fff',1,{op:.7});};
+ /* losa (rectángulo de hormigón) */
+ R.slab=(x,y,w,h,o={})=>{let s=`<g${o.sh===false?'':` filter="url(#${P}shs)"`}>`+R.rect(x,y,w,h,o.fresh?`url(#${P}fresh)`:`url(#${P}conc)`,o.fresh?'#b8ab90':'#8a7f68',o.fresh?1:1.1,{dash:o.fresh?'5 3':''})+`</g>`;
+  if(!o.fresh)s+=R.rect(x,y,w,h,`url(#${P}cG)`);
+  if(o.breakL)s+=R.zig(x,y-4,y+h+4);if(o.breakR)s+=R.zig(x+w,y-4,y+h+4);return s;};
+ R.zig=(x,y0,y1)=>{const m=(y0+y1)/2;return `<path d="M${f(x)},${f(y0)}V${f(m-6)}l-5,3 10,6 -5,3V${f(y1)}" fill="none" stroke="#475569" stroke-width="1.2"/>`;};
+ /* barra de armadura (vista de punta) */
+ R.bar=(x,y,r=3.2)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="url(#${P}bar)" stroke="#2c1a0c" stroke-width=".5"/>`;
+ /* perno con cabeza sobre la cota yb (base), altura h, diámetro dd */
+ R.stud=(x,yb,h,dd=6)=>{const hd=dd*1.65,ht=Math.max(3,dd*0.55),col=dd*1.4;return `<g filter="url(#${P}shs)">`+R.poly([[x-col/2,yb],[x+col/2,yb],[x+dd/2,yb-dd*0.7],[x-dd/2,yb-dd*0.7]],'#7a8692','#3d4852',.6)
+  +R.rect(x-dd/2,yb-h+ht,dd,h-ht-dd*0.6,`url(#${P}stud)`,'#3d4852',.6)+R.rect(x-hd/2,yb-h,hd,ht,`url(#${P}stud)`,'#3d4852',.6,{rx:1})+`</g>`;};
+ /* perfil de chapa trapezoidal en corte (perpendicular a los nervios): devuelve {deck, fill} */
+ R.deckProfile=(x0,x1,yTop,yBot,pitch,wTop,wBot,phase=0)=>{const pts=[];let x=x0-phase;const halfD=(wTop-wBot)/2;
+  // patrón: cresta (acero arriba) de ancho pitch-wTop, luego nervio de hormigón que baja
+  while(x<x1+pitch){const a=x,b=a+pitch-wTop,c=b+halfD,d=c+wBot,e=d+halfD;pts.push([a,yTop],[b,yTop],[c,yBot],[d,yBot],[e,yTop]);x=e;}
+  const clip=pts.map(p=>[Math.max(x0,Math.min(x1,p[0])),p[1]]);
+  const line='M'+clip.map(p=>f(p[0])+','+f(p[1])).join('L');
+  return {line,pts:clip};};
+ R.deckDraw=(line)=>`<path d="${line}" fill="none" stroke="#5b6773" stroke-width="3.6" stroke-linejoin="round"/><path d="${line}" fill="none" stroke="#e9eef2" stroke-width="1.8" stroke-linejoin="round"/>`;
+ /* viga en elevación (alzado): alas con brillo y alma */
+ R.elev=(x,y,L,d,tf,o={})=>`<g${o.sh===false?'':` filter="url(#${P}sh)"`}>`+R.rect(x,y,L,d,`url(#${P}web)`,'#22313f',.8)+R.rect(x,y,L,tf,`url(#${P}stH)`,'#22313f',.6)+R.rect(x,y+d-tf,L,tf,`url(#${P}stH)`,'#22313f',.6)+`</g>`;
+ /* apoyos */
+ R.pin=(x,y,s=12)=>R.poly([[x,y],[x-s,y+s*1.3],[x+s,y+s*1.3]],'#e2e8f0','#334155',1.2)+R.rect(x-s*1.5,y+s*1.3,s*3,5,`url(#${P}hatch)`)+R.l(x-s*1.5,y+s*1.3,x+s*1.5,y+s*1.3,'#334155',1.2);
+ R.roller=(x,y,s=12)=>R.poly([[x,y],[x-s,y+s*1.05],[x+s,y+s*1.05]],'#e2e8f0','#334155',1.2)+`<circle cx="${f(x-s*0.55)}" cy="${f(y+s*1.25)}" r="2.6" fill="#fff" stroke="#334155"/><circle cx="${f(x+s*0.55)}" cy="${f(y+s*1.25)}" r="2.6" fill="#fff" stroke="#334155"/>`+R.rect(x-s*1.5,y+s*1.5,s*3,5,`url(#${P}hatch)`)+R.l(x-s*1.5,y+s*1.5,x+s*1.5,y+s*1.5,'#334155',1.2);
+ R.ground=(x0,x1,y)=>R.rect(x0,y,x1-x0,6,`url(#${P}hatch)`)+R.l(x0,y,x1,y,'#334155',1.2);
+ /* caja de texto (para diagramas de flujo) */
+ R.card=(x,y,w,h,lines,o={})=>{let s=`<g filter="url(#${P}shs)">`+R.rect(x,y,w,h,o.bg||'#fff',o.bd||'#c9d6e3',1.2,{rx:o.rx||10})+`</g>`;if(o.band)s+=R.rect(x,y,6,h,o.band,'none',0,{rx:3});
+  lines.forEach((ln,i)=>{s+=R.t(x+(o.left?16:w/2),y+h/2+4+(i-(lines.length-1)/2)*16,ln,{fs:i===0?(o.fs||12.5):(o.fs2||11.5),w:i===0?1:0,c:i===0?(o.c||'#0f2b46'):'#475569',a:o.left?'start':'middle',nh:1});});return s;};
+ return R;
+}
+
+/* ===== Figuras del apunte de vigas compuestas (dibujo realista con RX) ===== */
+(function(){
+const X=RXlib('rc-'), $=id=>document.getElementById(id), put=(id,s)=>{const e=$(id);if(e)e.innerHTML=s;};
+const page=document.querySelector('.rc-page')||document.body;
+{const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${X.defs()}</svg>`;page.insertBefore(d.firstChild,page.firstChild);}
+const C=X.COL, comp=`url(#rc-comp)`, tens=`url(#rc-tens)`;
+/* perfil de deformación lineal entre yt e yb con eje neutro yn, pendiente k (compresión a la izquierda) */
+function strain(ax,yt,yb,yn,k){let s='';const yc=Math.max(yt,Math.min(yb,yn));
+ if(yc>yt)s+=X.poly([[ax,yt],[ax+k*(yt-yn),yt],[ax+k*(yc-yn),yc],[ax,yc]],'rgba(179,38,30,.28)',C.red,1.2,{lj:1});
+ if(yc<yb)s+=X.poly([[ax,yc],[ax+k*(yc-yn),yc],[ax+k*(yb-yn),yb],[ax,yb]],'rgba(45,95,138,.25)',C.blue,1.2,{lj:1});return s;}
+
+/* ---------------- Figura 1: deslizamiento ---------------- */
+(function(){let s='';const P=[{cx:150,t:'(a) Sin conexión',n:0,sl:[78,94,153],k:.5,f1:'salto de ε en la interfaz = deslizamiento libre',f2:'I ≈ I<tspan font-size="8" dy="2">perfil</tspan><tspan dy="-2"> + I</tspan><tspan font-size="8" dy="2">losa</tspan><tspan dy="-2"> (casi sólo el acero)</tspan>',c:C.red},
+ {cx:450,t:'(b) Acción compuesta parcial',n:4,sl:[88,94,120],k:.5,f1:'salto chico: los pernos deslizan algo',f2:'ΣQn &lt; Cf = mín(0,85f′cAc ; FyAs)',c:'#c26a00'},
+ {cx:750,t:'(c) Acción compuesta total',n:6,one:92,k:.32,f1:'ε lineal en toda la altura (sección plana)',f2:'ΣQn ≥ Cf',c:C.green}];
+ P.forEach((p,i)=>{const sx=p.cx-60,ax=p.cx+72;s+=X.t(p.cx,28,p.t,{fs:13.5,w:1,c:C.navy});
+  s+=X.I(sx,94,118,78,9,6);
+  for(let k=0;k<p.n;k++){const x=sx-((p.n-1)*26/2)+k*26;s+=X.stud(x,94,24,5);}
+  s+=p.n?`<g opacity=".8">`+X.slab(sx-80,62,160,32)+`</g>`:X.slab(sx-80,62,160,32);
+  if(i<2){const g=i?3:7;s+=X.ar(sx+80,90,sx+80-g*3,90,'red',1.6)+X.ar(sx+42,98,sx+42+g*3,98,'blue',1.6);}
+  s+=X.l(ax,56,ax,218,'#94a3b8',1);
+  if(p.one!=null){s+=strain(ax,62,212,p.one,p.k);s+=X.l(sx-84,p.one,ax+6,p.one,C.green,1,{dash:'4 3'})+X.t(ax+8,p.one+4,'EN único',{fs:10.5,a:'start',c:C.green});}
+  else{s+=strain(ax,62,94,p.sl[0],p.k)+strain(ax,94,212,p.sl[2],p.k);
+   s+=X.l(ax-4,p.sl[0],ax+30,p.sl[0],'#64748b',.8,{dash:'3 2'})+X.t(ax+33,p.sl[0]+4,'EN losa',{fs:10.5,a:'start',c:'#475569'});
+   s+=X.l(ax-4,p.sl[2],ax+30,p.sl[2],'#64748b',.8,{dash:'3 2'})+X.t(ax+33,p.sl[2]+4,'EN perfil',{fs:10.5,a:'start',c:'#475569'});}
+  s+=X.t(p.cx,246,p.f1,{fs:11.5,w:1,c:p.c})+X.t(p.cx,265,p.f2,{fs:11.5,c:'#334155'});});
+ s+=X.t(450,290,'Pernos con cabeza soldados al ala · a la derecha de cada sección, diagrama de deformaciones ε (rojo compresión, azul tracción) · flechas = deslizamiento en la interfaz',{fs:10.5,c:'#64748b'});
+ put('cf1',s);})();
+
+/* ---------------- Figura 2: ancho efectivo ---------------- */
+(function(){let s='';const B=[170,470,770],ys=86,h=30;
+ B.forEach(x=>s+=X.l(x,34,x,236,'#94a3b8',.8,{dash:'6 4'}));
+ s+=X.slab(30,ys,830,h,{breakL:1});
+ s+=X.rect(320,ys,300,h,'#0f766e','none',0,{op:.33})+X.rect(620,ys,240,h,'#d4880f','none',0,{op:.33});
+ B.forEach(x=>s+=X.I(x,ys+h,100,70,8,5));
+ s+=X.dim(170,42,470,42,'s = separación entre ejes de vigas',{dy:-7});
+ s+=X.pill(470,68,'b viga interior = 2·mín(L/8 ; s/2)',{bg:'#0f766e'})+X.pill(740,68,'b viga de borde',{bg:'#b06f00'});
+ s+=X.t(858,ys+h+16,'borde de losa',{fs:10.5,a:'end',c:'#64748b'});
+ [[320,470,'mín(L/8 ; s/2)'],[470,620,'mín(L/8 ; s/2)'],[620,770,'mín(L/8 ; s/2)'],[770,860,'mín(L/8 ; e)']].forEach(d=>{s+=X.l(d[0],226,d[0],244,'#2d5f8a',.7)+X.l(d[1],226,d[1],244,'#2d5f8a',.7)+X.dim(d[0],238,d[1],238,d[2],{dy:17,fs:11});});
+ put('cf2',s);})();
+
+/* ---------------- Figura 3: apuntalada o no ---------------- */
+(function(){let s='';
+ s+=X.t(232,24,'Sin apuntalar (unshored)',{fs:14,w:1,c:C.navy})+X.t(690,24,'Apuntalada (shored)',{fs:14,w:1,c:C.navy});
+ s+=X.l(468,14,468,240,'#cbd5e1',1);
+ // etapa 1
+ s+=X.t(85,50,'Etapa 1 · acero solo',{fs:11.5,w:1,c:'#8a5a00'});
+ s+=X.slab(30,60,110,26,{fresh:1})+X.I(85,86,110,60,7,5);
+ s+=X.t(85,77,'H° fresco',{fs:10,c:'#8a7a5a'});
+ s+=X.l(165,82,165,200,'#94a3b8')+strain(165,86,196,141,.45)+X.t(192,212,'M₁ / Sₛ',{fs:11.5,c:C.blue,a:'start'});
+ s+=X.t(222,148,'+',{fs:28,w:1,c:C.navy});
+ // etapa 2
+ s+=X.t(290,50,'Etapa 2 · sección compuesta',{fs:11.5,w:1,c:C.green});
+ s+=X.slab(235,60,110,26)+X.I(290,86,110,60,7,5);
+ s+=X.l(372,56,372,200,'#94a3b8')+strain(372,60,196,92,.3)+X.t(392,212,'M₂ / Sₜᵣ',{fs:11.5,c:C.blue,a:'start'});
+ s+=X.t(232,238,'tensión en el ala inferior: f = M₁/Sₛ + M₂/Sₜᵣ (I3.1b; Com. I3.2a)',{fs:11.5,c:'#334155'});
+ // apuntalada: alzado con puntales
+ s+=X.slab(510,86,350,22)+X.elev(510,108,350,34,5);
+ s+=X.pin(510,142,10)+X.pin(860,142,10);
+ [580,650,720,790].forEach(x=>{s+=X.rect(x-3,142,6,54,'#b9844a','#6b4a24',.8)+X.rect(x-9,193,18,4,'#6b4a24');});
+ s+=X.ground(560,820,197);
+ s+=X.pill(685,170,'puntales',{bg:'#8a5a00',fs:11});
+ s+=X.t(685,226,'al retirarlos, todas las cargas actúan',{fs:11.5,c:'#334155'})+X.t(685,242,'sobre la sección compuesta: f = (M₁ + M₂)/Sₜᵣ',{fs:11.5,c:'#334155'});
+ put('cf3',s);})();
+
+/* ---------------- Figura 4: geometría de la chapa ---------------- */
+(function(){let s='';
+ // (a) perpendicular
+ s+=X.t(215,22,'(a) Nervios perpendiculares a la viga (corte longitudinal)',{fs:12.5,w:1,c:C.navy});
+ const x0=40,x1=380,yS=96,yC=136,yB=196;
+ s+=X.slab(x0,yS,x1-x0,yB-yS,{breakL:1,breakR:1});
+ const dp=X.deckProfile(x0,x1,yC,yB,120,74,44,20);
+ // vacío bajo las crestas
+ s+=X.path(dp.line+`L${x1},${yB}L${x0},${yB}Z`,'#ffffff');
+ // nervios: hormigón que no cuenta
+ s+=X.path(`M${x0},${yC}`+dp.pts.map(p=>`L${p[0].toFixed(1)},${p[1]}`).join('')+`L${x1},${yC}Z`,'url(#rc-void)','none',0,{op:.85});
+ s+=X.deckDraw(dp.line);
+ s+=X.elev(x0,yB,x1-x0,90,10,{sh:false})+X.zig(x0,yB-2,yB+92)+X.zig(x1,yB-2,yB+92);
+ const ribs=[];for(let i=0;i+3<dp.pts.length;i++){if(dp.pts[i][1]===yB&&dp.pts[i+1][1]===yB)ribs.push((dp.pts[i][0]+dp.pts[i+1][0])/2);}
+ ribs.forEach((x,i)=>{if(i>0&&x>x0+20&&x<x1-20)s+=X.stud(x,yB,86,6);});
+ const xr=ribs.find(x=>x>x0+20);
+ if(xr){s+=X.dim(xr-29.5,166,xr+29.5,166,'wr',{dy:-5,fs:11});}
+ const xs=ribs.filter((x,i)=>i>0&&x>x0+20&&x<x1-20).pop();
+ s+=X.dim(392,yS,392,yC,'tc ≥ 50 mm',{fs:11})+X.dim(392,yC,392,yB,'hr ≤ 75 mm',{fs:11});
+ if(xs){s+=X.l(xs,yS+10,xs+40,62,'#475569',.8)+X.t(xs+42,60,'recubrimiento ≥ 13 mm',{fs:11,a:'start',c:'#334155'});
+  s+=X.l(xs-6,yC-20,xs-60,70,'#475569',.8)+X.t(xs-62,72,'≥ 38 mm sobre la cresta',{fs:11,a:'end',c:'#334155'});}
+ s+=X.t(210,312,'H° bajo la cresta: no se considera (I3.2c.2) · wr ≥ 50 mm, dsa ≤ 19 mm (I3.2c.1)',{fs:11,c:'#7a4b00'});
+ // (b) paralela
+ s+=X.t(680,22,'(b) Nervios paralelos con cartela (corte transversal)',{fs:12.5,w:1,c:C.navy});
+ const X0=500,X1=860,cx=680;
+ s+=X.slab(X0,yS,X1-X0,yB-yS,{breakL:1,breakR:1});
+ const L1=X.deckProfile(X0,600,yC,yB,120,74,44,60).line, L2=X.deckProfile(760,X1,yC,yB,120,74,44,10).line;
+ s+=X.path(L1+`L600,${yC}L600,${yB}L${X0},${yB}Z`,'#fff')+X.path(L2.replace(/^M/,'M')+`L${X1},${yB}L760,${yB}Z`,'#fff');
+ s+=X.path(`M600,${yC}L615,${yB}`,'none')+X.deckDraw(L1+`L600,${yC}L616,${yB}L628,${yB}`)+X.deckDraw(`M732,${yB}L744,${yB}L760,${yC}`+L2.replace(/^M[^L]*/,''));
+ s+=X.path(`M600,${yC}L616,${yB}L744,${yB}L760,${yC}Z`,'url(#rc-conc)','none',0,{op:1});
+ s+=X.rect(625,yB,110,10,'url(#rc-stH)','#22313f',.6)+X.rect(676,yB+10,8,64,'url(#rc-stV)','#22313f',.6)+X.zig(680,yB+66,yB+86);
+ s+=X.stud(664,yB,86,6)+X.stud(696,yB,86,6);
+ s+=X.dim(616,188,744,188,'',{});
+ s+=X.l(680,190,680,288,'#2d5f8a',.7,{dash:'3 3'})+X.t(680,300,'wr ≥ 50 mm + 4·dsa·(n − 1) (I3.2c.3)',{fs:11,c:C.blue});
+ s+=X.t(680,62,'H° bajo la cresta: sí cuenta (I3.2c.3)',{fs:11,c:C.green,w:1});
+ s+=X.t(868,250,'chapa cortada sobre la viga',{fs:10.5,c:'#64748b',a:'end'})+X.l(800,240,742,198,'#64748b',.7);
+ put('cf4',s);})();
+
+/* ---------------- Figura 5: distribuciones plásticas ---------------- */
+(function(){let s='';const cases=[
+ {cx:150,t:'Caso 1 · ENP en la losa',a:16,yp:null,l:['C = FyAs ≤ 0,85f′cAc y ≤ ΣQn','Mn = FyAs·(d/2 + Ycon − a/2)','Com. I3.2a, ec. C-I3-6/7']},
+ {cx:450,t:'Caso 2 · ENP en el ala superior',a:10,yp:112,l:['C &lt; FyAs ; Cs = (FyAs − C)/2 ≤ Fy·bf·tf','ENP a y = Cs/(Fy·bf) bajo el borde superior','Com. I3.2a, ec. C-I3-8 a C-I3-10']},
+ {cx:750,t:'Caso 3 · ENP en el alma',a:6,yp:150,l:['Cs &gt; Fy·bf·tf: ala completa y parte del alma','comprimidas (η bajo)','Com. I3.2a, Fig. C-I3.3']}];
+ cases.forEach(c=>{const sx=c.cx-55,ax=c.cx+40,yS=60,yC=88,yB=106,yb=234;
+  s+=X.t(c.cx,26,c.t,{fs:13,w:1,c:C.navy});
+  s+=X.slab(sx-62,yS,124,yB-yS,{breakL:1,breakR:1});
+  const dp=X.deckProfile(sx-62,sx+62,yC,yB,62,36,22,14);s+=X.path(dp.line+`L${sx+62},${yB}L${sx-62},${yB}Z`,'#fff')+X.deckDraw(dp.line);
+  s+=X.I(sx,yB,128,66,8,5);
+  s+=X.l(ax,54,ax,240,'#94a3b8');
+  s+=X.rect(ax-26,yS,26,c.a,comp,C.red,.8);
+  const yp=c.yp==null?yB:c.yp;
+  if(c.yp!=null)s+=X.rect(ax-32,yB,32,yp-yB,comp,C.red,.8);
+  s+=X.rect(ax,yp,32,yb-yp,tens,C.blue,.8);
+  const ye=c.yp==null?yS+c.a:yp;
+  s+=X.l(sx-70,ye,ax+36,ye,C.green,1.1,{dash:'5 3'})+X.t(sx-72,ye+4,'ENP',{fs:10.5,a:'end',c:C.green,w:1});
+  s+=X.ar(ax+72,yS+c.a/2,ax+44,yS+c.a/2,'red',1.8)+X.t(ax+76,yS+c.a/2+4,'C',{fs:11.5,a:'start',c:C.red,w:1});
+  if(c.yp!=null)s+=X.ar(ax+72,(yB+yp)/2+(c.yp>130?0:2),ax+44,(yB+yp)/2+(c.yp>130?0:2),'red',1.6)+X.t(ax+76,(yB+yp)/2+6,'Cs',{fs:11,a:'start',c:C.red,w:1});
+  s+=X.ar(ax+44,(yp+yb)/2,ax+72,(yp+yb)/2,'blue',1.8)+X.t(ax+76,(yp+yb)/2+4,'T',{fs:11.5,a:'start',c:C.blue,w:1});
+  s+=X.t(ax-13,yS-6,'0,85f′c',{fs:10,c:C.red})+X.t(ax+16,yb+14,'Fy',{fs:10,c:C.blue});
+  c.l.forEach((ln,i)=>s+=X.t(c.cx,266+i*18,ln,{fs:i===2?10.5:11.5,c:i===2?'#64748b':'#1d2733',w:i===0?1:0}));});
+ s+=X.rect(300,314,14,10,comp)+X.t(320,323,'compresión',{fs:11,a:'start'})+X.rect(420,314,14,10,tens)+X.t(440,323,'tracción',{fs:11,a:'start'})+X.t(520,323,'Ycon = distancia del borde superior del perfil al borde superior de la losa',{fs:11,a:'start',c:'#475569'});
+ put('cf5',s);})();
+
+/* ---------------- Figura 7: momento negativo ---------------- */
+(function(){let s='';const sx=150,yS=60,yB=92,ax=300;
+ s+=X.t(230,24,'Sección en el apoyo interior (M⁻)',{fs:13,w:1,c:C.navy});
+ s+=X.slab(sx-95,yS,190,yB-yS,{breakL:1,breakR:1});
+ for(let x=sx-80;x<sx+90;x+=34)s+=`<path d="M${x},${yS}l3,8 -4,8 3,9" fill="none" stroke="#5b4f3a" stroke-width="1.1"/>`;
+ for(let x=sx-84;x<=sx+84;x+=21)s+=X.bar(x,yS+10,3.3);
+ s+=X.I(sx,yB,140,80,9,6);
+ s+=X.l(ax,54,ax,240,'#94a3b8');
+ s+=X.rect(ax,yB,34,58,tens,C.blue,.8)+X.rect(ax-34,yB+58,34,82,comp,C.red,.8);
+ s+=X.l(sx-60,yB+58,ax+40,yB+58,C.green,1.1,{dash:'5 3'})+X.t(sx-62,yB+62,'ENP',{fs:10.5,a:'end',c:C.green,w:1});
+ s+=X.ar(ax+8,yS+10,ax+44,yS+10,'blue',2)+X.t(ax+48,yS+14,'T = mín(Fysr·Asr ; ΣQn)',{fs:11,a:'start',c:C.blue,w:1});
+ s+=X.t(ax+17,yB+130+24,'Fy',{fs:10,c:C.red})+X.t(ax+17,yB-6,'Fy',{fs:10,c:C.blue});
+ s+=X.t(sx,yS-8,'losa fisurada: sólo cuentan las barras',{fs:10.5,c:'#7a4b00'});
+ s+=X.t(230,262,'Mn⁻ = T·(d₁ + d₂) + Py·(d₃ − d₂)',{fs:12,w:1})+X.t(230,280,'I3.2b · V′ = mín(Fysr·Asr ; ΣQn), ec. I3-2a/b · Com. Fig. C-I3.4',{fs:10.5,c:'#64748b'});
+ // alzado sobre el apoyo
+ s+=X.l(470,14,470,290,'#cbd5e1');
+ s+=X.t(680,24,'Zona de momento negativo: ala inferior comprimida',{fs:13,w:1,c:C.navy});
+ s+=X.slab(490,104,380,22,{breakL:1,breakR:1});
+ for(let x=640;x<=720;x+=16)s+=`<path d="M${x},104l2,6 -3,6 2,8" fill="none" stroke="#5b4f3a" stroke-width="1"/>`;
+ s+=X.elev(490,126,380,40,5);
+ s+=X.rect(600,160,160,6,'#b3261e','none',0,{op:.75});
+ s+=`<path d="M600,170 C620,178 640,162 660,172 S700,182 720,170 S750,162 760,170" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+ s+=X.pin(680,166,10);
+ s+=X.t(680,198,'pandeo lateral-distorsional del ala inferior',{fs:11,c:C.red});
+ // diagrama de momentos
+ const ay=245,xa=490,xb=870,Lh=190;let pp=[];for(let x=xa;x<=xb;x+=4){const u=Math.abs(x-680)/Lh;const m=(-1+3.0*u-1.6*u*u);pp.push([x,ay+26*m]);}
+ s+=X.poly([[xa,ay],...pp,[xb,ay]],'rgba(45,95,138,.15)',C.blue,1.2,{lj:1})+X.l(xa,ay,xb,ay,'#64748b',.8);
+ s+=X.t(700,ay-14,'M⁻',{fs:11,c:C.blue,w:1,a:'start'})+X.t(520,ay+22,'M⁺',{fs:11,c:C.blue,w:1});
+ s+=X.pill(780,74,'arriostrar el ala inferior (F2, Cb)',{bg:'#0f766e',fs:10.5});
+ put('cf7',s);})();
+
+/* ---------------- Figura 8: posición débil / fuerte ---------------- */
+(function(){let s='';
+ const pan=(c,weak)=>{let o='';const yS=70,yC=112,yB=182,wt=170,wb=120,st=26;
+  o+=X.t(c,24,weak?'Posición débil: emid-ht &lt; 50 mm → Rp = 0,60':'Posición fuerte: emid-ht ≥ 50 mm → Rp = 0,75',{fs:12.5,w:1,c:weak?C.red:C.green});
+  const prof=[[c-200,yC],[c-wt/2,yC],[c-wb/2,yB],[c-st/2-4,yB],[c-st/2+4,yB-10],[c+st/2-4,yB-10],[c+st/2+4,yB],[c+wb/2,yB],[c+wt/2,yC],[c+200,yC]];
+  o+=X.slab(c-200,yS,400,yB-yS,{breakL:1,breakR:1});
+  o+=X.path('M'+prof.map(p=>p.join(',')).join('L')+`L${c+200},${yB}L${c-200},${yB}Z`,'#fff');
+  o+=X.deckDraw('M'+prof.map(p=>p.join(',')).join('L'));
+  o+=X.elev(c-200,yB,400,30,9,{sh:false})+X.zig(c-200,yB,yB+32)+X.zig(c+200,yB,yB+32);
+  const xs=weak?c+36:c-36;o+=X.stud(xs,yB,96,7);
+  const ym=(yC+yB)/2, xw=c+(wt+wb)/4;
+  o+=X.dim(xs+3.5,ym,xw,ym,'',{});o+=X.t((xs+xw)/2,ym-8,'emid-ht',{fs:11,c:C.blue,it:1});
+  o+=X.ar(c-120,50,c+120,50,'green',2)+X.t(c,44,'dirección del esfuerzo sobre el perno (hacia M máx.)',{fs:10.5,c:C.green});
+  return o;};
+ s+=pan(225,true)+pan(675,false);
+ s+=X.t(450,240,'Chapa perpendicular, un perno por nervio: Rg = 1,0 · Qn = 0,5·Asa·√(f′c·Ec) ≤ Rg·Rp·Asa·Fu (I8.2a, ec. I8-1)',{fs:11.5,c:'#334155'});
+ put('cf8',s);})();
+
+/* ---------------- Figura 9: distribución de pernos ---------------- */
+(function(){let s='';const x0=60,x1=840,ys=92,yb=124,d=44,xm=(x0+x1)/2;
+ s+=X.elev(x0,yb,x1-x0,d,6);
+ const n=13;for(let k=0;k<n;k++){const xa=x0+18+k*(xm-x0-30)/(n-1),xb=x1-18-k*(x1-xm-30)/(n-1);s+=X.stud(xa,yb,24,4.5)+X.stud(xb,yb,24,4.5);}
+ s+=`<g opacity=".72">`+X.slab(x0,ys,x1-x0,yb-ys,{sh:false})+`</g>`;
+ s+=X.pin(x0,yb+d,10)+X.roller(x1,yb+d,10);
+ s+=X.l(xm,40,xm,300,'#94a3b8',.8,{dash:'6 4'});
+ const br=(a,b,t)=>X.l(a,72,b,72,C.navy,1.2)+X.l(a,66,a,78,C.navy,1.2)+X.l(b,66,b,78,C.navy,1.2)+X.t((a+b)/2,60,t,{fs:11.5,c:C.navy,w:1});
+ s+=br(x0,xm-4,'n = V′/Qn pernos, uniformes (I8.2d)')+br(xm+4,x1,'n = V′/Qn pernos, uniformes (I8.2d)');
+ const ay=214;let pp=[];for(let x=x0;x<=x1;x+=6){const u=(x-x0)/(x1-x0);pp.push([x,ay+52*4*u*(1-u)]);}
+ s+=X.poly([[x0,ay],...pp,[x1,ay]],'rgba(45,95,138,.16)',C.blue,1.4,{lj:1})+X.l(x0,ay,x1,ay,'#64748b',.8);
+ s+=X.t(x0,ay-8,'M = 0',{fs:11,c:'#475569',a:'start'})+X.t(x1,ay-8,'M = 0',{fs:11,c:'#475569',a:'end'})+X.t(xm,ay+68,'M máx',{fs:11,c:C.blue,w:1});
+ s+=X.t(xm,298,'separación: 4·dsa ≤ s ≤ mín(8·espesor total de losa ; 900 mm) · total en la viga = 2n (I8.2d)',{fs:11.5,c:'#334155'});
+ put('cf9',s);})();
+
+/* ---------------- Figura 10: retracción ---------------- */
+(function(){let s='';const x0=120,x1=780,ys=66,yb=98,d=50;
+ s+=X.slab(x0,ys,x1-x0,yb-ys,{breakL:1,breakR:1})+X.elev(x0,yb,x1-x0,d,6);
+ s+=X.ar(x0+10,ys+16,x0+70,ys+16,'red',2.2)+X.ar(x1-10,ys+16,x1-70,ys+16,'red',2.2);
+ s+=X.t(x0+40,ys-8,'Psh',{fs:12,c:C.red,w:1})+X.t(x1-40,ys-8,'Psh',{fs:12,c:C.red,w:1});
+ s+=X.l(x0,ys+16,x1,ys+16,C.red,.8,{dash:'2 3'})+X.l(x0,yb+18,x1,yb+18,C.green,.9,{dash:'6 3'})+X.t(x0-6,yb+22,'EN elástico',{fs:10.5,a:'end',c:C.green});
+ s+=X.dim(x1+22,ys+16,x1+22,yb+18,'e',{fs:12,it:1});
+ s+=`<path d="M${x0},${yb+d+4} Q${(x0+x1)/2},${yb+d+44} ${x1},${yb+d+4}" fill="none" stroke="${C.blue}" stroke-width="1.8" stroke-dasharray="7 4"/>`+X.t((x0+x1)/2,yb+d+40,'Δsh',{fs:12,c:C.blue,w:1});
+ s+=X.t(450,30,'la losa quiere acortarse por retracción y el perfil la restringe',{fs:12,c:'#334155'});
+ s+=X.t(450,212,'Psh = εsh·Ec·Ac · Msh = Psh·e · Δsh = Msh·L²/(8·Es·Itr) — Com. I3.2 (εsh ≈ 0,02 % si no se conoce)',{fs:11.5,c:'#1d2733'});
+ put('cf10',s);})();
+
+/* ---------------- Figura 11: M–θ ---------------- */
+(function(){let s='';const x0=90,y0=262,W=560,H=220,sx=t=>x0+t*W,sy=m=>y0-m*H;
+ s+=X.l(x0,y0,x0+W+10,y0,'#334155',1.2)+X.l(x0,y0,x0,y0-H-10,'#334155',1.2);
+ s+=X.t(x0+W/2,y0+28,'rotación relativa θ',{fs:12,c:'#334155',it:1})+X.t(x0-34,y0-H/2,'M',{fs:13,c:'#334155',it:1});
+ s+=X.rect(sx(0),sy(1),W,H*0.2,'#e2f4f1','none',0,{op:.6})+X.t(sx(0.98),sy(0.86),'FR',{fs:13,w:1,c:C.green,a:'end'});
+ s+=X.t(sx(0.98),sy(0.5),'PR',{fs:13,w:1,c:'#b06f00',a:'end'})+X.t(sx(0.98),sy(0.1),'Simple',{fs:13,w:1,c:C.red,a:'end'});
+ s+=X.l(sx(0),sy(0),sx(0.06),sy(1),C.green,1.4,{dash:'6 3'})+X.t(sx(0.07),sy(0.96),'Ks·L/EI = 20',{fs:11,a:'start',c:C.green});
+ s+=X.l(sx(0),sy(0),sx(0.6),sy(1),C.red,1.4,{dash:'6 3'})+X.t(sx(0.61),sy(0.97),'Ks·L/EI = 2',{fs:11,a:'start',c:C.red});
+ const cur=(k,mx,c)=>{let p='';for(let i=0;i<=60;i++){const t=i/60;p+=(p?'L':'M')+sx(t).toFixed(1)+','+sy(mx*(1-Math.exp(-k*t))).toFixed(1);}return X.path(p,'none',c,2.6);};
+ s+=cur(40,0.95,C.green)+cur(6,0.62,'#c26a00')+cur(2.2,0.18,C.red);
+ s+=X.t(x0+W+40,60,'Clasificación de uniones',{fs:12.5,w:1,c:C.navy,a:'start'})+X.t(x0+W+40,80,'(B3.4; Com. B3.4)',{fs:11,c:'#64748b',a:'start'});
+ [['Ks = Ms/θs: rigidez secante','en servicio'],['Ks·L/EI ≥ 20 → FR','Ks·L/EI ≤ 2 → simple'],['entre ambos → PR: considerar','rigidez, resistencia y ductilidad'],['en compuestas, EI de la sección','compuesta: una unión “rígida”','para el perfil puede ser PR']].forEach((g,i)=>g.forEach((t,j)=>s+=X.t(x0+W+40,110+i*44+j*15,t,{fs:11,a:'start',c:'#334155'})));
+ put('cf11',s);})();
+
+/* ---------------- Figura 12: procedimiento ---------------- */
+(function(){let s='';const items=[
+ ['Datos','luz, separación, cargas, chapa, f′c, Fy, apuntalado sí/no'],
+ ['Límites de materiales y chapa','I1.3 · I3.2c'],
+ ['Etapa constructiva','perfil solo, cap. F, Lb real — I3.1b'],
+ ['Ancho efectivo b','I3.1a · Ac según orientación de la chapa (I3.2c)'],
+ ['Mu → elegir η → C = mín(FyAs ; 0,85f′cAc ; ΣQn)','I3.2d.1, ec. I3-1a/b/c'],
+ ['Mn plástico (ENP en losa / ala / alma) · φb = 0,90','I3.2a · Com. I3.2a'],
+ ['Qn (Rg, Rp), número y separación de pernos','I8.2a, ec. I8-1 · I8.2d'],
+ ['Ductilidad de la conexión','prescriptivo o Mn,sc — I3.2d.1 · Com. I3.2d'],
+ ['M⁻ si es continua · corte con el acero solo','I3.2b · I4.2 / G2'],
+ ['Servicio','ILB / Iequiv, contraflecha, retracción, vibraciones — Com. I3.2 · L3']];
+ const x=230,w=460,h=44,g=14,y0=16,Y=i=>y0+i*(h+g);
+ items.forEach((it,i)=>{s+=X.card(x,Y(i),w,h,[it[0],it[1]],{band:i===4||i===5?'#b3261e':(i===6||i===7?'#c26a00':'#2d5f8a')});
+  s+=`<circle cx="${x+30}" cy="${Y(i)+h/2}" r="13" fill="#0f2b46"/>`+X.t(x+30,Y(i)+h/2+5,i+1,{fs:12.5,c:'#fff',w:1,nh:1});
+  if(i<items.length-1)s+=X.ar(x+w/2,Y(i)+h+1,x+w/2,Y(i+1)-2,'navy',1.6);});
+ const back=(i,j,xx,t,side,ly)=>{const a=side>0?x+w:x,b=a+side*(xx),cy=ly!=null?Y(ly)+h/2:(Y(i)+Y(j))/2+h/2;return X.path(`M${a},${Y(i)+h/2}H${b}V${Y(j)+h/2}H${a+side*6}`,'none',side>0?C.red:'#c26a00',1.5)+X.ar(a+side*8,Y(j)+h/2,a+side*2,Y(j)+h/2,side>0?'red':'orange',1.5)
+  +t.map((q,k)=>X.t(b+side*8,cy+4+(k-(t.length-1)/2)*14,q,{fs:11,a:side>0?'start':'end',c:side>0?C.red:'#c26a00'})).join('');};
+ s+=back(5,4,22,['no verifica:','subir η'],1)+back(7,6,22,['no verifica:','más pernos'],1)+back(9,4,110,['flecha:','subir η','o perfil'],1,8)+back(2,0,30,['no verifica:','perfil mayor','o apuntalar'],-1);
+ put('cf12',s);})();
+
+/* ================= Capítulo 6: figuras nuevas ================= */
+/* 6-A flujo del corte rasante en media viga */
+(function(){let s='';const x0=70,xm=840,ys=98,yb=130,d=46;
+ s+=X.elev(x0,yb,xm-x0,d,6)+X.zig(xm,ys-4,yb+d+4);
+ for(let x=x0+22;x<xm-6;x+=46)s+=X.stud(x,yb,24,4.6);
+ s+=`<g opacity=".7">`+X.slab(x0,ys,xm-x0,yb-ys,{sh:false})+`</g>`;
+ s+=X.pin(x0,yb+d,10);
+ // C(x) creciente
+ s+=X.poly([[x0,84],[xm,46],[xm,84]],'rgba(179,38,30,.18)',C.red,1.4);
+ s+=X.t(x0+160,76,'C(x) = suma de Qn de los pernos entre el apoyo y x',{fs:11.5,c:C.red,a:'start'});
+ s+=X.ar(xm+50,ys+16,xm+6,ys+16,'red',2.4)+X.t(xm+30,ys+6,'C = V′',{fs:12,c:C.red,w:1})+X.ar(xm+6,yb+d-10,xm+50,yb+d-10,'blue',2.4)+X.t(xm+30,yb+d+8,'T',{fs:12,c:C.blue,w:1});
+ for(let x=x0+68;x<xm-20;x+=92)s+=X.ar(x+14,yb-6,x-8,yb-6,'orange',1.4);
+ s+=X.t(x0+2,32,'apoyo: M = 0',{fs:11.5,c:'#475569',a:'start',w:1})+X.t(xm,32,'centro: M máx',{fs:11.5,c:'#475569',a:'end',w:1});
+ // diagrama de corte
+ const ay=226;s+=X.poly([[x0,ay],[x0,ay+56],[xm,ay]],'rgba(15,118,110,.16)',C.green,1.3)+X.l(x0,ay,xm,ay,'#64748b',.8);
+ s+=X.t(x0+12,ay+48,'V',{fs:12,c:C.green,w:1,a:'start'})+X.t(x0+90,ay+20,'el corte rasante por unidad de largo sigue a V en régimen elástico (q = V·Q/I)',{fs:11,c:C.green,a:'start'});
+ s+=X.l(x0,304,xm,304,C.navy,1.2)+X.l(x0,298,x0,310,C.navy,1.2)+X.l(xm,298,xm,310,C.navy,1.2)+X.t((x0+xm)/2,324,'entre M = 0 y M máx se transfiere V′ = mín(0,85f′cAc ; FyAs ; ΣQn) — I3.2d.1',{fs:11.5,c:C.navy,w:1});
+ s+=X.t(x0+420,yb+d+22,'flechas naranjas: fuerza de la losa sobre cada perno',{fs:10.5,c:'#c26a00'});
+ put('cf6a',s);})();
+
+/* 6-B distribución elástica vs plástica de fuerzas en los pernos */
+(function(){let s='';
+ const pl=(x0,w,elas,tit,sub)=>{let o='';const n=12,yb=226,ys=204,ytop=70,hq=110;o+=X.t(x0+w/2,24,tit,{fs:13,w:1,c:C.navy})+X.t(x0+w/2,42,sub,{fs:11,c:'#64748b'});
+  o+=X.elev(x0,ys+22,w,26,4,{sh:false});o+=`<g opacity=".8">`+X.slab(x0,ys,w,22,{sh:false})+`</g>`;
+  o+=X.l(x0,ytop+0,x0+w,ytop,C.red,1.2,{dash:'6 4'})+X.t(x0+w-4,ytop-6,'Qn',{fs:11.5,a:'end',c:C.red,w:1});
+  for(let k=0;k<n;k++){const xx=x0+16+k*(w-32)/(n-1),fr=elas?0.55*(1-k/(n-1))+0.03:1;const hb=hq*fr;
+   o+=X.stud(xx,ys+22,18,4)+X.rect(xx-7,ys-6-hb,14,hb,elas?'url(#rc-tens)':'url(#rc-comp)','none',0,{rx:2});}
+  o+=X.t(x0,ys+66,'apoyo (M = 0)',{fs:10.5,a:'start',c:'#475569'})+X.t(x0+w,ys+66,'M máx',{fs:10.5,a:'end',c:'#475569'});return o;};
+ s+=pl(40,390,true,'Elástico (servicio)','fuerza en cada perno ∝ V: los primeros trabajan mucho más');
+ s+=pl(470,390,false,'Plástico (resistencia)','pernos dúctiles: todos llegan a Qn antes de fallar');
+ s+=X.t(450,300,'Por esa redistribución, los pernos se colocan uniformes entre M máx y M = 0 (I8.2d) y V′ = ΣQn (I3-1c)',{fs:11.5,c:'#334155',w:1});
+ put('cf6b',s);})();
+
+/* 6-D carga concentrada */
+(function(){let s='';const x0=80,x1=820,L=x1-x0,ys=104,yb=134,d=40,a=0.25*L,xp=x0+a;
+ s+=X.elev(x0,yb,L,d,5);
+ const st=(xa,xb,sp)=>{let o='';for(let x=xa+sp/2;x<xb-2;x+=sp)o+=X.stud(x,yb,22,4.2);return o;};
+ const M=x=>{const u=x-x0;return 0.5*u*(L-u)+0.6*L*(u<a?u*(L-a)/L:a*(L-u)/L);};let xm=x0,mm=0;for(let x=x0;x<=x1;x+=2){const m=M(x);if(m>mm){mm=m;xm=x;}}
+ s+=st(x0,xp,26)+st(xp,xm,40)+st(xm,x1,40);
+ s+=`<g opacity=".7">`+X.slab(x0,ys,L,yb-ys,{sh:false})+`</g>`;
+ for(let x=x0+20;x<x1;x+=40)s+=X.ar(x,ys-28,x,ys-4,'gray',1.1);s+=X.l(x0,ys-28,x1,ys-28,'#64748b',1);
+ s+=X.ar(xp,30,xp,ys-4,'red',3)+X.t(xp+8,40,'P',{fs:13,w:1,c:C.red,a:'start'});
+ s+=X.pin(x0,yb+d,10)+X.roller(x1,yb+d,10);
+ const ay=214,sc=64/mm;let pp=[];for(let x=x0;x<=x1;x+=4)pp.push([x,ay+M(x)*sc]);
+ s+=X.poly([[x0,ay],...pp,[x1,ay]],'rgba(45,95,138,.14)',C.blue,1.4,{lj:1})+X.l(x0,ay,x1,ay,'#64748b',.8);
+ s+=X.l(xp,ay,xp,ay+M(xp)*sc,C.red,1.2,{dash:'4 3'})+X.t(xp,ay+M(xp)*sc+16,'M en P',{fs:11,c:C.red,w:1});
+ s+=X.l(xm,ay,xm,ay+mm*sc,C.blue,1.2,{dash:'4 3'})+X.t(xm,ay+mm*sc+16,'M máx',{fs:11,c:C.blue,w:1});
+ s+=X.rect(x0,ys-2,xp-x0,4,'#0f766e','none',0,{op:.9})+X.pill((x0+xp)/2,82,'pernos para desarrollar M en P',{bg:'#0f766e',fs:10.5});
+ s+=X.t(450,312,'I8.2d: entre una carga concentrada y el punto de momento nulo más cercano debe haber pernos suficientes para desarrollar el momento requerido en la carga',{fs:11,c:'#334155'});
+ put('cf6d',s);})();
+
+/* 6-E viga continua: zonas de corte rasante */
+(function(){let s='';const x0=60,x1=840,L=(x1-x0)/2,xs=x0+L,ys=104,yb=132,d=40;
+ s+=X.elev(x0,yb,x1-x0,d,5);
+ const xz1=x0+0.75*L,xz2=xs+0.25*L, xm1=x0+0.375*L, xm2=x1-0.375*L;
+ const st=(a,b,sp)=>{let o='';for(let x=a+sp/2;x<b-2;x+=sp)o+=X.stud(x,yb,22,4.2);return o;};
+ s+=st(x0,xm1,34)+st(xm1,xz1,34)+st(xz1,xs,24)+st(xs,xz2,24)+st(xz2,xm2,34)+st(xm2,x1,34);
+ s+=`<g opacity=".7">`+X.slab(x0,ys,x1-x0,yb-ys,{sh:false})+`</g>`;
+ for(let x=xz1+10;x<xz2;x+=22)s+=`<path d="M${x},${ys}l2,6 -3,6 2,8" fill="none" stroke="#5b4f3a" stroke-width="1"/>`;
+ s+=X.pin(x0,yb+d,10)+X.pin(xs,yb+d,10)+X.roller(x1,yb+d,10);
+ const ay=236,M=x=>{const u=x<xs?(x-x0)/L:(x1-x)/L;return 3/8*u-u*u/2;},K=300;let pp=[];for(let x=x0;x<=x1;x+=3)pp.push([x,ay+M(x)*K]);
+ s+=X.poly([[x0,ay],...pp,[x1,ay]],'rgba(45,95,138,.14)',C.blue,1.4,{lj:1})+X.l(x0,ay,x1,ay,'#64748b',.8);
+ [xz1,xz2].forEach(x=>s+=`<circle cx="${x}" cy="${ay}" r="3.5" fill="#0f2b46"/>`+X.t(x,ay-8,'M = 0',{fs:10,c:'#475569'}));
+ s+=X.t(xm1,ay+38,'M⁺ máx',{fs:10.5,c:C.blue,w:1})+X.t(xm2,ay+38,'M⁺ máx',{fs:10.5,c:C.blue,w:1})+X.t(xs+44,ay-26,'M⁻ máx',{fs:10.5,c:C.blue,w:1,a:'start'});
+ s+=X.pill((x0+xz1)/2,74,'M⁺: V′ = mín(0,85f′cAc ; FyAs ; ΣQn) · I3-1',{bg:'#2d5f8a',fs:10.5})+X.pill((xz1+xz2)/2,48,'M⁻: V′ = mín(Fysr·Asr ; ΣQn) · I3-2',{bg:'#b3261e',fs:10.5})+X.pill((xz2+x1)/2,74,'M⁺: ídem I3-1',{bg:'#2d5f8a',fs:10.5});
+ s+=X.t(450,300,'Pernos uniformes entre cada máximo (positivo o negativo) y el punto de momento nulo adyacente — I8.2d',{fs:11.5,c:'#334155'});
+ put('cf6e',s);})();
+
+/* 6-C interactivo: ENP y Mn según η (ejemplo I.1) */
+(function(){const svg=$('cf6c'),inp=$('c6eta'),out=$('c6out');if(!svg||!inp)return;
+ const Fy=50,As=14.7,d=20.8,bf=6.53,tf=0.535,tw=0.380,fc=4,b=120,tc=4.5,hr=3,Ycon=7.5,Qn=17.2,kN=4.448,kNm=0.11298;
+ const Py=Fy*As,Cc=0.85*fc*b*tc,Cf=Math.min(Py,Cc);
+ function sol(e){const C=Math.min(e*Cf,Cf),a=C/(0.85*fc*b),d1=Ycon-a/2;if(C>=Py-1e-9)return{C,a,Cs:0,yp:0,M:Py*(d/2+d1),loc:'losa'};
+  const Cs=(Py-C)/2;let yp,d2,loc;if(Cs<=Fy*bf*tf){yp=Cs/(Fy*bf);d2=yp/2;loc='ala superior';}else{const y=(Cs-Fy*bf*tf)/(Fy*tw);yp=tf+y;d2=(Fy*bf*tf*tf/2+Fy*tw*y*(tf+y/2))/Cs;loc='alma';}
+  return{C,a,Cs,yp,M:C*(d1+d2)+Py*(d/2-d2),loc};}
+ const Mf=sol(1).M,Ms=Fy*110;
+ const k=7.6,cx=170,yS=66,yC=yS+tc*k,yT=yC+hr*k,yB=yT+d*k,ax=372;
+ let base='';
+ base+=X.t(170,26,'Sección (ancho de losa recortado)',{fs:12,w:1,c:C.navy})+X.t(ax+20,26,'Tensiones plásticas',{fs:12,w:1,c:C.navy});
+ base+=X.slab(40,yS,260,yC-yS,{breakL:1,breakR:1});
+ const dp=X.deckProfile(40,300,yC,yT,72,44,28,8);
+ base+=`<path d="M40,${yC}`+dp.pts.map(p=>`L${p[0].toFixed(1)},${p[1]}`).join('')+`L300,${yC}Z" fill="url(#rc-void)" opacity=".85"/>`;
+ base+=X.path(dp.line+`L300,${yT}L40,${yT}Z`,'#fff')+X.deckDraw(dp.line);
+ base+=X.I(cx,yT,d*k,bf*k,tf*k,tw*k*1.6);
+ base+=X.l(ax,yS-10,ax,yB+12,'#94a3b8',1);
+ base+=X.dim(22,yS,22,yC,'tc',{left:1,fs:10.5})+X.dim(22,yC,22,yT,'hr',{left:1,fs:10.5})+X.dim(22,yT,22,yB,'d',{left:1,fs:10.5});
+ // curva Mn-eta
+ const gx=600,gy=330,gw=280,gh=250,GX=e=>gx+e/1.2*gw,GY=m=>gy-(m-0.4)/0.7*gh;
+ base+=X.rect(gx,gy-gh,gw,gh,'#fbfcfe','#dfe6ee',1);
+ for(let i=0;i<=6;i++){const e=i*0.2;base+=X.l(GX(e),gy,GX(e),gy-gh,'#eef1f5')+X.t(GX(e),gy+16,Math.round(e*100)+'%',{fs:10.5,c:'#475569'});}
+ for(let m=0.4;m<=1.101;m+=0.1){base+=X.l(gx,GY(m),gx+gw,GY(m),'#eef1f5')+X.t(gx-6,GY(m)+4,m.toFixed(1).replace('.',','),{fs:10.5,a:'end',c:'#475569'});}
+ let pth='';for(let i=0;i<=120;i++){const e=i/100;pth+=(pth?'L':'M')+GX(e).toFixed(1)+','+GY(sol(e).M/Mf).toFixed(1);}
+ base+=X.path(pth,'none',C.navy,2.6)+X.l(gx,GY(Ms/Mf),gx+gw,GY(Ms/Mf),'#64748b',1.2,{dash:'5 4'})+X.t(gx+gw-4,GY(Ms/Mf)-6,'perfil solo Mp',{fs:10.5,a:'end',c:'#475569'});
+ base+=X.rect(GX(0),gy-gh,GX(0.25)-GX(0),gh,'#fdecea','none',0,{op:.6})+X.t((GX(0)+GX(0.25))/2,gy-gh+16,'η &lt; 0,25',{fs:10,c:C.red});
+ const em=386/Cf;base+=X.l(GX(em),gy,GX(em),gy-gh,'#c26a00',1.2,{dash:'3 3'})+X.t(GX(em)+4,gy-gh+32,'Manual I.1',{fs:10.5,a:'start',c:'#c26a00'});
+ base+=X.t(gx+gw/2,gy+34,'η = ΣQn / Cf',{fs:11.5,c:C.navy})+X.t(gx-38,gy-gh/2,'Mn / Mn(η = 1)',{fs:11.5,c:C.navy,rot:-90});
+ base+=X.t(gx+gw/2,26,'Mn según η (C-I3-10)',{fs:12,w:1,c:C.navy});
+ function draw(){const e=+inp.value,r=sol(e);let s=base;const kNx=v=>Math.round(v*kN).toLocaleString('es-AR');
+  const ya=yS+r.a*k;s+=X.rect(ax-44,yS,44,Math.max(1.5,ya-yS),comp,C.red,.8);
+  s+=X.rect(cx-130,yS,260,Math.max(1.5,ya-yS),'#b3261e','none',0,{op:.25});
+  const yp=yT+r.yp*k;
+  if(r.Cs>0){s+=X.rect(ax-44,yT,44,yp-yT,comp,C.red,.8);s+=X.rect(cx-bf*k/2,yT,bf*k,Math.min(yp,yT+tf*k)-yT,'#b3261e','none',0,{op:.45});if(yp>yT+tf*k)s+=X.rect(cx-tw*k*0.8,yT+tf*k,tw*k*1.6,yp-yT-tf*k,'#b3261e','none',0,{op:.45});}
+  s+=X.rect(ax,yp,44,yB-yp,tens,C.blue,.8);
+  const yen=r.Cs>0?yp:ya;s+=X.l(40,yen,ax+50,yen,C.green,1.3,{dash:'6 3'})+X.t(46,yen-5,'ENP en '+r.loc,{fs:11,a:'start',c:C.green,w:1});
+  s+=X.ar(ax+56,(yS+ya)/2,ax+4,(yS+ya)/2,'red',2)+X.t(ax+60,(yS+ya)/2+4,'C = '+kNx(r.C)+' kN',{fs:11,a:'start',c:C.red,w:1});
+  if(r.Cs>0)s+=X.ar(ax+56,(yT+yp)/2,ax+4,(yT+yp)/2,'red',1.6)+X.t(ax+60,(yT+yp)/2+4,'Cs = '+kNx(r.Cs)+' kN',{fs:11,a:'start',c:C.red,w:1});
+  s+=X.ar(ax+48,(yp+yB)/2,ax+70,(yp+yB)/2,'blue',2)+X.t(ax+74,(yp+yB)/2+4,'T = '+kNx(r.C+r.Cs)+' kN',{fs:11,a:'start',c:C.blue,w:1});
+  s+=X.t(ax-22,yS-6,'0,85f′c',{fs:10,c:C.red})+X.t(ax+22,yB+16,'Fy',{fs:10,c:C.blue});
+  const mr=r.M/Mf;s+=`<circle cx="${GX(Math.min(e,1.2))}" cy="${GY(mr)}" r="6.5" fill="#b3261e" stroke="#fff" stroke-width="2" filter="url(#rc-shs)"/>`;
+  const n=Math.ceil(Math.min(e,1)*Cf/Qn-1e-9);
+  s+=X.pill(GX(Math.min(e,1.2))>gx+gw-90?GX(Math.min(e,1.2))-70:GX(Math.min(e,1.2))+70,GY(mr)+26,'φMn = '+Math.round(0.9*r.M*kNm).toLocaleString('es-AR')+' kN·m',{bg:'#b3261e',fs:10.5});
+  svg.innerHTML=s;
+  out.innerHTML=`<b>η = ${Math.round(e*100)} %</b> · ΣQn = ${kNx(Math.min(e,1)*Cf)} kN · <b>${n} pernos por medio tramo (${2*n} en total)</b> · a = ${(r.a*25.4).toFixed(0)} mm · φMn = ${Math.round(0.9*r.M*kNm)} kN·m = ${(0.9*r.M*kNm/10).toFixed(1).replace('.',',')} t·m · Mn/Mn(η=1) = ${(r.M/Mf).toFixed(2).replace('.',',')}${e>1?' · <span style="color:#b3261e">η &gt; 1 no suma: gobierna FyAs</span>':''}${e<0.25?' · <span style="color:#b3261e">η &lt; 0,25: no usar Iequiv</span>':''}`;}
+ inp.addEventListener('input',draw);draw();})();
+})();
+
+
+/* Figura 11: curvas Mn, Mn,sc, ILB, Iequiv vs η para el ejemplo I.1 (unidades kip, in) */
 (function(){
  const Fy=50,As=14.7,d=20.8,bf=6.53,tf=0.535,tw=0.380,Is=984,fc=4,b=120,tc=4.5,hr=3,Ycon=7.5,Es=29000,Ec=3490,L=45*12,Sn=0.25;
  const Py=Fy*As, Cc=0.85*fc*b*tc, Cf=Math.min(Py,Cc);
